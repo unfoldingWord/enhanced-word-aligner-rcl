@@ -157,6 +157,17 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
 - Add an adapter that turns its results into the `wordmap` `Suggestion[]` format described above.
 - Put this in a new module, for example `src/suggester/`. Write it as plain functions so jest can test it in node.
 
+**Done 2026-11-28.**
+- **Interface:** `ISuggesterEngine` in `src/suggester/types.ts`, with `addVerse`, `suggest` and `serialize`. `LookupSuggester.load` restores a serialized table. `removeBook` is left for Phase 3, where counts are kept per book.
+- **Adapter:** `makeWordMapStyleSuggester(engine)` in `src/suggester/wordmapAdapter.ts` returns a function with the `suggester` signature `SuggestingWordAligner` calls. It returns one `Suggestion` whose predictions:
+  - reuse the caller's own `Token` objects, since the aligner matches predictions by the first source token's text and occurrence;
+  - cover only suggested source words; the aligner leaves the rest empty;
+  - carry a `confidence` score.
+
+  Manual alignments are mapped to indexes by text and occurrence, and their words are never suggested again.
+- **Tests:** `src/suggester/__tests__/wordmapAdapter.test.ts` reads the result the way `SuggestingWordAligner` does (`[0].predictions`, `sourceNgram.tokens`, `getScore('confidence')`). All 16 suggester tests pass, and babel compiles the new files.
+- **Dependency note:** `wordmap` and `wordmap-lexer` reach this package only through `uw-wordmapbooster` and `word-aligner-rcl`. When Phase 6 removes `uw-wordmapbooster`, add them to `package.json` directly.
+
 ### Phase 2: Build option A
 - Write the table builder. It reads the alignment data that `getAlignmentDataForCurrentGroup` already produces.
 - Write the scoring and greedy assignment.
