@@ -112,7 +112,45 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
   - Reuse the existing `src/workers/AlignmentTester.ts` where it helps.
   - Also run it on the translationCore projects (see "Alignment data in translationCore projects"). Read them with a small Node script that does what `getVerseAlignments` does, so results can be compared across languages. Hold out whole books, as well as single verses.
 - Record the current WordMap accuracy and peak memory. Without these numbers we can't tell whether a new approach is good enough.
+- **Use WordMap's default settings for every language pair (decided 2026-11-28).** WordMap would need tuning for each target and original language pair, which isn't practical for a baseline. The defaults are also what users get today. They are in `createTrainedWordAlignerModel` (`src/workers/utils/AlignmentTrainerUtils.ts`) and `src/common/constants.ts`:
+  - `sourceNgramLength: 3`, `targetNgramLength: 5`, `train_steps: 1000`;
+  - `forceOccurrenceOrder: false`;
+  - `maxComplexity`: 100,000 for NT (`DEFAULT_MAX_COMPLEXITY`) and 50,000 for OT (`DEFAULT_MAX_COMPLEXITY_OT`). These caps trim the training data, so WordMap may learn from fewer verses than the new approach. That reflects the real app, but report how many verses each one trained on.
+- **Hold the new approach to the same rule.** Pick its settings on a few tuning projects, then use those same settings for every language pair, and report results on projects that weren't used for tuning. Otherwise the comparison favors whichever approach got tuned per language.
 - Note: `jest.config.js` needs a `moduleNameMapper` for the `@/` alias before tests can import `@/...` modules.
+
+**Done 2026-11-28 (the WordMap baseline was stopped early, see below).**
+- **Harness:** `eval/evalSuggesters.test.ts` (runs only with `EVAL_SUGGESTERS=1`), `eval/evalUtils.ts` (split and scoring), `eval/wordmapBaseline.ts` (WordMap through the app's own `createTrainedWordAlignerModel` with default settings). `jest.config.js` now maps the `@/` alias.
+- **Test verses:** per project, 10% of complete verses (every target word aligned) with reliable word order, up to 150, chosen by a hash of the reference so every run uses the same split.
+- **Cases:**
+  - same book: learn from the rest of the book;
+  - new book: learn only from the language's other projects;
+  - both: other projects plus the rest of the book (what the app has).
+- **Scores:**
+  - precision, recall and F1 over (source word, target word) links;
+  - `wordExact`: share of source words whose suggested target words equal the answer;
+  - `coverage`: share of source words that got a suggestion.
+- **Lookup engine (option A) settings** were tuned on 6 projects (`en_ult_gal`, `hi_glt_heb`, `ta_irv_heb`, `es-419_glt_est`, `ne_glt_rut`, `fa_glt_jas`). Results below are on the other 53 projects (`eval/results/lookup-heldout.json`, 2,261 test verses):
+
+  | Case | Precision | Recall | F1 | Words exactly right |
+  |---|---|---|---|---|
+  | Same book | 82.1 | 47.8 | 60.4 | 47.2% |
+  | New book | 75.9 | 33.3 | 46.3 | 31.9% |
+  | Both | 81.7 | 49.0 | 61.3 | 47.6% |
+
+  - Training takes under 1 second even with 6,400 verses; suggesting takes about 1 ms per verse.
+  - The largest saved table is 14 MB (English, all 9 projects).
+- **What moved the tuning projects' F1 (both case):** phrase lookup only 36.5 → word-level counts and stems 41.8 → confidence cutoff 0.04 47.4 → morphology-based extension 48.0 → attaching leftover target words 56.6 → gap filling 58.4. Other settings changed F1 by less than a point.
+- **WordMap baseline:** stopped after English Titus and English Luke, since it takes 6–7 minutes to train per run plus about 1 second per test verse. On English Luke (same 115 test verses):
+
+  | Engine | Case | F1 | Precision | Recall | Training |
+  |---|---|---|---|---|---|
+  | WordMap | Same book | 63.7 | 71.3 | 57.6 | 410 s, used 224 of 1,036 verses |
+  | WordMap | Both | 61.9 | 75.5 | 52.5 | 373 s, used 211 of 6,304 verses |
+  | Lookup | Same book | 79.3 | 87.9 | 72.2 | 0.13 s, all 1,036 verses |
+  | Lookup | Both | 79.5 | 88.1 | 72.5 | 0.8 s, all 6,304 verses |
+
+  WordMap's default complexity cap (100,000 NT, 50,000 OT) threw away 78–97% of the training verses. This is one English book; other languages weren't measured for WordMap.
 
 ### Phase 1: Interface and output adapter
 - Define an `ISuggesterEngine` with `addVerse`, `removeBook`, `suggest`, `serialize` and `load`.
@@ -128,13 +166,16 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
 ### Phase 3: Storage
 - Save one table per language pair and testament, with counts kept per book.
   - Then `deleteBookFromGroup` and SHA-based refreshes become a subtract-and-add.
-- Decide whether to stop storing full USFM `Group` objects in IndexedDB. Only the counts are needed afterward, and this is the second-largest memory cost.
+- Stop storing full USFM `Group` objects in IndexedDB (decision 2). Today `saveCurrentGroup` writes the whole `Group` (both books' parsed USFM plus the `Chapter`/`Verse` objects) as one JSON string per Bible and testament, and `loadCurrentGroup` reads it all back into memory.
+  - Store only the count tables, kept per book, with a format version number.
+  - On a version mismatch, discard the stored table and rebuild it as the host app loads books.
+  - Remove the old alignment-memory entries from IndexedDB once the new storage works.
 
 ### Phase 4: Rewrite the hook
 - Replace the training, worker and complexity code in `useAlignmentSuggestions` with calls to the engine.
-- Keep the `TUseAlignmentSuggestionsReturn` shape the same so host apps don't break.
+- The `TUseAlignmentSuggestionsReturn` shape doesn't need to stay compatible (decision 1): `getModelMetaData` and `maxComplexity` can be dropped. Keep the rest where it still makes sense.
   - Make `startTraining` cheap or do nothing.
-  - Keep `maxComplexity` and `lowMemoryWarning` in place but marked deprecated.
+  - `lowMemoryWarning` exists only because of WordMap's memory use; drop it along with `maxComplexity` once the lookup engine replaces WordMap.
 - Put it behind a config flag, for example `config.engine: 'wordmap' | 'lookup'`, so both can be compared in the real app.
 
 ### Phase 5: Option B as a fallback
@@ -147,5 +188,8 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
 ## Open decisions
 
 1. **Public API:** Must the hook's return API stay backward compatible? It matters if host apps use `maxComplexity`, `startTraining` or `getModelMetaData`.
+  - answer: do not need to keep the API compatible - can drop getModelMetaData and maxComplexity
 2. **Stored history:** Is it okay to stop storing full USFM history, keeping only the counts? It saves the most memory, but you lose the ability to retrain a different model from the stored data later.
+  - answer (2026-11-28): yes, keep only the counts (option 1). Keep them per book, with a format version number. When the format changes, throw the table away and rebuild it from the books the host app loads next; the host app holds the real USFM, so the hook's copy is only a cache.
 3. **Accuracy vs. stability:** What's the minimum accuracy, or how much drop from WordMap is acceptable, in exchange for no crashes?
+  - answer: skip this, we will evaluate later
