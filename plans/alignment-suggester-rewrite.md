@@ -189,6 +189,22 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
   - `lowMemoryWarning` exists only because of WordMap's memory use; drop it along with `maxComplexity` once the lookup engine replaces WordMap.
 - Put it behind a config flag, for example `config.engine: 'wordmap' | 'lookup'`, so both can be compared in the real app.
 
+**Step 1 done 2026-11-28: the lookup engine behind a flag. It hasn't been tried in a browser yet.**
+- **Flag:** `config.engine: 'wordmap' | 'lookup'` (and `config.lookupOptions`) in `TAlignmentSuggestionsConfig`. WordMap stays the default. The hook reads `engine` from the config the host app passes, not from saved settings, since `loadLanguageBasedSettings` replaces `configRef` with saved settings and older saved settings have no `engine`.
+- **In lookup mode, `useAlignmentSuggestions`:**
+  - builds the table on the main thread (`buildLookupEngine`) from `getAlignmentDataForCurrentGroup`, converted by `toAlignedVerse` (`src/suggester/fromTrainingData.ts`);
+  - rebuilds it after `loadTranslationMemory`, `deleteBookFromGroup`, `updateTranslationMemory` and `startTraining`, without creating a worker;
+  - skips loading the cached WordMap model at startup. Instead it loads the saved alignment history and builds the table (`loadSavedGroupForLookup`), so suggestions are ready after a page reload;
+  - returns the adapter's suggester from `getSuggester` for any book in the same Bible and testament.
+- **Demo:** `src/components/EnhancedWordAlignmentTool.md` sets `engine = 'lookup'`.
+- **Checks:**
+  - **Tests:** 19 suggester tests pass.
+  - **Type errors:** 10 before and after the change, none in the changed files.
+  - **Demo build:** the Styleguidist demo compiles.
+- **Still to do in this phase:**
+  - try it in the browser (suggestions, train button, page reload, memory use);
+  - then drop `getModelMetaData`, `maxComplexity` and `lowMemoryWarning` once WordMap is removed (decision 1).
+
 ### Phase 5: Option B as a fallback
 - Add IBM Model 1 in the worker for words the table doesn't have, and measure again.
 

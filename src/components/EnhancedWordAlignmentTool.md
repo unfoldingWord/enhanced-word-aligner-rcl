@@ -35,6 +35,7 @@ console.log("starting EnhancedWordAlignmentTool demo")
 // Configuration options for alignment training and suggestions
 // ############################################################
 
+const engine = 'lookup'; // suggestion engine: 'lookup' (count table from alignment history, no worker) or 'wordmap' (trained in a web worker)
 const doAutoLoadCachedTraining = true; // Enable to automatically load previously cached training data
 const doAutoTraining = false; // Enable to automatically train models when content changes
 const doAutoUpdateTranslationMemory = true; // Enable to automatically update the translation memory when content changes
@@ -46,6 +47,7 @@ const keepAllAlignmentMinThreshold = 90; // EXPERIMENTAL FEATURE - if threshold 
 
 // Configuration for the alignment suggestions engine
 const alignmentSuggestionsConfig = {
+  engine,
   doAutoLoadCachedTraining,
   doAutoTraining,
   doAutoUpdateTranslationMemory,

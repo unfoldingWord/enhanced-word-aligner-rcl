@@ -102,6 +102,9 @@ import {
     TVerseCounts,
 } from '@/workers/WorkerComTypes';
 import {makeTranslationMemory, START_TRAINING} from '@/workers/utils/AlignmentTrainerUtils';
+import { LookupSuggester } from '@/suggester/LookupSuggester';
+import { makeWordMapStyleSuggester } from '@/suggester/wordmapAdapter';
+import { toAlignedVerse } from '@/suggester/fromTrainingData';
 import {Token} from "wordmap-lexer";
 import {Alignment, Ngram} from "wordmap";
 import { getComplexityOfVerse } from "@/workers/utils/AlignmentHelpers";
@@ -587,6 +590,82 @@ export const useAlignmentSuggestions = ({
     const modelMetaDataRef = useRef<TAlignmentCompletedInfo | null>(null);
     const currentShasRef = useRef<TCurrentShas>({});
     const modelKey = getModelKey(contextId)
+
+    // lookup engine (config.engine === 'lookup'): built from the group's alignment history, no worker
+    const lookupRef = useRef<{ suggester: TSuggester, contextId: ContextId, instanceCount: number } | null>(null);
+
+    /**
+     * True when the lookup engine is selected. Read from the config passed to the hook, since saved
+     * settings replace configRef and older saved settings have no engine.
+     */
+    function isLookupEngine(): boolean {
+        return (config_?.engine ?? configRef.current?.engine) === 'lookup';
+    }
+
+    /**
+     * Lookup engine startup: if the current group isn't in memory yet, loads the saved alignment
+     * history from IndexedDB and builds the table, so suggestions are ready after a page reload.
+     * (Phase 3 of the plan replaces this saved history with saved count tables.)
+     */
+    async function loadSavedGroupForLookup() {
+        const group_name = getGroupName(contextId);
+        if (!group_name) return;
+        if (!stateRef.current.groupCollection.groups?.[group_name]) {
+            const savedGroup = await loadCurrentGroup(group_name);
+            if (savedGroup) {
+                const groups = { ...stateRef.current.groupCollection.groups, [group_name]: savedGroup };
+                const newGroupCollection = new GroupCollection(groups, stateRef.current.groupCollection.instanceCount + 1);
+                setState({ ...stateRef.current, groupCollection: newGroupCollection });
+            }
+        }
+        const lookup = lookupRef.current;
+        const upToDate = lookup && getGroupName(lookup.contextId) === group_name
+            && lookup.instanceCount === stateRef.current.groupCollection.instanceCount;
+        if (!upToDate && stateRef.current.groupCollection.groups?.[group_name]) {
+            buildLookupEngine();
+        }
+    }
+
+    /**
+     * Builds the lookup engine from the current group's alignment history and makes it the suggester.
+     * Takes well under a second, so it runs on the main thread.
+     *
+     * @returns {boolean} true if the engine was built from at least one aligned verse
+     */
+    function buildLookupEngine(): boolean {
+        const _start = Date.now();
+        const bookId = contextId?.reference?.bookId || '';
+        const {alignmentTrainingData_} = getAlignmentDataForCurrentGroup(bookId);
+        const engine = new LookupSuggester(configRef.current?.lookupOptions || {});
+        let verseCount = 0;
+        Object.values(alignmentTrainingData_?.alignments || {}).forEach(entry => {
+            const verse = toAlignedVerse(entry as any);
+            if (verse) {
+                engine.addVerse(verse);
+                verseCount++;
+            }
+        });
+        console.log(`buildLookupEngine - ${verseCount} aligned verses in ${getElapsedSeconds(_start)}s`);
+        if (!verseCount) {
+            lookupRef.current = null;
+            handleTrainingStateChange?.({training: false, trainingComplete: false, trainingFailed: 'Insufficient Training Data'});
+            return false;
+        }
+        const instanceCount = stateRef.current.groupCollection.instanceCount;
+        lookupRef.current = {
+            suggester: makeWordMapStyleSuggester(engine) as TSuggester,
+            contextId: cloneDeep(contextId),
+            instanceCount,
+        };
+        const newTrainingState = {
+            ...trainingStateRef.current,
+            currentTrainingInstanceCount: instanceCount,
+            lastTrainedInstanceCount: instanceCount,
+        };
+        setState({ ...stateRef.current, trainingState: newTrainingState });
+        handleTrainingStateChange?.({training: false, trainingComplete: true, trainingFailed: ''});
+        return true;
+    }
     
     /**
      * Retrieves the current training data
@@ -751,6 +830,9 @@ export const useAlignmentSuggestions = ({
                 // cache updated group settings
                 await saveCurrentGroup(group_name, newGroupCollection_.groups[group_name]);
                 console.log(`deleteBookFromGroup - deleted alignment memory for {bookId}`);
+                if (isLookupEngine()) {
+                    buildLookupEngine();
+                }
             } else {
                 console.error(`deleteBookFromGroup - ERROR book not found ${bookId}`);
             }
@@ -873,6 +955,9 @@ export const useAlignmentSuggestions = ({
             const sha = await sha256Checksum(alignedBookUsfm); 
             console.log(`loadTranslationMemory - sha for alignments = ${sha}`);
             currentShasRef.current = { ...currentShasRef.current, [bookId]: sha}
+            if (isLookupEngine()) {
+                buildLookupEngine();
+            }
             const trainingComplete_ = isCurrentContextTrained()
             console.log(`loadTranslationMemory - training complete state: ${trainingComplete_}`);
             handleTrainingStateChange?.({checksumGenerated: true, translationMemoryLoaded: true})
@@ -984,6 +1069,10 @@ export const useAlignmentSuggestions = ({
      * @return {void} Does not return a value.
      */
     function updateTranslationMemory(newBookSha: string) {
+        if (isLookupEngine()) { // the lookup engine is rebuilt from the alignment history
+            buildLookupEngine();
+            return;
+        }
         if (loadingTranslationMemory.current) {
             console.log('updateTranslationMemory - already loading TranslationMemory');
             return;
@@ -1236,6 +1325,11 @@ export const useAlignmentSuggestions = ({
         //executeTraining itself gets called indirectly from within the callback so itself is
         //a callback needs to use the Refs.
         //https://stackoverflow.com/a/60643670
+
+        if (isLookupEngine()) { // no worker: build the lookup table directly
+            buildLookupEngine();
+            return;
+        }
 
         if (!createAlignmentTrainingWorker) {
             console.log('executeTraining() - createAlignmentTrainingWorker not defined');
@@ -1885,7 +1979,10 @@ export const useAlignmentSuggestions = ({
             const readyToShow = shown && modelKey && contextId;
             if (readyToShow && doAutoLoad) {
                 const _loadedModel = getModelKey(modelMetaDataRef.current?.contextId);
-                if (_loadedModel !== modelKey) { // if changed, load last saved settings for new context
+                if (isLookupEngine()) {
+                    console.log(`useAlignmentSuggestions.startup - lookup engine, not loading a cached WordMap model`);
+                    await loadSavedGroupForLookup();
+                } else if (_loadedModel !== modelKey) { // if changed, load last saved settings for new context
                     console.log(`useAlignmentSuggestions.startup - modelKey changed to ${modelKey} from ${_loadedModel}`);
                     const dbStorage = await getIndexedDbStorage();
                     cachedDataLoaded = await loadSettingsFromStorage(dbStorage, modelKey);
@@ -2032,6 +2129,14 @@ export const useAlignmentSuggestions = ({
      */
     function getSuggester(): TSuggester {
         if (configRef.current?.disableSuggestions) {
+            return null;
+        }
+
+        if (isLookupEngine()) { // the table covers every book in the group (same bible and testament)
+            const lookup = lookupRef.current;
+            if (lookup && getGroupName(lookup.contextId) === getGroupName(contextId)) {
+                return lookup.suggester;
+            }
             return null;
         }
 
