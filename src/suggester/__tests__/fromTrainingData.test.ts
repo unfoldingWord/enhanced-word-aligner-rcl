@@ -26,6 +26,18 @@ describe('toAlignedVerse', () => {
         expect(verse?.alignments).toEqual([[[1], [2]]]);
     });
 
+    test('counts occurrences when verse words have none', () => {
+        // the hook's source verse words carry no occurrence, but its alignment words do
+        const bare = (text: string) => ({ type: 'word', text });
+        const verse = toAlignedVerse({
+            sourceVerse: [bare('καὶ'), bare('Θεοῦ'), bare('καὶ')],
+            targetVerse: [w('and'), w('God')],
+            alignments: [{ sourceNgram: [w('καὶ', { occurrence: 2, occurrences: 2 })], targetNgram: [w('and')] }],
+        });
+        expect(verse?.source.map(t => [t.occurrence, t.occurrences])).toEqual([[1, 2], [1, 1], [2, 2]]);
+        expect(verse?.alignments).toEqual([[[2], [0]]]);
+    });
+
     test('returns null without usable alignments', () => {
         expect(toAlignedVerse({ sourceVerse: [w('Θεοῦ')], targetVerse: [w('God')], alignments: [] })).toBeNull();
         expect(toAlignedVerse({

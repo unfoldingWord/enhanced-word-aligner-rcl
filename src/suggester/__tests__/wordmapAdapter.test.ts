@@ -77,6 +77,17 @@ describe('wordmapAdapter', () => {
         }
     });
 
+    test('ignores unaligned source words passed as manual alignments', () => {
+        // after "clear", SuggestingWordAligner passes each source word as an alignment with no target
+        const suggester = makeWordMapStyleSuggester(trainedEngine());
+        const src = sourceTokens();
+        const tgt = targetTokens();
+        const cleared = src.map(t => new Alignment(new Ngram([t]), new Ngram([])));
+        const predictions = (suggester(src, tgt, 1, cleared)[0] as any).predictions;
+        expect(predictions.map((p: any) => p.alignment.sourceNgram.tokens[0].toString()))
+            .toEqual(expect.arrayContaining(['Παῦλος', 'δοῦλος', 'Θεοῦ']));
+    });
+
     test('maps manual alignments to indexes by text and occurrence', () => {
         const src = sourceTokens();
         const tgt = targetTokens();

@@ -1,0 +1,2575 @@
+ ▐▛███▛█   Claude Code v2.1.332
+▝▜██████▀  Opus 5.5 · Claude Team
+ ▝▝   ▝▝   ~/Development/RCL/enhanced-word-aligner-rcl
+
+
+❯ /init                                                                         
+
+  Ran 5 shell commands (ctrl+o to expand)
+
+⏺ Write(CLAUDE.md)
+  ⎿  Wrote 57 lines to CLAUDE.md
+      1 # CLAUDE.md
+      2 
+      3 This file provides guidance to Claude Code (claude.ai/code) when
+        working with code in this repository.
+      4 
+      5 ## What this is
+      6 
+      7 `enhanced-word-aligner-rcl` is a React component library (publish
+        ed to npm) that wraps `SuggestingWordAligner` from `word-aligner-
+        rcl` and adds AI alignment suggestions. It trains a WordMap model
+     … +51 lines (~5 KB) (ctrl+o to expand)
+
+⏺ I've written CLAUDE.md, and it isn't committed. There was no existing one, and
+  the repo has no Cursor, Copilot, Codex or Gemini config files, so there was
+  nothing else to pull in.
+
+  It covers:
+  - Commands: yarn scripts, running a single jest test, compiling for publish
+    with babel, and pack-next.
+  - Styleguidist demos: only one of the two .md demos can run at a time, and you
+    switch by renaming files.
+  - Architecture: how TrainingStateProvider, useAlignmentSuggestions (the core
+    of the library, about 2200 lines), the background training worker and
+    WorkerComTypes fit together. It also covers storage in the browser's
+    IndexedDB, the adaptive "complexity" budget that limits training size, and
+    why each host app creates the worker itself.
+
+  Problems I found while reading the config files:
+  - No tests: there are no test files at all, only fixture data in
+    src/__tests__/fixtures/. The jest config also can't resolve the @/ import
+    alias, so a new test that imports @/... will need that added.
+  - Lint probably fails: eslint.config.js uses a newer config format and a
+    plugin (eslint-plugin-react-refresh) that package.json doesn't list, and
+    eslint is pinned to ^7. I couldn't run it to confirm because node_modules
+    isn't installed.
+  - Leftover files: vite.config.ts and src/pages/* aren't part of the build, and
+    src/pages/index.tsx imports a components/App file that doesn't exist.
+
+  One small doc error: README.md links useAlignmentSuggestions.ts under
+  src/components/, but the file is in src/hooks/.
+
+✻ Churned for 43s · done 5:59 AM
+
+❯ create a plan to replace the code in useAlignmentSuggestions with a new       
+  algorithm.  The existing code uses huge amounts of memory to train the        
+  suggester (and for wordmap history) which causes crashes running in browser.  
+  I would like a suggester that makes use of alignment history without the      
+  everhead of wordmap and it's data storage.  What some other options to try?   
+  ⎿  ⧉ Selected 1 lines from src/hooks/useAlignmentSuggestions.ts in IntelliJ 
+     IDEA
+
+  Ran 8 shell commands (ctrl+o to expand)
+
+⏺ Checking which source-word fields (lemma, Strong's) are available to key a
+  lookup table on.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I didn't change any code. Below is a plan based on reading
+  useAlignmentSuggestions.ts, AlignmentTrainerUtils.ts, WorkerComTypes.ts, and
+  the code in the sibling word-aligner-rcl repo that calls the suggester
+  (SuggestingWordAligner.jsx).
+
+  Why the current approach uses so much memory
+
+  This is what the code shows. I haven't measured memory yet.
+  - The model holds every aligned verse. It's a full MorphJLBoostWordMap with
+    alignment memory loaded. applyCurrentTranslationMemory makes a copy of it
+    (save, load, refill), and updateTranslationMemory then turns the whole model
+    into one string with JSON.stringify(newModel.save()) and writes it to
+    IndexedDB. So several full copies are in memory at the peak.
+  - The whole maxComplexity system exists only to keep that under control. That
+    includes trimming verses, adjusting training time, and the low-memory
+    warnings.
+  - The stored history is large. It's the full parsed USFM for every book, kept
+    as GroupCollection → Group → Book → Chapter → Verse.
+
+  What any replacement has to produce
+
+  SuggestingWordAligner calls suggester(sourceTokens, targetTokens, 
+  maxSuggestions, manualAlignments) and only reads:
+  - result[0].predictions
+  - prediction.alignment.sourceNgram.tokens and
+    prediction.alignment.targetNgram.tokens (including .tokenLength)
+  - prediction.getScore("confidence")
+
+  A new suggester can build those objects with the plain wordmap classes
+  (Suggestion, Prediction, Alignment, Ngram). Those are just data containers and
+  are separate from the expensive trained model. Then word-aligner-rcl doesn't
+  need to change.
+
+  Every source token has strong, lemma and morph (I checked
+  en_ult_tit_1_1.json). That's a good key for a lookup table.
+
+  Options
+
+  A. Count-based lookup table built from past alignments (recommended first)
+  - How it works: For each saved alignment, add 1 to
+    count[sourceKey][targetText]. The source key is the Strong's number or
+    lemma, or several joined together for multi-word source groups. The target
+    is the lowercased target word or phrase.
+  - Suggesting: For each unaligned source word, look up the target words that
+    also appear in this verse. Score each one by how often that pairing happened
+    before (smoothed), times how close the word positions are, times whether
+    the occurrence counts match. Then assign greedily, best score first, without
+    reusing any word and while respecting manual alignments.
+  - Cost: No training step. Each saved verse updates the table instantly, and a
+    book can be removed by subtracting its counts.
+  - Memory: My rough estimate, not measured, is a few MB for the whole NT,
+    compared with the hundreds of MB that maxComplexity is trying to cap.
+  - Weakness: Words never aligned before get nothing.
+
+  B. A small statistical model trained on the verse text (IBM Model 1, the 
+  method behind tools like fast_align)
+  - How it works: It learns a sparse table of how likely each target word is for
+    each source word. It learns from the verse text even where nothing is
+    aligned yet, and uses existing alignments as fixed anchors.
+  - Strength: It covers words that A has never seen. It runs in a few repeated
+    passes in the existing worker. Only the table needs saving, not the verses.
+  - Best use: As a fallback layer under A.
+
+  C. A plain co-occurrence score (Dice or PMI)
+  - How it works: It counts how often a source word and a target word appear in
+    the same verse. There's no iterative training, so it's simpler and cheaper
+    than B.
+  - Weakness: It's noisier. It's a quick fallback to try if B turns out to be
+    too much work.
+
+  D. Keep WordMap but slim it down
+  - How it works: Train without alignment memory, and stop storing and copying
+    the full model.
+  - Trade-off: The code changes least, but it keeps the large dependency and the
+    complexity tuning. Worth it only if A+B turn out less accurate.
+
+  E. Embeddings, an LLM, or a server
+  - I don't recommend these here. Embeddings or an LLM would be too heavy in the
+    browser. A server would change how the app is deployed.
+
+  Plan
+
+  Phase 0: Set a baseline first.
+  - Write a script that hides some aligned verses and measures precision and
+    recall of the suggestions against them. It can use the full-book fixtures
+    (translationMemoryMat.json, Acts, Ruth, and so on) and the existing
+    AlignmentTester.ts.
+  - Record the current WordMap accuracy and peak memory. Without these numbers
+    we can't tell whether the new approach is good enough.
+
+  Phase 1: Interface and output adapter.
+  - Define an ISuggesterEngine with addVerse, removeBook, suggest, serialize and
+    load.
+  - Add an adapter that turns its results into the wordmap Suggestion[] format
+    described above.
+  - Put this in a new module, for example src/suggester/. Write it as plain
+    functions so jest can test it in node.
+
+  Phase 2: Build option A.
+  - Write the table builder (from the alignment data
+    getAlignmentDataForCurrentGroup already produces) and the scoring and greedy
+    assignment.
+  - Score it with the Phase 0 script.
+  - Tuning knobs: Strong's vs lemma as the key, how much the position score
+    counts, and the confidence cutoff.
+
+  Phase 3: Storage.
+  - Save one table per language pair and testament, with counts kept per book,
+    so deleteBookFromGroup and SHA-based refreshes become a subtract-and-add.
+  - Decide whether to stop storing full USFM Group objects in IndexedDB. Only
+    the counts are needed afterward. This is the second-largest memory cost.
+
+  Phase 4: Rewrite the hook.
+  - Replace the training, worker and complexity code in useAlignmentSuggestions
+    with calls to the engine.
+  - Keep the TUseAlignmentSuggestionsReturn shape the same so host apps don't
+    break. Make startTraining cheap or do nothing, and keep maxComplexity and
+    lowMemoryWarning in place but marked deprecated.
+  - Put it behind a config flag, for example config.engine: 'wordmap' | 
+    'lookup', so both can be compared in the real app.
+
+  Phase 5: Option B as a fallback.
+  - Add IBM Model 1 in the worker for words the table doesn't have, and measure
+    again.
+
+  Phase 6: Cleanup.
+  - Remove uw-wordmapbooster, the complexity logic and the model serialization.
+  - Simplify ModelInfoDialog to show table stats.
+
+  Decisions for you
+
+  1. Public API: Must the hook's return API stay backward compatible? It matters
+     if host apps use maxComplexity, startTraining or getModelMetaData.
+  2. Stored history: Is it okay to stop storing full USFM history, keeping only
+     the counts? It saves the most memory, but you lose the ability to retrain a
+     different model from the stored data later.
+  3. Speed: What's the minimum accuracy, or how much drop from WordMap is
+     acceptable, in exchange for no crashes?
+
+  I'd start with Phase 0 and a prototype of option A, since the fixtures can
+  show quickly whether it's accurate enough. Should I save this plan as a file
+  in the repo, or go ahead with Phase 0?
+
+✻ Brewed for 1m 9s · done 6:24 AM
+
+❯ save plans folder and add to git                                              
+
+⏺ Write(plans/alignment-suggester-rewrite.md)
+  ⎿  Wrote 114 lines to plans/alignment-suggester-rewrite.md
+       1 # Plan: Replace the WordMap suggester with a low-memory algorith
+         m
+       2 
+       3 Goal: replace the training and suggestion code in `src/hooks/use
+         AlignmentSuggestions.ts` with a suggester that learns from align
+         ment history. It should not need WordMap or WordMap's data stora
+         ge, which use enough memory to crash the browser.
+       4 
+       5 ## Why the current approach uses so much memory
+       6 
+     … +108 lines (ctrl+o to expand)
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ I saved the plan to plans/alignment-suggester-rewrite.md and staged it with
+  git add. I haven't committed it.
+
+  The file has the full plan from my last message: why the current approach uses
+  so much memory, what output a replacement has to produce, options A–E, phases
+  0–6, and the three open decisions. I also added a reminder in Phase 0 that
+  the jest config needs the @/ import alias set up before the first test can
+  run.
+
+  CLAUDE.md is already committed on this branch in "add Claude Code guidance
+  docs", so it didn't need staging.
+
+  Should I commit the plan, or start Phase 0?
+
+✻ Churned for 33s · done 8:50 AM
+
+❯ look in repo /Users/blm0/Development/Electron/checking-tool-wrapper for how   
+  to read alignment data from project files.                                    
+
+  Ran 6 shell commands (ctrl+o to expand)
+
+⏺ Found the format. I'll check how unaligned words are stored and look at the
+  related original-language-history plan.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ I'll add these findings to the plan as a data-source section and re-stage it.
+
+⏺ Update(plans/alignment-suggester-rewrite.md)
+  ⎿  Added 36 lines
+      30 
+      31  Every source token has `strong`, `lemma` and `morph` (checked i
+          n `src/__tests__/fixtures/alignments/en_ult_tit_1_1.json`). Tha
+          t makes a good key for a lookup table.
+      32 
+      33 +## Alignment data in translationCore projects                  
+      34 +                                                               
+      35 +The code that reads this data is in `/Users/blm0/Development/El
+         +ectron/checking-tool-wrapper`, file `src/utils/alignmentHistory
+         +Utils.js`, functions `getAlignmentChapterPath` and `getVerseAli
+         +gnments`. Its plans are `plans/alignment-history.md` and `plans
+         +/original-language-history.md`. Checked 2026-11-28 against `~/t
+         +ranslationCore/projects`.                                      
+      36 +                                                               
+      37 +**Files in a project folder** (named `<languageId>_<resourceId>
+         +_<bookId>_book`, e.g. `ar_avd_tit_book`; parsed by `getDetailsF
+         +romProjectNameMini` in that repo's `src/helpers/fileHelpers.js`
+         +):                                                             
+      38 +                                                               
+      39 +- `.apps/translationCore/alignmentData/<book>/<chapter>.json` h
+         +as one entry per verse:                                        
+      40 +                                                               
+      41 +  ```json                                                      
+      42 +  { "1": {                                                     
+      43 +      "alignments": [                                          
+      44 +        { "topWords":    [{ "word": "Παῦλος", "strong": "G39720
+         +", "lemma": "Παῦλος",                                          
+      45 +                            "morph": "Gr,N,,,,,NMS,", "occurren
+         +ce": 1, "occurrences": 1 }],                                   
+      46 +          "bottomWords": [{ "word": "بُولُسُ", "occurrence": 1, "o
+         +ccurrences": 1, "type": "bottomWord" }] }                      
+      47 +      ],                                                       
+      48 +      "wordBank": [] } }                                       
+      49 +  ```                                                          
+      50 +                                                               
+      51 +  - `topWords` are the original-language words (they carry Stro
+         +ng's number, lemma and morph). `bottomWords` are the target wor
+         +ds aligned to them.                                            
+      52 +  - A `topWords` group with an empty `bottomWords` is a source 
+         +word that hasn't been aligned yet.                             
+      53 +  - `wordBank` holds target words that aren't aligned yet.     
+      54 +- `<book>/<chapter>.json` has the plain target verse text: `{ "
+         +1": "<verse text>", ... }`.                                    
+      55 +- `<book>.usfm` (e.g. `tit.usfm`) is the exported book; `manife
+         +st.json` has the project details.                              
+      56 +                                                               
+      57 +**Converting to this library's format** is a direct mapping: `t
+         +opWords` → `sourceNgram`, `bottomWords` → `targetNgram`, with `
+         +word` renamed to `text`. This is the `TSourceTargetAlignment` s
+         +hape that `getAlignmentDataForCurrentGroup` already produces fr
+         +om USFM.                                                       
+      58 +                                                               
+      59 +**What's on this machine** (the 2026-11-28 count):             
+      60 +- 67 projects have alignment data, across 17 target languages: 
+         +en 9; es-419, ne and ar 6 each; ta 5; or, vi, hi and bn 4 each;
+         + ru, id, fa and te 3 each; my, gu and zh 2 each; tg 1.         
+      61 +- That's 34,145 verses, 32,111 of them with at least one alignm
+         +ent, and 122 MB of alignment JSON.                             
+      62 +- This is a much bigger and more varied test set for Phase 0 th
+         +an the fixtures in this repo, which are English only.          
+      63 +                                                               
+      64 +**Findings from checking-tool-wrapper that bear on this plan:**
+      65 +- That repo already builds a count-based history from these fil
+         +es (a `{ key: { targetText: count } }` tally, as in option A) f
+         +or translationWords suggestions.                               
+      66 +- Its `plans/original-language-history.md` found that keying hi
+         +story by the original-language word (lemma, Strong's number, fo
+         +rm) gave a significant accuracy gain on held-out projects (25 w
+         +on / 7 lost, p = 0.002) over keying by the gateway-language phr
+         +ase alone. That was a different task (translationWords suggesti
+         +ons, not word alignment), so treat it as supporting evidence fo
+         +r keying option A on lemma or Strong's number, not as proof.   
+      67 +- Hebrew Strong's numbers carry prefix morphemes (`b:H3117`, `d
+         +:H8199`, `c:H1961`); Greek ones don't (`G23160`). The key needs
+         + to decide whether to strip the prefixes.                      
+      68 +                                                               
+      69  ## Options
+      70 
+      71  ### A. Count-based lookup table built from past alignments (rec
+          ommended first)
+
+⏺ Update(plans/alignment-suggester-rewrite.md)
+  ⎿  Added 1 line
+      110  - Write a script that hides some aligned verses and measures p
+           recision and recall of the suggestions against them.
+      111    - Use the full-book fixtures in `src/__tests__/fixtures/alig
+           nments/full_books/` (Mat, Mark, Acts, 2Cor, Ruth, Eph UST).
+      112    - Reuse the existing `src/workers/AlignmentTester.ts` where
+           it helps.
+      113 +  - Also run it on the translationCore projects (see "Alignmen
+          +t data in translationCore projects"). Read them with a small N
+          +ode script that does what `getVerseAlignments` does, so result
+          +s can be compared across languages. Hold out whole books, as w
+          +ell as single verses.                                         
+      114  - Record the current WordMap accuracy and peak memory. Without
+            these numbers we can't tell whether a new approach is good en
+           ough.
+      115  - Note: `jest.config.js` needs a `moduleNameMapper` for the `@
+           /` alias before tests can import `@/...` modules.
+      116 
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ translationCore keeps each project's alignments in one JSON file per chapter.
+  checking-tool-wrapper already reads them in
+  src/utils/alignmentHistoryUtils.js: getAlignmentChapterPath builds the path
+  and getVerseAlignments reads a verse, caching each chapter file.
+
+  Files in a project folder (named <languageId>_<resourceId>_<bookId>_book, e.g.
+  ar_avd_tit_book):
+  - .apps/translationCore/alignmentData/<book>/<chapter>.json has one entry per
+    verse, { <verse>: { alignments: [{ topWords, bottomWords }], wordBank } }.
+    - topWords are the Greek or Hebrew words, each with word, strong, lemma,
+      morph, occurrence and occurrences.
+    - bottomWords are the target words aligned to them, each with word,
+      occurrence and occurrences.
+    - A topWords group with an empty bottomWords is a source word that isn't
+      aligned yet. wordBank holds target words that aren't aligned yet.
+  - <book>/<chapter>.json has the plain target verse text.
+
+  Converting it to this library's alignment format is a direct rename: topWords
+  → sourceNgram, bottomWords → targetNgram, and word → text.
+
+  What's on this machine: 67 projects in ~/translationCore/projects have
+  alignment data, across 17 target languages. That's 34,145 verses (32,111 with
+  at least one alignment) and about 122 MB of JSON. It's a much bigger,
+  multi-language test set than this repo's fixtures, which are English only.
+
+  Findings there that support the plan:
+  - checking-tool-wrapper already builds a count-based tally like option A from
+    these files, for translationWords suggestions.
+  - Its plans/original-language-history.md found a significant gain from keying
+    history on the Greek or Hebrew word instead of the gateway-language phrase
+    (25 won, 7 lost, p = 0.002). That was a different task, so it supports
+    keying on lemma or Strong's number but doesn't prove it works for alignment.
+  - Hebrew Strong's numbers carry prefixes (b:H3117) and Greek ones don't, so
+    the lookup key has to decide whether to strip them.
+
+  I added a section with all of this to plans/alignment-suggester-rewrite.md and
+  pointed Phase 0 at these projects as a second test set, holding out whole
+  books as well as single verses. The file is staged again.
+
+  yarn.lock is modified and a new package-lock.json has appeared in this repo. I
+  didn't change either one, so I'd guess an npm install ran. Check them before
+  you commit.
+
+✻ Churned for 1m 3s · done 9:58 AM
+
+❯ create a trainingData folder and add alignment training data from projects in 
+  /Users/blm0/translationCore/projects                                          
+
+⏺ I'll check what's available before writing the extractor: Node, and whether tC
+  stores alignments in source order.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The one verse I checked keeps topWords in the same order as the Greek bible,
+  but merged words may still come out of order, so the extractor will draw
+  source words from the Greek/Hebrew bibles and target words from the verse
+  text. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Write(scripts/extractTrainingData.js)
+  ⎿  Wrote 299 lines to scripts/extractTrainingData.js
+       1 #!/usr/bin/env node
+       2 /**
+       3  * Extracts word-alignment training data from translationCore pr
+         ojects into trainingData/.
+       4  * See plans/alignment-suggester-rewrite.md ("Alignment data in 
+         translationCore projects").
+       5  *
+       6  * Usage:
+       7  *   node scripts/extractTrainingData.js [projectsDir] [outDir]
+         [resourcesDir]
+     … +292 lines (ctrl+o to expand)
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All 67 projects extracted: 33,200 verses and 383,256 alignments. I'll
+  spot-check one verse against the source files and look at the 97 MB size.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I created trainingData/ with one JSON file per project and an index.json of
+  counts per project. The script that builds them is
+  scripts/extractTrainingData.js; to rebuild, run node 
+  scripts/extractTrainingData.js from the repo root. Nothing is staged in git
+  yet.
+
+  What it holds: 67 projects, 33,200 verses (32,111 with at least one
+  alignment), and 383,256 alignments. That's about 500k Greek/Hebrew words and
+  649k target words.
+
+  The format of each verse:
+  - source: the Greek or Hebrew words in verse order, each with text, strong,
+    lemma, morph, occurrence and occurrences.
+  - target: the target-language words in verse order, including ones not aligned
+    yet.
+  - alignments: pairs of positions, [[sourceIndexes], [targetIndexes]], for the
+    aligned groups only.
+  - sourceOrder and targetOrder: how the word order was worked out (explained
+    below).
+
+  How the word order was found, and how well it worked:
+  - Source order comes from matching each word to the newest UGNT or UHB bible
+    in ~/translationCore/resources. This worked for every verse except 127, all
+    in the English OT projects (en_ult_psa, en_ust_2sa, en_ust_jdg, en_ust_jos).
+    Those likely come from a different bible version or verse numbering. Their
+    order was left as it is in the alignment file, and they are marked 'file'.
+  - Target order comes from finding each word, by occurrence, in the verse text.
+    It failed in 33 verses, mostly in the Chinese and Burmese test projects.
+    Those are also marked 'file'.
+  - Spot check: in English Titus 1:1 the target text and pairs are correct, e.g.
+    Παῦλος → Paul, δοῦλος → a servant, Θεοῦ → of God, κατὰ → for.
+
+  Before you commit:
+  - Size: it's 97 MB on disk, about 11 MB gzipped. That's big for git. You could
+    gzip the files, store them with Git LFS, or keep the folder out of git with
+    .gitignore and regenerate it with the script.
+  - Whose text this is: these are local translationCore projects, some of them
+    test projects (ar_test_phm, my_test_tit, my_tsta_tit). If this repo is
+    public, check that every translation is OK to publish before you push it.
+  - Projects with no alignments: six projects have none (en_ulx_php,
+    es-419_tpl_eph, es-419_ulb_1co, my_test_tit, zh_cuv_tit, zh_tit_text_ulb).
+    They're included as plain text, which only option B could learn from. You
+    can also drop them.
+
+  Should I stage the script and data as they are, or set up gzip or .gitignore
+  first?
+
+✻ Worked for 1m 34s · done 10:01 AM
+
+❯ drop Projects with no alignments                                              
+
+⏺ Update(scripts/extractTrainingData.js)
+  ⎿  Added 1 line, removed 1 line
+      280    const totals = {};
+      281    for (const p of projects) {
+      282      const result = extractProject(p);
+      283 -    if (!result || !result.stats.verses) continue;            
+      283 +    if (!result || !result.stats.alignments) continue; // skip
+          + projects with no alignments                                  
+      284      const { out, stats } = result;
+      285      fs.writeFileSync(path.join(outDir, `${p}.json`), JSON.stri
+           ngify(out));
+      286      index.projects[p] = {
+
+⏺ Update(scripts/extractTrainingData.js)
+  ⎿  Added 1 line, removed 1 line
+      25   *     }
+      26   *   }
+      27   * }
+      28 - * and trainingData/index.json with per-project counts.        
+      28 + * and trainingData/index.json with per-project counts. Project
+         +s with no alignments are skipped.                              
+      29   *
+      30   * Source order comes from the original-language bible in resou
+          rcesDir (UGNT for NT, UHB for OT),
+      31   * matching each topWord by text and occurrence. If any word ca
+          n't be matched, the order in the
+
+⏺ Bash(cd /Users/blm0/Development/RCL/enhanced-word-aligner-rcl && for p in
+      en_ulx_php_book es-419_tpl_eph_book es-419_ulb_1co_book my_test_tit_book
+      zh_cuv_tit_book zh…)
+  ⎿  totals {
+       projects: 61,
+       verses: 32370,
+     … +9 lines (ctrl+o to expand)
+  ⎿  Updated trainingData/index.json +6 -90
+      1  {
+      2 -  "generated": "2026-11-28T15:01:30.185Z",                      
+      2 +  "generated": "2026-11-28T15:14:41.401Z",                      
+      3    "projects": {
+      4      "ar_avd_heb_book": {
+      5        "languageId": "ar",
+     ...
+      211        "sourceOrderFile": 0,
+      212        "targetOrderFile": 0
+      213      },
+      214 -    "en_ulx_php_book": {                                      
+      215 -      "languageId": "en",                                     
+      216 -      "resourceId": "ulx",                                    
+      217 -      "bookId": "php",                                        
+      218 -      "origLang": "ugnt",                                     
+      219 -      "origBible": "v0.34_unfoldingWord",                     
+      220 -      "verses": 100,                                          
+      221 -      "alignedVerses": 0,                                     
+      222 -      "alignments": 0,                                        
+      223 -      "sourceWords": 1564,                                    
+      224 -      "targetWords": 2214,                                    
+      225 -      "sourceOrderFile": 0,                                   
+      226 -      "targetOrderFile": 0                                    
+      227 -    },                                                        
+      214      "en_ust_2sa_book": {
+      215        "languageId": "en",
+      216        "resourceId": "UST",
+     ...
+      309        "sourceOrderFile": 0,
+      310        "targetOrderFile": 0
+      311      },
+      326 -    "es-419_tpl_eph_book": {                                  
+      327 -      "languageId": "es-419",                                 
+      328 -      "resourceId": "TPL",                                    
+      329 -      "bookId": "eph",                                        
+      330 -      "origLang": "ugnt",                                     
+      331 -      "origBible": "v0.34_unfoldingWord",                     
+      332 -      "verses": 155,                                          
+      333 -      "alignedVerses": 0,                                     
+      334 -      "alignments": 0,                                        
+      335 -      "sourceWords": 2416,                                    
+      336 -      "targetWords": 3073,                                    
+     … +89 lines (ctrl+o to expand)
+  ⎿  … +6 files changed
+     trainingData/en_ulx_php_book.json
+     trainingData/es-419_tpl_eph_book.json
+     trainingData/es-419_ulb_1co_book.json
+     +3 more
+  ⎿  (timeout 10m)
+
+⏺ I dropped the six projects with no alignments. The extractor
+  (scripts/extractTrainingData.js) now skips them, so rebuilding won't bring
+  them back. I deleted their files and rebuilt trainingData/.
+
+  What's left: 61 projects, 32,370 verses and 383,256 alignments. The alignment
+  count is unchanged because the dropped projects had none. The folder is now 95
+  MB, in 61 project files plus index.json.
+
+  Word-order fallbacks:
+  - The 127 verses whose source order couldn't be matched to the bible are
+    unchanged; they're all in the English OT projects.
+  - Target-order failures dropped from 33 to 17, since most were in the Chinese
+    and Burmese test projects that were removed.
+
+  Two projects you may also want to drop:
+  - my_tsta_tit_book has only 12 alignments, and 6 of its verses still use the
+    file order for target words.
+  - ar_test_phm_book has only 39 alignments.
+
+  Nothing is staged in git yet. The decisions from before still apply: how to
+  store 95 MB (gzip, Git LFS, or .gitignore plus the script), and whether these
+  translations are OK to publish if the repo is public.
+
+✻ Brewed for 14s · done 10:14 AM
+
+❯ drop the other two projects                                                   
+
+⏺ Update(scripts/extractTrainingData.js)
+  ⎿  Added 3 lines
+      42  const outDir = process.argv[3] || path.join(process.cwd(), 'tra
+          iningData');
+      43  const resourcesDir = process.argv[4] || path.join(home, 'transl
+          ationCore', 'resources');
+      44 
+      45 +// test projects with too few alignments to be useful          
+      46 +const EXCLUDED_PROJECTS = ['ar_test_phm_book', 'my_tsta_tit_boo
+         +k'];                                                           
+      47 +                                                               
+      48  const NT_BOOKS = ['mat', 'mrk', 'luk', 'jhn', 'act', 'rom', '1c
+          o', '2co', 'gal', 'eph', 'php', 'col',
+      49    '1th', '2th', '1ti', '2ti', 'tit', 'phm', 'heb', 'jas', '1pe'
+          , '2pe', '1jn', '2jn', '3jn', 'jud', 'rev'];
+      50 
+
+⏺ Update(scripts/extractTrainingData.js)
+  ⎿  Added 1 line
+      277  function main() {
+      278    fs.mkdirSync(outDir, { recursive: true });
+      279    const projects = fs.readdirSync(projectsDir)
+      280 +    .filter((p) => !EXCLUDED_PROJECTS.includes(p))            
+      281      .filter((p) => fs.statSync(path.join(projectsDir, p)).isDi
+           rectory())
+      282      .sort();
+      283    const index = { generated: new Date().toISOString(), project
+           s: {} };
+
+⏺ Update(scripts/extractTrainingData.js)
+  ⎿  Added 2 lines, removed 1 line
+      25   *     }
+      26   *   }
+      27   * }
+      28 - * and trainingData/index.json with per-project counts. Project
+         -s with no alignments are skipped.                              
+      28 + * and trainingData/index.json with per-project counts. Project
+         +s with no alignments, and those in                             
+      29 + * EXCLUDED_PROJECTS, are skipped.                             
+      30   *
+      31   * Source order comes from the original-language bible in resou
+          rcesDir (UGNT for NT, UHB for OT),
+      32   * matching each topWord by text and occurrence. If any word ca
+          n't be matched, the order in the
+
+⏺ Bash(rm trainingData/ar_test_phm_book.json trainingData/my_tsta_tit_book.json
+      && node scripts/extractTrainingData.js | tail -10 && ls trainingData | wc
+      -l && du -sh…)
+  ⎿  totals {
+       projects: 59,
+       verses: 32299,
+     … +9 lines (ctrl+o to expand)
+  ⎿  Deleted trainingData/ar_test_phm_book.json -1
+      1 -{"project":"ar_test_phm_book","languageId":"ar","languageName":"
+        -Arabic","direction":"rtl","resourceId":"test","bookId":"phm","or
+        -igLang":"ugnt","origBible":"v0.34_unfoldingWord","verses":{"1:1"
+        -:{"source":[{"text":"Παῦλος","strong":"G39720","lemma":"Παῦλος",
+        -"morph":"Gr,N,,,,,NMS,","occurrence":1,"occurrences":1},{"text":
+        -"δέσμιος","strong":"G11980","lemma":"δέσμιος","morph":"Gr,N,,,,,
+        -NMS,","occurrence":1,"occurrences":1},{"text":"Χριστοῦ","strong"
+        -:"G55470","lemma":"χριστός","morph":"Gr,N,,,,,GMS,","occurrence"
+        -:1,"occurrences":1},{"text":"Ἰησοῦ","strong":"G24240","lemma":"Ἰ
+        -ησοῦς","morph":"Gr,N,,,,,GMS,","occurrence":1,"occurrences":1},{
+        -"text":"καὶ","strong":"G25320","lemma":"καί","morph":"Gr,CC,,,,,
+        -,,,","occurrence":1,"occurrences":2},{"text":"Τιμόθεος","strong"
+        -:"G50950","lemma":"Τιμόθεος","morph":"Gr,N,,,,,NMS,","occurrence
+        -":1,"occurrences":1},{"text":"ὁ","strong":"G35880","lemma":"ὁ","
+        -morph":"Gr,EP,,,,NMS,","occurrence":1,"occurrences":1},{"text":"
+        -ἀδελφὸς","strong":"G00800","lemma":"ἀδελφός","morph":"Gr,N,,,,,N
+        -MS,","occurrence":1,"occurrences":1},{"text":"Φιλήμονι","strong"
+        -:"G53710","lemma":"Φιλήμων","morph":"Gr,N,,,,,DMS,","occurrence"
+        -:1,"occurrences":1},{"text":"τῷ","strong":"G35880","lemma":"ὁ","
+        -morph":"Gr,EA,,,,DMS,","occurrence":1,"occurrences":1},{"text":"
+        -ἀγαπητῷ","strong":"G00270","lemma":"ἀγαπητός","morph":"Gr,AR,,,,
+        -DMS,","occurrence":1,"occurrences":1},{"text":"καὶ","strong":"G2
+        -5320","lemma":"καί","morph":"Gr,CC,,,,,,,,","occurrence":2,"occu
+        -rrences":2},{"text":"συνεργῷ","strong":"G49040","lemma":"συνεργό
+        -ς","morph":"Gr,NS,,,,DMS,","occurrence":1,"occurrences":1},{"tex
+        -t":"ἡμῶν","strong":"G14730","lemma":"ἐγώ","morph":"Gr,RP,,,1G,P,
+        -","occurrence":1,"occurrences":1}],"target":[{"text":"مِنْ","occur
+        -rence":1,"occurrences":1},{"text":"بُولُسَ","occurrence":1,"occurre
+        -nces":1},{"text":"السَّجِينِ","occurrence":1,"occurrences":1},{"text
+        -":"لأَجْلِ","occurrence":1,"occurrences":1},{"text":"الْمَسِيحِ","occur
+        -rence":1,"occurrences":1},{"text":"يَسُوعَ","occurrence":1,"occu …
+        -[+52601 chars]                                                  
+  ⎿  Updated trainingData/index.json +8 -36
+      1  {
+      2 -  "generated": "2026-11-28T15:14:41.401Z",                      
+      2 +  "generated": "2026-11-28T15:15:29.050Z",                      
+      3    "projects": {
+      4      "ar_avd_heb_book": {
+      5        "languageId": "ar",
+     ...
+      71        "sourceOrderFile": 0,
+      72        "targetOrderFile": 1
+      73      },
+      74 -    "ar_test_phm_book": {                                      
+      75 -      "languageId": "ar",                                      
+      76 -      "resourceId": "test",                                    
+      77 -      "bookId": "phm",                                         
+      78 -      "origLang": "ugnt",                                      
+      79 -      "origBible": "v0.34_unfoldingWord",                      
+      80 -      "verses": 25,                                            
+      81 -      "alignedVerses": 4,                                      
+      82 -      "alignments": 39,                                        
+      83 -      "sourceWords": 338,                                      
+      84 -      "targetWords": 323,                                      
+      85 -      "sourceOrderFile": 0,                                    
+      86 -      "targetOrderFile": 0                                     
+      87 -    },                                                         
+      74      "bn_glt_2co_book": {
+      75        "languageId": "bn",
+      76        "resourceId": "glt",
+     ...
+      463        "sourceOrderFile": 0,
+      464        "targetOrderFile": 0
+      465      },
+      480 -    "my_tsta_tit_book": {                                     
+      481 -      "languageId": "my",                                     
+      482 -      "resourceId": "tsta",                                   
+      483 -      "bookId": "tit",                                        
+      484 -      "origLang": "ugnt",                                     
+      485 -      "origBible": "v0.34_unfoldingWord",                     
+      486 -      "verses": 46,                                           
+      487 -      "alignedVerses": 1,                                     
+      488 -      "alignments": 12,                                       
+      489 -      "sourceWords": 659,                                     
+      490 -      "targetWords": 431,                                     
+     … +26 lines (ctrl+o to expand)
+  ⎿  … +1 file changed
+     trainingData/my_tsta_tit_book.json
+
+⏺ I dropped ar_test_phm_book and my_tsta_tit_book. The extractor now has an
+  EXCLUDED_PROJECTS list with these two names, so rebuilding won't bring them
+  back. I deleted their files and rebuilt trainingData/.
+
+  What's left: 59 projects, 32,299 verses and 383,205 alignments. The folder is
+  94 MB, in 59 project files plus index.json.
+
+  Word-order fallbacks:
+  - Source: 127 verses use the alignment file's order, all in the English OT
+    projects.
+  - Target: 11 verses use the alignment file's order, down from 17.
+
+  Nothing is staged in git yet. Still open:
+  - Storage: how to keep 94 MB in the repo (gzip, Git LFS, or .gitignore plus
+    the script).
+  - Publishing: whether these translations are OK to publish if the repo is
+    public.
+
+✻ Cogitated for 13s · done 10:15 AM
+
+❯ commit                                                                        
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The largest file is 4.9 MB, within GitHub's 100 MB limit. I'll re-stage
+  trainingData/ along with the script, skipping yarn.lock and package-lock.json.
+  · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ I committed the plan, the extractor script and the training data to
+  feature-mcleanb-ai-new-algorithm as 609c4ea. I haven't pushed it.
+
+  The commit holds:
+  - plans/alignment-suggester-rewrite.md
+  - scripts/extractTrainingData.js
+  - trainingData/: 59 project files plus index.json, 94 MB in total. The largest
+    file is 4.9 MB, well under GitHub's 100 MB per-file limit.
+
+  I left yarn.lock out of the commit because I didn't change it; it's still
+  modified in your working tree. The package-lock.json that was there earlier is
+  gone.
+
+  Before you push: if this repo is public, pushing publishes these translations,
+  so check they're all OK to share.
+
+✻ Cooked for 14s · done 10:16 AM
+
+❯ what is next                                                                  
+
+⏺ Next is Phase 0 of the plan: measure how well the current WordMap suggester
+  does, so the new approach has numbers to beat. Without them we can't tell
+  whether a replacement is good enough.
+
+  Phase 0 steps:
+  1. Install dependencies. node_modules isn't installed in this repo, so I can't
+     run jest or WordMap yet. Run yarn. Also decide what to do with the
+     modified yarn.lock.
+  2. Fix the jest setup. Add a moduleNameMapper for the @/ import alias in
+     jest.config.js. Without it, a test can't import the code in src/.
+  3. Write a scoring script that reads trainingData/, hides a set of aligned
+     verses, asks a suggester for them, and compares the result with what the
+     translator actually aligned. It reports:
+     - precision: how many suggestions were right;
+     - recall: how many of the real alignments were suggested;
+     - results broken down by language.
+
+     It should hold out some whole books, not only single verses, since a new
+     book is the hard case.
+  4. Measure WordMap on a few projects. For each, record accuracy, training time
+     and peak memory. Suggested set:
+     - en_ult_tit and en_ult_luk: English, small and large;
+     - hi_glt_luk;
+     - ar_avd_heb;
+     - ru_rlob_gen: an OT book.
+
+     It probably can't handle all 59 projects at once, which is the memory
+     problem itself.
+  5. Prototype option A (the count-based lookup table) and run it through the
+     same script. This is a quick test of whether the main idea is accurate
+     enough before any changes to the hook.
+
+  The script is the main piece of work, and every later phase depends on it.
+
+  Decisions from the plan you can make anytime: none of them blocks Phase 0.
+  Decision 3 is what decides when the new approach is good enough.
+  1. Must the hook's public API stay the same for apps that use it?
+  2. Can we stop storing the full USFM history and keep only the counts?
+  3. How much accuracy loss compared with WordMap is acceptable in exchange for
+     no crashes?
+
+  Should I start on step 3 (the scoring script) and step 5 (the option A
+  prototype)? Neither needs WordMap, so both can go ahead while you run yarn.
+
+✻ Brewed for 9s · done 10:16 AM
+
+❯ the problem with with running wordmap to as a baseline is that it has to be   
+  tuned for each target language and original language pair.  maybe we just use 
+  the default tuning settings for wordmap for the baseline measurements.        
+  ⎿  ⧉ Selected 1 lines from src/hooks/useAlignmentSuggestions.ts in IntelliJ 
+     IDEA
+
+⏺ That's a reasonable baseline: the app trains with its built-in settings, so
+  that's what users actually get. I'll check what those default settings are.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(plans/alignment-suggester-rewrite.md)
+  ⎿  Added 5 lines
+      112    - Reuse the existing `src/workers/AlignmentTester.ts` where
+           it helps.
+      113    - Also run it on the translationCore projects (see "Alignmen
+           t data in translationCore projects"). Read them with a small N
+           ode script that does what `getVerseAlignments` does, so result
+           s can be compared across languages. Hold out whole books, as w
+           ell as single verses.
+      114  - Record the current WordMap accuracy and peak memory. Without
+            these numbers we can't tell whether a new approach is good en
+           ough.
+      115 +- **Use WordMap's default settings for every language pair (de
+          +cided 2026-11-28).** WordMap would need tuning for each target
+          + and original language pair, which isn't practical for a basel
+          +ine. The defaults are also what users get today. They are in `
+          +createTrainedWordAlignerModel` (`src/workers/utils/AlignmentTr
+          +ainerUtils.ts`) and `src/common/constants.ts`:                
+      116 +  - `sourceNgramLength: 3`, `targetNgramLength: 5`, `train_ste
+          +ps: 1000`;                                                    
+      117 +  - `forceOccurrenceOrder: false`;                            
+      118 +  - `maxComplexity`: 100,000 for NT (`DEFAULT_MAX_COMPLEXITY`)
+          + and 50,000 for OT (`DEFAULT_MAX_COMPLEXITY_OT`). These caps t
+          +rim the training data, so WordMap may learn from fewer verses 
+          +than the new approach. That reflects the real app, but report 
+          +how many verses each one trained on.                          
+      119 +- **Hold the new approach to the same rule.** Pick its setting
+          +s on a few tuning projects, then use those same settings for e
+          +very language pair, and report results on projects that weren'
+          +t used for tuning. Otherwise the comparison favors whichever a
+          +pproach got tuned per language.                               
+      120  - Note: `jest.config.js` needs a `moduleNameMapper` for the `@
+           /` alias before tests can import `@/...` modules.
+      121 
+      122  ### Phase 1: Interface and output adapter
+⏺ Agreed. Using WordMap's default settings is a fair baseline, since that's what
+  users get today.
+
+  The defaults (from createTrainedWordAlignerModel in
+  src/workers/utils/AlignmentTrainerUtils.ts, and src/common/constants.ts):
+  - sourceNgramLength: 3, targetNgramLength: 5, train_steps: 1000,
+    forceOccurrenceOrder: false.
+  - A maxComplexity cap of 100,000 for NT books and 50,000 for OT books.
+
+  The cap matters. It throws out training verses, so on larger projects WordMap
+  will learn from fewer verses than the new approach. That's true to the real
+  app, but the results should show how many verses each approach trained on.
+  Otherwise a difference in accuracy might just reflect a difference in data.
+
+  The same rule should apply to the new approach. Pick its settings on a few
+  tuning projects, then use those settings for every language pair, and report
+  results only on projects not used for tuning. Otherwise the comparison favors
+  whichever approach was tuned per language.
+
+  I added both points to Phase 0 in plans/alignment-suggester-rewrite.md. That
+  change isn't committed yet.
+
+  The next step is still the scoring script plus the option A prototype, and
+  yarn is needed before WordMap can run. Should I start on the script?
+
+✻ Cooked for 18s · done 10:23 AM
+
+❯ go                                                                            
+
+⏺ I'll start by checking the setup: the yarn.lock change, and whether yarn is
+  available.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ yarn.lock has a large change I didn't make: it looks like an npm-style rewrite
+  of the download URLs. I'll install with --frozen-lockfile so the install
+  doesn't modify it.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Dependencies are installed and yarn.lock is unchanged. Next, I'll look at how
+  WordMap is trained and queried so the baseline can call it.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ WordMap's verse complexity runs about 550 for a typical verse, so the default
+  caps only let it train on roughly 180 NT or 90 OT verses. The baseline will
+  use those caps as you decided, and I'm checking next whether jest can load
+  WordMap and how many verses are fully aligned. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ 25,314 verses are fully aligned and serve as the answer key, with
+  unaligned-source counts taken only from complete verses. Next I'm writing the
+  option A engine. · summary
+
+⏺ Write(src/suggester/types.ts)
+  ⎿  Wrote 53 lines to src/suggester/types.ts
+       1 /**
+       2  * Shared types for the low-memory alignment suggesters (plans/a
+         lignment-suggester-rewrite.md).
+       3  * These are plain data shapes, independent of WordMap, so engin
+         es can be tested in node.
+       4  */
+       5 
+       6 /** an original-language word, in verse order */
+       7 export interface TSourceToken {
+       8     text: string;
+     … +45 lines (ctrl+o to expand)
+
+⏺ Write(src/suggester/LookupSuggester.ts)
+  ⎿  Wrote 286 lines to src/suggester/LookupSuggester.ts
+       1 /**
+       2  * Option A of plans/alignment-suggester-rewrite.md: a count-bas
+         ed lookup table built from past alignments.
+       3  *
+       4  * Training counts, for each original-language word (or group of
+          words) aligned in the history,
+       5  * which target phrase it was aligned to. Words are keyed at sev
+         eral levels, from most to least
+       6  * specific: full Strong's number, Strong's number without Hebre
+         w prefixes, lemma, surface form.
+     … +280 lines (ctrl+o to expand)
+
+⏺ I'm adding a scoring harness in a top-level eval/ folder, kept out of the
+  library build, with three cases: same book, new book, and both, the last being
+  the real app case. · summary
+
+⏺ Write(eval/evalUtils.ts)
+  ⎿  Wrote 172 lines to eval/evalUtils.ts
+      1 /**
+      2  * Scoring harness for alignment suggesters (plans/alignment-sugg
+        ester-rewrite.md, Phase 0).
+      3  * Reads trainingData/<project>.json (made by scripts/extractTrai
+        ningData.js).
+      4  */
+      5 import fs from 'fs';
+      6 import path from 'path';
+      7 import { TAlignedVerse, TIndexAlignment } from '../src/suggester/
+        types';
+     … +165 lines (ctrl+o to expand)
+
+⏺ Write(eval/wordmapBaseline.ts)
+  ⎿  Wrote 87 lines to eval/wordmapBaseline.ts
+       1 /**
+       2  * WordMap baseline: trains with the app's own createTrainedWord
+         AlignerModel and its default
+       3  * settings (n-gram lengths 3/5, 1000 train steps, maxComplexity
+          100,000 NT / 50,000 OT), as decided
+       4  * in plans/alignment-suggester-rewrite.md Phase 0.
+       5  */
+       6 import { Token } from 'wordmap-lexer';
+       7 import { updateTokenLocations } from 'uw-wordmapbooster';
+       8 import { createTrainedWordAlignerModel } from '../src/workers/ut
+     … +80 lines (~3 KB) (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Bash(python3 -I - <<'EOF'
+      p='eval/wordmapBaseline.ts'…)
+  ⎿  27:    trainedVerses: number;
+     66:    const trainedVerses = Object.values(booksCount).reduce((a: numb
+     er, b: any) => a + b, 0) as number;
+     … +3 lines (ctrl+o to expand)
+  ⎿  Updated eval/wordmapBaseline.ts +4 -2
+      62      } as any, () => {});
+      63      const trainSeconds = (Date.now() - start) / 1000;
+      64      const model: any = result.wordAlignerModel;
+      65 +    const booksCount = result.trainingInfo?.alignmentMemoryVers
+         +eCounts?.trained?.booksCount || {};                            
+      66 +    const trainedVerses = Object.values(booksCount).reduce((a: 
+         +number, b: any) => a + b, 0) as number;                        
+      67 
+      68      const suggest = (v: TAlignedVerse): TIndexAlignment[] => {
+      69          const src = v.source.map(t => new Token(toWord(t) as an
+          y));
+     ...
+      82 
+      83      return {
+      84          suggest,
+      83 -        trainedVerses: Object.keys(alignments).length - (result
+         -.trimmedVerses || 0),                                          
+      84 -        trimmedVerses: result.trimmedVerses || 0,              
+      85 +        trainedVerses,                                         
+      86 +        trimmedVerses: Object.keys(alignments).length - trained
+         +Verses,                                                        
+      87          trainSeconds,
+      88      };
+      89  }
+
+⏺ Now the runner and the jest alias fix.
+
+⏺ Write(eval/evalSuggesters.test.ts)
+  ⎿  Wrote 121 lines to eval/evalSuggesters.test.ts
+       1 /**
+       2  * Compares alignment suggesters on trainingData/ (plans/alignme
+         nt-suggester-rewrite.md, Phase 0).
+       3  * Skipped unless EVAL_SUGGESTERS is set, so `yarn test` doesn't
+          run it.
+       4  *
+       5  *   EVAL_SUGGESTERS=1 npx jest eval/evalSuggesters.test.ts --co
+         verage=false
+       6  *
+       7  * Options (environment variables):
+     … +114 lines (ctrl+o to expand)
+
+⏺ Update(jest.config.js)
+  ⎿  Added 3 lines, removed 1 line
+      79    // ],
+      80 
+      81    // A map from regular expressions to module names or to array
+          s of module names that allow to stub out resources with a singl
+          e module
+      82 -  // moduleNameMapper: {},                                     
+      82 +  moduleNameMapper: {                                          
+      83 +    "^@/(.*)$": "<rootDir>/src/$1",                            
+      84 +  },                                                           
+      85 
+      86    // An array of regexp pattern strings, matched against all mo
+          dule paths before considered 'visible' to the module loader
+      87    // modulePathIgnorePatterns: [],
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Both engines finish end to end, though the English Titus run is only a smoke
+  test. WordMap is costly (33 seconds, about 315 MB, 0.7 seconds per suggestion)
+  against the lookup table's 6 ms, and I'm starting the WordMap baseline in the
+  background while tuning the lookup table. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Tuning on six projects shows high precision (~95%) but low recall (16–24%),
+  and some test sets are too small, so I'll check why so many answers are being
+  missed before adjusting anything. · summary
+
+⏺ Write(eval/diag.test.ts)
+  ⎿  Wrote 51 lines to eval/diag.test.ts
+       1 /** temporary diagnostic: why does the lookup suggester miss gol
+         d alignments? */
+       2 import { LookupSuggester, normalizeTarget } from '../src/suggest
+         er/LookupSuggester';
+       3 import { otherProjectsVerses, splitProject } from './evalUtils';
+       4 
+       5 const run = process.env.EVAL_DIAG ? test : test.skip;
+       6 
+       7 run('diagnose misses', () => {
+       8     const projects = (process.env.EVAL_PROJECTS || 'hi_glt_heb_b
+     … +44 lines (~3 KB) (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Most misses come from phrases the table never saw in exactly the target form,
+  such as extra small words or Nepali spelling variants. I'll add word-level
+  counts, normalize the Devanagari spellings, and give a discounted match on
+  word stems. · summary
+
+⏺ Bash(python3 -I - <<'EOF'
+      p='src/suggester/LookupSuggester.ts'…)
+  ⎿  127:    private addTo(counts: TCounts, key: string, value: string) {
+     165:                this.addTo(this.phraseCounts, key, phrase);
+     167:                for (const w of new Set(words)) this.addTo(this.wo
+     … +7 lines (ctrl+o to expand)
+  ⎿  Updated src/suggester/LookupSuggester.ts +90 -9
+      36      maxSourceGroup: number;
+      37      /** largest gap (in words) allowed inside a non-contiguous 
+          target phrase */
+      38      maxTargetGap: number;
+      39 +    /** weight of candidates built from word-level counts, rela
+         +tive to whole-phrase matches */                                
+      40 +    wordModelWeight: number;                                   
+      41 +    /** a target word joins a word-level candidate when its pro
+         +bability is at least this */                                   
+      42 +    minWordProb: number;                                       
+      43 +    /** weight of word-level matches made on word stems instead
+         + of whole words (0 turns stems off) */                         
+      44 +    stemWeight: number;                                        
+      45  }
+      46 
+      47  export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions =
+          {
+     ...
+      53      minConfidence: 0.15,
+      54      maxSourceGroup: 3,
+      55      maxTargetGap: 3,
+      56 +    wordModelWeight: 0.8,                                      
+      57 +    minWordProb: 0.1,                                          
+      58 +    stemWeight: 0.7,                                           
+      59  };
+      60 
+      61  const LEVELS = 4;
+     ...
+      63 
+      64  /** lowercased target word without surrounding punctuation */
+      65  export function normalizeTarget(text: string): string {
+      57 -    return nfc(text).toLowerCase().replace(/^[^\p{L}\p{M}\p{N}]
+         -+|[^\p{L}\p{M}\p{N}]+$/gu, '');                                
+      66 +    return nfc(text)                                           
+      67 +        .toLowerCase()                                         
+      68 +        .replace(/[\u200b-\u200d\u2060\ufeff]/g, '') // zero-wi
+         +dth characters and word joiners                                
+      69 +        // Devanagari vowel signs typed as two parts (ा + े) ins
+         +tead of one (ो)                                                
+      70 +        .replace(/\u093e\u0947/g, '\u094b')                    
+      71 +        .replace(/\u093e\u0948/g, '\u094c')                    
+      72 +        .replace(/\u0905\u093e/g, '\u0906')                    
+      73 +        .replace(/^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu,
+         + '');                                                          
+      74 +}                                                              
+      75 +                                                               
+      76 +/** rough stem: the first 60% of the word's characters, at leas
+         +t 3 (needs no language rules) */                               
+      77 +export function stem(word: string): string {                   
+      78 +    const chars = [...word];                                   
+      79 +    if (chars.length <= 3) return word;                        
+      80 +    return chars.slice(0, Math.max(3, Math.ceil(chars.length * 
+         +0.6))).join('');                                               
+     … +123 lines (ctrl+o to expand)
+
+⏺ Adding a test-fraction option so the tuning projects get bigger test sets.
+  Then I'll rerun them.
+⏺ Bash(python3 -I - <<'EOF'
+      p='eval/evalSuggesters.test.ts'…)
+  ⎿  phraseOnly     lookup/sameBook  P 93.3 R 21.8 F1 35.3 wordExact 25.9 c
+     ov 35.4 verses 235
+     phraseOnly     lookup/newBook   P 89.2 R 15.1 F1 25.8 wordExact 18.8 c
+     … +15 lines (ctrl+o to expand)
+  ⎿  Updated eval/evalSuggesters.test.ts +4 -2
+       9   *   EVAL_ENGINES    comma-separated: lookup, wordmap (default:
+           lookup)
+      10   *   EVAL_SCENARIOS  comma-separated: sameBook, newBook, both (
+          default: all)
+      11   *   EVAL_MAX_TEST   test verses per project (default 150)
+      12 + *   EVAL_TEST_FRACTION  share of a project's complete verses h
+         +eld out for testing (default 0.1)                              
+      13   *   EVAL_OPTIONS    JSON of LookupSuggester options to overrid
+          e
+      14   *   EVAL_OUT        results file (default eval/results/<engine
+          s>-<time>.json)
+      15   *
+     ...
+      34  const engines = (env.EVAL_ENGINES || 'lookup').split(',').map(s
+           => s.trim()).filter(Boolean);
+      35  const scenarios = (env.EVAL_SCENARIOS || 'sameBook,newBook,both
+          ').split(',').map(s => s.trim()).filter(Boolean);
+      36  const maxTest = parseInt(env.EVAL_MAX_TEST || '150', 10);
+      37 +const testFraction = parseFloat(env.EVAL_TEST_FRACTION || '0.1'
+         +);                                                             
+      38  const lookupOptions = env.EVAL_OPTIONS ? JSON.parse(env.EVAL_OP
+          TIONS) : {};
+      39 
+      40  function heapMB() {
+     ...
+      48      test('score', async () => {
+      49          const projects = env.EVAL_PROJECTS ? env.EVAL_PROJECTS.
+          split(/\s+/).filter(Boolean) : listProjects();
+      50          const results: any = {
+      49 -            started: new Date().toISOString(), engines, scenari
+         -os, maxTest, lookupOptions, projects: {}, totals: {},          
+      51 +            started: new Date().toISOString(), engines, scenari
+         +os, maxTest, testFraction, lookupOptions, projects: {}, totals:
+         + {},                                                           
+      52          };
+      53          const totals: { [key: string]: TScore } = {};
+      54          // silence the training code's console output
+     ...
+      58          for (const project of projects) {
+      59              const data = loadProject(project);
+      60              const isNT = data.origLang === 'ugnt';
+      59 -            const { train, test } = splitProject(project, 0.1, 
+         -maxTest);                                                      
+      61 +            const { train, test } = splitProject(project, testF
+         +raction, maxTest);                                             
+      62              if (!test.length) continue;
+      63              const others = scenarios.some(s => s !== 'sameBook'
+          ) ? otherProjectsVerses(project) : [];
+      64              results.projects[project] = { languageId: data.lang
+          uageId, testVerses: test.length };
+  ⎿  (timeout 10m)
+
+⏺ Word-level counts and stems raised F1 (both case) from 36.5 to 41.8 and
+  coverage from 40% to 55%, but recall is still low. Next I'll lower the
+  confidence cutoff. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ WordMap training is slow (34 seconds for 41 verses), so I'll rerun lookup on
+  those projects at the end. Recall is stuck near 34% because suggestions come
+  out too short, so I'm going to learn attached function words keyed by
+  morphology and use them only to extend suggestions, never to start them. 
+  · summary
+
+⏺ Bash(python3 -I - <<'EOF'
+      p='src/suggester/LookupSuggester.ts'…)
+  ⎿  morph          lookup/sameBook  P 85.4 R 30.1 F1 44.5 wordExact 30.9 c
+     ov 61.8 verses 235
+     morph          lookup/newBook   P 80.4 R 23.5 F1 36.4 wordExact 24.1 c
+     … +5 lines (ctrl+o to expand)
+  ⎿  Updated src/suggester/LookupSuggester.ts +38 -6
+      42      minWordProb: number;
+      43      /** weight of word-level matches made on word stems instead
+           of whole words (0 turns stems off) */
+      44      stemWeight: number;
+      45 +    /**                                                        
+      46 +     * weight of words learned from the source word's morpholog
+         +y (e.g. a postposition for a genitive,                         
+      47 +     * a pronoun for a 1st person verb); they can extend a cand
+         +idate but not start one (0 turns it off)                       
+      48 +     */                                                        
+      49 +    morphWeight: number;                                       
+      50  }
+      51 
+      52  export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions =
+          {
+     ...
+      61      wordModelWeight: 0.8,
+      62      minWordProb: 0.1,
+      63      stemWeight: 0.7,
+      64 +    morphWeight: 0.8,                                          
+      65  };
+      66 
+      67  const LEVELS = 4;
+     ...
+      116      wordCounts: TCounts = new Map();
+      117      /** `${level}|${sourceKey}` -> target word stem -> times a
+           ligned together */
+      118      stemCounts: TCounts = new Map();
+      119 +    /** source morphology code -> target word -> times aligned
+          + together (single-word sources) */                            
+      120 +    morphCounts: TCounts = new Map();                         
+      121 +    /** source morphology code -> times aligned to anything (s
+          +ingle-word sources) */                                        
+      122 +    morphAligned: Map<string, number> = new Map();            
+      123      /** `${level}|${sourceKey}` -> times the key was aligned t
+           o anything */
+      124      alignedCount: Map<string, number> = new Map();
+      125      /** keys of multi-word source groups seen in the history, 
+           per level, for fast lookup */
+     ...
+      181                      this.bump(this.seen, key);
+      182                  }
+      183              }
+      184 +            const morph = srcTokens.length === 1 ? srcTokens[0
+          +].morph : '';                                                 
+      185 +            if (morph) {                                      
+      186 +                this.bump(this.morphAligned, morph);          
+      187 +                for (const w of new Set(words)) this.addTo(thi
+          +s.morphCounts, morph, w);                                     
+      188 +            }                                                 
+      189              // every member counts as seen once
+      190              for (const token of srcTokens) {
+      191                  for (const key of this.groupLevelKeys([token])
+           ) {
+     ...
+      286                          candidates.push({ source: group, targe
+           t: match, score });
+     … +61 lines (ctrl+o to expand)
+  ⎿  (timeout 10m)
+
+⏺ Morphology adds only a little: F1 48.0 vs 47.4. Recall is stuck around 33%, so
+  I need a better breakdown of what goes wrong for each answer.
+
+⏺ Bash(cat > eval/diag.test.ts <<'EOF'
+      /** temporary diagnostic: how do lookup suggestions differ from the
+      answers? */…)
+  ⎿      hi_glt_heb_book {"src≠ disjoint":45,"noSuggestion":235,"src≠ tooSh
+     ort":135,"src= exact":300,"src= tooShort":271,"src= disjoint":100,"src
+     ≠ exact":14,"goldEmpty_ok":5,"src= tooLong":2}
+     … +5 lines (ctrl+o to expand)
+  ⎿  Updated eval/diag.test.ts +20 -38
+       1 -/** temporary diagnostic: why does the lookup suggester miss go
+         -ld alignments? */                                              
+       2 -import { LookupSuggester, normalizeTarget } from '../src/sugges
+         -ter/LookupSuggester';                                          
+       1 +/** temporary diagnostic: how do lookup suggestions differ from
+         + the answers? */                                               
+       2 +import { LookupSuggester } from '../src/suggester/LookupSuggest
+         +er';                                                           
+       3  import { otherProjectsVerses, splitProject } from './evalUtils'
+          ;
+       4 
+       5  const run = process.env.EVAL_DIAG ? test : test.skip;
+       6 
+       7 -run('diagnose misses', () => {                                 
+       7 +run('diagnose', () => {                                        
+       8      const projects = (process.env.EVAL_PROJECTS || 'hi_glt_heb_
+          book').split(/\s+/);
+       9 +    const opts = process.env.EVAL_OPTIONS ? JSON.parse(process.
+         +env.EVAL_OPTIONS) : {};                                        
+      10      for (const project of projects) {
+      10 -        const { train, test: testSet } = splitProject(project, 
+         -0.2, 300);                                                     
+      11 -        const trainSet = [...otherProjectsVerses(project), ...t
+         -rain];                                                         
+      12 -        const s: any = new LookupSuggester({ minConfidence: 0 }
+         -);                                                             
+      13 -        trainSet.forEach(v => s.addVerse(v.verse));            
+      14 -        const cats: { [k: string]: number } = {};              
+      15 -        const bump = (k: string) => { cats[k] = (cats[k] || 0) 
+         -+ 1; };                                                        
+      16 -        let goldGroups = 0, multiSrc = 0, multiTgt = 0, nonCont
+         -ig = 0;                                                        
+      17 -        const examples: string[] = [];                         
+      11 +        const { train, test: testSet } = splitProject(project, 
+         +0.3, 300);                                                     
+      12 +        const s = new LookupSuggester(opts);                   
+      13 +        [...otherProjectsVerses(project), ...train].forEach(v =
+         +> s.addVerse(v.verse));                                        
+      14 +        const c: { [k: string]: number } = {};                 
+      15 +        const bump = (k: string, n = 1) => { c[k] = (c[k] || 0)
+         + + n; };                                                       
+      16          for (const v of testSet) {
+      17              const pred = s.suggest(v.verse.source, v.verse.targ
+          et);
+      20 -            const predKey = new Set(pred.map((p: any) => `${p.s
+         -ource.join(',')}|${p.target.join(',')}`));                     
+      18 +            const alignedSrc = new Set(v.verse.alignments.flatM
+         +ap(a => a[0]));                                                
+      19 +            v.verse.source.forEach((_, i) => { if (!alignedSrc.
+         +has(i)) bump(pred.some(p => p.source.includes(i)) ? 'goldEmpty_
+         +butSuggested' : 'goldEmpty_ok'); });                           
+      20              for (const [src, tgt] of v.verse.alignments) {
+      22 -                goldGroups++;                                  
+      23 -                if (src.length > 1) multiSrc++;                
+      24 -                if (tgt.length > 1) multiTgt++;                
+      25 -                const sorted = [...tgt].sort((a, b) => a - b); 
+      26 -                if (sorted[sorted.length - 1] - sorted[0] + 1 !
+         -== sorted.length) nonContig++;                                 
+      27 -                const key = `${src.join(',')}|${sorted.join(','
+         -)}`;                                                           
+      28 -                if (predKey.has(key)) { bump('correct'); contin
+         -ue; }                                                          
+      29 -                const keys = s.groupLevelKeys(src.map((i: numbe
+         -r) => v.verse.source[i]));                                     
+     … +31 lines (ctrl+o to expand)
+
+⏺ Almost every source word is aligned, so the biggest error is suggestions that
+  come out too short (406 cases for Hindi). I'm adding a final pass to attach
+  leftover target words to the neighboring suggestions that most often carry
+  them. · summary
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Bash(python3 -I - <<'EOF'
+      p='src/suggester/LookupSuggester.ts'…)
+  ⎿  attach         lookup/sameBook  P 84.2 R 36.9 F1 51.3 wordExact 36 cov
+      61.8 verses 235
+     attach         lookup/newBook   P 79.1 R 28.4 F1 41.8 wordExact 27.8 c
+     … +5 lines (ctrl+o to expand)
+  ⎿  Updated src/suggester/LookupSuggester.ts +68 -6
+      47       * a pronoun for a 1st person verb); they can extend a cand
+          idate but not start one (0 turns it off)
+      48       */
+      49      morphWeight: number;
+      50 +    /**                                                        
+      51 +     * after assignment, a target word left over is added to a 
+         +neighboring suggestion when that                               
+      52 +     * suggestion's source has at least this probability for it
+         + (0 turns it off). In a finished verse                         
+      53 +     * every target word is aligned, so leftovers are almost al
+         +ways errors.                                                   
+      54 +     */                                                        
+      55 +    minAttachProb: number;                                     
+      56  }
+      57 
+      58  export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions =
+          {
+     ...
+      68      minWordProb: 0.1,
+      69      stemWeight: 0.7,
+      70      morphWeight: 0.8,
+      71 +    minAttachProb: 0.02,                                       
+      72  };
+      73 
+      74  const LEVELS = 4;
+     ...
+      111      source: number[];
+      112      target: number[];
+      113      score: number;
+      114 +    /** source key the candidate was made from */             
+      115 +    key: string;                                              
+      116  }
+      117 
+      118  export class LookupSuggester implements ISuggesterEngine {
+     ...
+      292                          if (matches.length > 1 && matches.leng
+           th === first.occurrences && ordinal + 1 !== first.occurrence)
+           {
+      293                              score *= o.occurrenceMismatch;
+      294                          }
+      286 -                        candidates.push({ source: group, targe
+          -t: match, score });                                           
+      295 +                        candidates.push({ source: group, targe
+          +t: match, score, key });                                      
+      296                      });
+      297                  }
+      298                  this.wordCandidates(key, denom, group, tokens,
+            source.length, normTarget, usedTarget, candidates);
+     ...
+      302 
+      303          // greedy assignment, best first, no word reused
+      304          candidates.sort((a, b) => b.score - a.score || b.sourc
+           e.length - a.source.length);
+      296 -        const results: TScoredAlignment[] = [];               
+      305 +        const chosen: TCandidate[] = [];                      
+     … +79 lines (ctrl+o to expand)
+  ⎿  (timeout 10m)
+
+⏺ Leftover-word attachment lifted F1 (both) from 48 to 56.6 and recall from 33%
+  to 43%. Next I'll fill gaps for the 29% of source words still without a
+  suggestion. · summary
+
+⏺ Bash(python3 -I - <<'EOF'
+      p='src/suggester/LookupSuggester.ts'…)
+  ⎿  gaps           lookup/sameBook  P 81.9 R 39.6 F1 53.4 wordExact 37.5 c
+     ov 66.7 verses 235
+     gaps           lookup/newBook   P 77 R 31.3 F1 44.5 wordExact 29.6 cov
+     … +3 lines (ctrl+o to expand)
+  ⎿  Updated src/suggester/LookupSuggester.ts +37
+      53       * every target word is aligned, so leftovers are almost al
+          ways errors.
+      54       */
+      55      minAttachProb: number;
+      56 +    /**                                                        
+      57 +     * after attaching leftovers, a single unaligned source wor
+         +d between two suggestions is aligned to                        
+      58 +     * the 1-3 unaligned target words between their targets, wh
+         +en the order agrees (false turns it off)                       
+      59 +     */                                                        
+      60 +    fillGaps: boolean;                                         
+      61 +    /** confidence given to gap-filled suggestions */          
+      62 +    gapConfidence: number;                                     
+      63  }
+      64 
+      65  export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions =
+          {
+     ...
+      76      stemWeight: 0.7,
+      77      morphWeight: 0.8,
+      78      minAttachProb: 0.02,
+      79 +    fillGaps: true,                                            
+      80 +    gapConfidence: 0.05,                                       
+      81  };
+      82 
+      83  const LEVELS = 4;
+     ...
+      320              chosen.push({ ...c, target: [...c.target] });
+      321          }
+      322          if (o.minAttachProb > 0) this.attachLeftovers(chosen,
+           source, normTarget, usedTarget);
+      323 +        if (o.fillGaps) this.fillGaps(chosen, source.length, n
+          +ormTarget.length, usedSource, usedTarget);                    
+      324          return chosen.map(c => ({
+      325              source: c.source,
+      326              target: [...c.target].sort((a, b) => a - b),
+     ...
+      347          return Math.max(exact, st, morph);
+      348      }
+      349 
+      350 +    /**                                                       
+      351 +     * aligns a single unaligned source word to the unaligned 
+          +target words in the matching gap between                      
+      352 +     * two neighboring suggestions (or a verse edge), when sou
+          +rce and target order agree                                    
+      353 +     */                                                       
+      354 +    private fillGaps(chosen: TCandidate[], nSource: number, nT
+          +arget: number, usedSource: Set<number>, usedTarget: Set<number
+          +>) {                                                          
+      355 +        const anchors = [...chosen].sort((a, b) => Math.min(..
+          +.a.source) - Math.min(...b.source));                          
+      356 +        const bounds = [                                      
+      357 +            { srcEnd: -1, tgtEnd: -1 },                       
+      358 +            ...anchors.map(a => ({ srcStart: Math.min(...a.sou
+          +rce), srcEnd: Math.max(...a.source),                          
+     … +21 lines (ctrl+o to expand)
+  ⎿  (timeout 10m)
+
+⏺ Gap filling adds about 2 more points (F1 58.4 in the both case). I'll do a
+  short sweep of the remaining settings on the tuning projects.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Other settings move F1 by under a point, so I'm keeping the defaults and only
+  lowering the confidence cutoff from 0.15 to 0.04. Next I'll run the full
+  evaluation on the 53 held-out projects, using the same split as the WordMap
+  baseline. · summary
+
+⏺ Bash(sed -i '' 's/    minConfidence: 0.15,/    minConfidence: 0.04,/'
+      src/suggester/LookupSuggester.ts && grep -n "minConfidence: 0"
+      src/suggester/LookupSuggester.ts…)
+  ⎿  71:    minConfidence: 0.04,
+           53
+     {
+     … +30 lines (ctrl+o to expand)
+  ⎿  Updated src/suggester/LookupSuggester.ts +1 -1
+      68      positionSigma: 0.25,
+      69      positionFloor: 0.4,
+      70      occurrenceMismatch: 0.3,
+      71 -    minConfidence: 0.15,                                       
+      71 +    minConfidence: 0.04,                                       
+      72      maxSourceGroup: 3,
+      73      maxTargetGap: 3,
+      74      wordModelWeight: 0.8,
+  ⎿  … +1 file changed
+     eval/results/lookup-heldout.json
+  ⎿  (timeout 10m)
+
+⏺ The 53 held-out projects score F1 61.3 for the app case, close to the tuning
+  projects, so the settings didn't overfit. While WordMap finishes, I'm adding
+  engine unit tests and first checking that they won't ship in the published
+  package. · summary
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ .npmignore excludes **/__tests__/, and package.json only publishes dist/*, so
+  I'll put the tests in src/suggester/__tests__/.
+
+⏺ Write(src/suggester/__tests__/LookupSuggester.test.ts)
+  ⎿  Wrote 97 lines to src/suggester/__tests__/LookupSuggester.test.ts
+       1 import { LookupSuggester, normalizeTarget, sourceKeys, stem } fr
+         om '../LookupSuggester';
+       2 import { TAlignedVerse, TSourceToken, TTargetToken } from '../ty
+         pes';
+       3 
+       4 const src = (text: string, strong: string, lemma: string, morph
+         = '', occurrence = 1, occurrences = 1): TSourceToken =>
+       5     ({ text, strong, lemma, morph, occurrence, occurrences });
+       6 const tgt = (words: string): TTargetToken[] => {
+       7     const list = words.split(' ');
+     … +90 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All 10 unit tests pass. I'll delete the temporary diagnostic test and check on
+  the WordMap run.
+
+⏺ Bash(rm eval/diag.test.ts && sed 's/"raw".*//'
+      /private/tmp/claude-509/-Users-blm0-Development-RCL-enhanced-word-aligner-
+      rcl/bb3bab6b-6e0e-4a4c-984c-477ad3889a73/scr…)
+  ⎿      en_ult_tit_book wordmap/sameBook: {"trainVerses":41,"trainSeconds"
+     :33.849,"trainedVerses":41,"trimmedVerses":0,"heapMB":43.7,"suggestMsP
+     erVerse":712,"verses":5,"precision":63.1,"recall":47.7,"f1":54.3,"word
+     … +12 lines (ctrl+o to expand)
+  ⎿  Deleted eval/diag.test.ts -33
+       1 -/** temporary diagnostic: how do lookup suggestions differ from
+         - the answers? */                                               
+       2 -import { LookupSuggester } from '../src/suggester/LookupSuggest
+         -er';                                                           
+       3 -import { otherProjectsVerses, splitProject } from './evalUtils'
+         -;                                                              
+       4 -                                                               
+       5 -const run = process.env.EVAL_DIAG ? test : test.skip;          
+       6 -                                                               
+       7 -run('diagnose', () => {                                        
+       8 -    const projects = (process.env.EVAL_PROJECTS || 'hi_glt_heb_
+         -book').split(/\s+/);                                           
+       9 -    const opts = process.env.EVAL_OPTIONS ? JSON.parse(process.
+         -env.EVAL_OPTIONS) : {};                                        
+      10 -    for (const project of projects) {                          
+      11 -        const { train, test: testSet } = splitProject(project, 
+         -0.3, 300);                                                     
+      12 -        const s = new LookupSuggester(opts);                   
+      13 -        [...otherProjectsVerses(project), ...train].forEach(v =
+         -> s.addVerse(v.verse));                                        
+      14 -        const c: { [k: string]: number } = {};                 
+      15 -        const bump = (k: string, n = 1) => { c[k] = (c[k] || 0)
+         - + n; };                                                       
+      16 -        for (const v of testSet) {                             
+      17 -            const pred = s.suggest(v.verse.source, v.verse.targ
+         -et);                                                           
+      18 -            const alignedSrc = new Set(v.verse.alignments.flatM
+         -ap(a => a[0]));                                                
+      19 -            v.verse.source.forEach((_, i) => { if (!alignedSrc.
+         -has(i)) bump(pred.some(p => p.source.includes(i)) ? 'goldEmpty_
+         -butSuggested' : 'goldEmpty_ok'); });                           
+      20 -            for (const [src, tgt] of v.verse.alignments) {     
+      21 -                const p = pred.find(p => p.source.some(i => src
+         -.includes(i)));                                                
+      22 -                if (!p) { bump('noSuggestion'); continue; }    
+      23 -                const sameSrc = p.source.length === src.length 
+         -&& p.source.every(i => src.includes(i));                       
+      24 -                const inter = p.target.filter(i => tgt.includes
+         -(i)).length;                                                   
+      25 -                const kind = inter === 0 ? 'disjoint'          
+      26 -                    : (inter === tgt.length && inter === p.targ
+         -et.length) ? 'exact'                                           
+      27 -                    : (inter === p.target.length) ? 'tooShort' 
+         -: (inter === tgt.length) ? 'tooLong' : 'overlap';              
+      28 -                bump(`${sameSrc ? 'src=' : 'src≠'} ${kind}`);  
+      29 -            }                                                  
+      30 -        }                                                      
+      31 -        console.log(project, JSON.stringify(c));               
+      32 -    }                                                          
+      33 -});                                                            
+
+⏺ Here's where things stand. The WordMap baseline is still running in the
+  background, and I'll write up the comparison when it finishes.
+
+  What I built (nothing committed yet):
+  - The lookup engine, in src/suggester/LookupSuggester.ts, with its types in
+    types.ts and 10 passing unit tests. It counts which target phrase and words
+    each Greek or Hebrew word was aligned to, at four levels: Strong's number,
+    Strong's number without the Hebrew prefix, lemma, and the word as spelled.
+    Then it:
+    - also counts target words that follow from the source word's grammar (e.g.
+      Hindi postpositions for a genitive, "I" for a first-person verb);
+    - matches target words by stem, and treats the two Unicode spellings of
+      Devanagari vowels as equal;
+    - assigns the best-scoring suggestions first, never reusing a word;
+    - attaches each leftover target word to a neighboring suggestion;
+    - fills a single unaligned source word into an obvious gap between two
+      suggestions.
+  - The scoring harness, in eval/:
+    - evalUtils.ts holds the test split and the scoring.
+    - wordmapBaseline.ts trains WordMap with the app's own training code and
+      default settings.
+    - evalSuggesters.test.ts is the runner. It only runs when EVAL_SUGGESTERS=1
+      is set, so yarn test skips it.
+  - A jest fix: jest.config.js now resolves the @/ import alias.
+
+  Lookup results on the 53 projects not used for tuning, 2,261 held-out complete
+  verses:
+
+  ┌─────────────────────┬───────────┬────────┬──────┐
+  │        Case         │ Precision │ Recall │  F1  │
+  ├─────────────────────┼───────────┼────────┼──────┤
+  │ Same book           │ 82.1      │ 47.8   │ 60.4 │
+  ├─────────────────────┼───────────┼────────┼──────┤
+  │ New book            │ 75.9      │ 33.3   │ 46.3 │
+  ├─────────────────────┼───────────┼────────┼──────┤
+  │ Both (the app case) │ 81.7      │ 49.0   │ 61.3 │
+  └─────────────────────┴───────────┴────────┴──────┘
+
+  - Speed: training takes under 0.4 seconds even on 6,400 verses, and suggesting
+    takes about 1 ms per verse.
+  - Size: the largest saved table is 14 MB, for English with all 9 of its
+    projects.
+
+  WordMap so far (English Titus only, 5 test verses, too few to compare
+  accuracy):
+  - Both case: training took 6.3 minutes, and the complexity cap let it use only
+    148 of the 6,414 available verses. It used about 200 MB of memory and 0.7
+    seconds per verse to suggest.
+  - F1: 57.0 for WordMap vs 57.8 for the lookup table on the same verses.
+    WordMap suggests for nearly every word but is right less often. The lookup
+    table suggests less, but its precision is much higher (87 vs 64).
+
+  Still to come: WordMap on English Luke, Hindi Luke, Arabic Hebrews and Russian
+  Genesis, probably about an hour more. Then I'll compare both engines on the
+  same verses and add the results to the plan.
+
+✻ Baked for 13m 13s · done 10:47 AM
+
+❯ /recap                                                                        
+  ⎿  We're replacing the memory-heavy WordMap suggester with a lookup-table engine, which already reaches 61 F1 on held-out projects using a fraction of the memory. Next: finish the WordMap baseline run, then compare both engines on the same test verses.
+
+❯ abort the baseline measurements                                               
+
+⏺ Stop Task
+  ⎿  EVAL_SUGGESTERS=1 EVAL_PROJECTS="en_ult_tit_book en_ult_luk_book
+     hi_glt_luk_book ar_avd_heb_book ru_rlob_gen_book"
+     EVAL_ENGINES=wordmap,lookup EVAL_SCENARIOS=sa… · stopped
+
+  Ran 2 shell commands (ctrl+o to expand)
+⏺ I stopped the WordMap baseline run, and nothing is still running. It finished
+  English Titus and English Luke before I stopped it. Hindi Luke, Arabic Hebrews
+  and Russian Genesis weren't measured.
+
+  English Luke is the one useful comparison. Both engines were scored on the
+  same 115 held-out verses:
+
+  ┌─────────────┬──────┬──────┬───────────┬────────┬────────────┬──────────┐
+  │             │      │      │           │        │            │ Suggest  │
+  │   Engine    │ Case │  F1  │ Precision │ Recall │  Training  │   per    │
+  │             │      │      │           │        │            │  verse   │
+  ├─────────────┼──────┼──────┼───────────┼────────┼────────────┼──────────┤
+  │ WordMap     │ Same │      │           │        │ 410 s,     │          │
+  │ (default    │      │ 63.7 │ 71.3      │ 57.6   │ used 224   │ 1.2 s    │
+  │ settings)   │ book │      │           │        │ of 1,036   │          │
+  │             │      │      │           │        │ verses     │          │
+  ├─────────────┼──────┼──────┼───────────┼────────┼────────────┼──────────┤
+  │ WordMap     │      │      │           │        │ 373 s,     │          │
+  │ (default    │ Both │ 61.9 │ 75.5      │ 52.5   │ used 211   │ 1.0 s    │
+  │ settings)   │      │      │           │        │ of 6,304   │          │
+  │             │      │      │           │        │ verses     │          │
+  ├─────────────┼──────┼──────┼───────────┼────────┼────────────┼──────────┤
+  │ Lookup      │ Same │      │           │        │ 0.13 s,    │          │
+  │ table       │      │ 79.3 │ 87.9      │ 72.2   │ all 1,036  │ ~1 ms    │
+  │ (current    │ book │      │           │        │ verses     │          │
+  │ version)    │      │      │           │        │            │          │
+  ├─────────────┼──────┼──────┼───────────┼────────┼────────────┼──────────┤
+  │ Lookup      │      │      │           │        │ 0.8 s, all │          │
+  │ table       │ Both │ 79.5 │ 88.1      │ 72.5   │  6,304     │ ~1 ms    │
+  │ (current    │      │      │           │        │ verses     │          │
+  │ version)    │      │      │           │        │            │          │
+  └─────────────┴──────┴──────┴───────────┴────────┴────────────┴──────────┘
+
+  - Accuracy: on this book the current lookup table beats WordMap by about 16–18
+    F1 points.
+  - Why WordMap is held back: its complexity cap threw away 78–97% of the
+    training verses.
+  - Not a full baseline: this is one English book. It says nothing about the
+    other languages.
+  - Old lookup numbers in the log: the lookup lines in that run's log (F1 about
+    58.5) came from an earlier version, compiled before my improvements. Ignore
+    them.
+
+  No results file was saved for this run: the runner only writes one at the end,
+  and the run was stopped before that. The numbers above are from its log in my
+  scratchpad,
+  /private/tmp/claude-509/-Users-blm0-Development-RCL-enhanced-word-aligner-rcl/
+  bb3bab6b-6e0e-4a4c-984c-477ad3889a73/scratchpad/wordmap-baseline.log, which a
+  reboot or cleanup can clear.
+
+  The lookup engine, eval harness, unit tests and jest fix are still
+  uncommitted.
+
+✻ Crunched for 22s · done 11:09 AM
+
+❯ what is next                                                                  
+
+⏺ The lookup engine is ready to try in the real app. I'd go in this order:
+
+  1. Save what we have.
+     - Commit the engine, eval harness, unit tests and jest fix.
+     - Add the Phase 0 results to the plan, including the partial WordMap
+       comparison on English Luke (lookup 79.5 F1 vs WordMap 61.9).
+     - Decide whether eval/results/lookup-heldout.json gets committed.
+  2. Phase 1: output adapter. Wrap LookupSuggester so it returns the
+     Suggestion[] format SuggestingWordAligner reads (predictions,
+     alignment.sourceNgram.tokens, getScore("confidence")). Then
+     word-aligner-rcl needs no changes. It's small, and unit tests can cover it.
+  3. Phase 4: wire it into the hook behind a flag. In useAlignmentSuggestions,
+     add config.engine: 'lookup' that builds the table from the alignment data
+     the hook already loads and skips the worker entirely. WordMap stays the
+     default until you've tried it in the demo app. This is where we'd see real
+     browser memory use.
+  4. Phase 3: storage. Save the table, with counts kept per book, to IndexedDB
+     in place of the WordMap model. Then decide whether to stop storing full
+     USFM history (open decision 2).
+
+  Worth doing later, not now:
+  - New-book accuracy: it's the weak case (46 F1, vs 61 when the book's own
+    alignments are available). The IBM Model 1 fallback (Phase 5) is aimed at
+    words the table has never seen, which is mostly this case.
+  - Hindi Luke and Arabic Hebrews: a shorter WordMap baseline on just these two
+    would confirm English Luke isn't a one-off, at roughly 15–20 minutes each.
+
+  Your decisions still needed before Phase 4 is finished:
+  1. Must the hook's public API stay the same for host apps?
+  2. Is it OK to drop the stored full USFM history?
+
+  Should I start with step 1 (commit and update the plan), then step 2?
+
+✻ Sautéed for 9s · done 11:16 AM
+
+❯ explain open decision 2                                                       
+
+⏺ I'll check exactly what the hook saves today, so the explanation matches the
+  code.
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Open decision 2 is about what the hook keeps on the user's computer as
+  "alignment history".
+
+  What it stores today (in useAlignmentSuggestions.ts):
+  - saveCurrentGroup writes one entry to the browser's IndexedDB for each Bible
+    and testament (e.g. ult_nt).
+  - That entry is the whole Group object turned into one JSON string,
+    pretty-printed with indentation. For every book that has been loaded, it
+    holds:
+    - the full parsed USFM of the target book (targetUsfmBook);
+    - the full parsed USFM of the Greek or Hebrew book (sourceUsfmBook);
+    - the Chapter/Verse objects built from them.
+  - On load, loadCurrentGroup reads all of it back into memory, and
+    getAlignmentDataForCurrentGroup pulls the aligned verses out of it for
+    training.
+
+  So the history is every book's full text, in two languages, kept twice over
+  (raw USFM plus the verse objects) and read whole into memory. That's the
+  second-largest memory cost after the WordMap model.
+
+  What the lookup engine needs: only its count tables (which target words each
+  source word was aligned to, how often). It never looks at a verse again after
+  counting it. For English with all 9 projects, the table is 14 MB.
+
+  The decision: once the lookup engine is in use, should the hook still save the
+  full USFM history?
+
+  Option 1: keep only the counts.
+  - Gains: the most memory and storage saved. Nothing large is loaded at
+    startup, so this is the strongest fix for the crashes.
+  - Costs: you can't rebuild from history. If we later change how counting
+    works, or switch to another approach (such as IBM Model 1, which needs the
+    verse text), the stored counts can't be recomputed. The user's book would
+    have to be loaded again first.
+  - Mitigation: the host app (gateway-edit, translationCore, etc.) already holds
+    the real USFM, so history can be rebuilt by loading the books again. The
+    hook's copy is a cache, not the only copy.
+  - Removing a book: this still works if counts are kept per book.
+    deleteBookFromGroup and the refresh when a book's checksum changes then just
+    subtract that book's counts.
+
+  Option 2: keep the full history too.
+  - Gains: the counts can be rebuilt any time without help from the host app.
+  - Costs: keeps the memory and storage load that causes trouble today. It could
+    be reduced by storing only the aligned verses in a compact form (like
+    trainingData/) instead of full USFM, and by not reading it all into memory
+    at startup.
+
+  My recommendation: option 1, with the counts kept per book and a format
+  version number. When the format changes, the hook throws the table away and
+  rebuilds it from the books the host app loads next. That's acceptable if host
+  apps reload books often enough. Whether they do is the part I can't check from
+  this repo, and the main thing to weigh in answering.
+
+✻ Crunched for 17s · done 11:20 AM
+
+❯ go with option 1                                                              
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ You've answered decisions 1 and 3 in the plan file, so I'll record decision 2
+  the same way and update Phases 3 and 4 to match, since Phase 4's "keep the API
+  the same" no longer holds. · summary
+
+⏺ Update(plans/alignment-suggester-rewrite.md)
+  ⎿  Added 1 line
+      154  1. **Public API:** Must the hook's return API stay backward co
+           mpatible? It matters if host apps use `maxComplexity`, `startT
+           raining` or `getModelMetaData`.
+      155    - answer: do not need to keep the API compatible - can drop
+           getModelMetaData and maxComplexity
+      156  2. **Stored history:** Is it okay to stop storing full USFM hi
+           story, keeping only the counts? It saves the most memory, but
+           you lose the ability to retrain a different model from the sto
+           red data later.
+      157 +  - answer (2026-11-28): yes, keep only the counts (option 1).
+          + Keep them per book, with a format version number. When the fo
+          +rmat changes, throw the table away and rebuild it from the boo
+          +ks the host app loads next; the host app holds the real USFM, 
+          +so the hook's copy is only a cache.                           
+      158  3. **Accuracy vs. stability:** What's the minimum accuracy, or
+            how much drop from WordMap is acceptable, in exchange for no
+           crashes?
+      159    - answer: skip this, we will evaluate later
+          \ No newline at end of file
+
+⏺ Update(plans/alignment-suggester-rewrite.md)
+  ⎿  Added 4 lines, removed 1 line
+      133  ### Phase 3: Storage
+      134  - Save one table per language pair and testament, with counts
+           kept per book.
+      135    - Then `deleteBookFromGroup` and SHA-based refreshes become
+           a subtract-and-add.
+      136 -- Decide whether to stop storing full USFM `Group` objects in 
+          -IndexedDB. Only the counts are needed afterward, and this is t
+          -he second-largest memory cost.                                
+      136 +- Stop storing full USFM `Group` objects in IndexedDB (decisio
+          +n 2). Today `saveCurrentGroup` writes the whole `Group` (both 
+          +books' parsed USFM plus the `Chapter`/`Verse` objects) as one 
+          +JSON string per Bible and testament, and `loadCurrentGroup` re
+          +ads it all back into memory.                                  
+      137 +  - Store only the count tables, kept per book, with a format 
+          +version number.                                               
+      138 +  - On a version mismatch, discard the stored table and rebuil
+          +d it as the host app loads books.                             
+      139 +  - Remove the old alignment-memory entries from IndexedDB onc
+          +e the new storage works.                                      
+      140 
+      141  ### Phase 4: Rewrite the hook
+      142  - Replace the training, worker and complexity code in `useAlig
+           nmentSuggestions` with calls to the engine.
+
+⏺ Update(plans/alignment-suggester-rewrite.md)
+  ⎿  Added 1 line, removed 1 line
+      140 
+      141  ### Phase 4: Rewrite the hook
+      142  - Replace the training, worker and complexity code in `useAlig
+           nmentSuggestions` with calls to the engine.
+      143 -- Keep the `TUseAlignmentSuggestionsReturn` shape the same so 
+          -host apps don't break.                                        
+      143 +- The `TUseAlignmentSuggestionsReturn` shape doesn't need to s
+          +tay compatible (decision 1): `getModelMetaData` and `maxComple
+          +xity` can be dropped. Keep the rest where it still makes sense
+          +.                                                             
+      144    - Make `startTraining` cheap or do nothing.
+      145    - Keep `maxComplexity` and `lowMemoryWarning` in place but m
+           arked deprecated.
+      146  - Put it behind a config flag, for example `config.engine: 'wo
+           rdmap' | 'lookup'`, so both can be compared in the real app.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(plans/alignment-suggester-rewrite.md)
+  ⎿  Added 1 line, removed 1 line
+      142  - Replace the training, worker and complexity code in `useAlig
+           nmentSuggestions` with calls to the engine.
+      143  - The `TUseAlignmentSuggestionsReturn` shape doesn't need to s
+           tay compatible (decision 1): `getModelMetaData` and `maxComple
+           xity` can be dropped. Keep the rest where it still makes sense
+           .
+      144    - Make `startTraining` cheap or do nothing.
+      145 -  - Keep `maxComplexity` and `lowMemoryWarning` in place but m
+          -arked deprecated.                                             
+      145 +  - `lowMemoryWarning` exists only because of WordMap's memory
+          + use; drop it along with `maxComplexity` once the lookup engin
+          +e replaces WordMap.                                           
+      146  - Put it behind a config flag, for example `config.engine: 'wo
+           rdmap' | 'lookup'`, so both can be compared in the real app.
+      147 
+      148  ### Phase 5: Option B as a fallback
+
+⏺ I recorded option 1 in plans/alignment-suggester-rewrite.md and updated the
+  phases to match:
+
+  - Decision 2: keep only the counts, kept per book, with a format version
+    number. When the format changes, the hook throws the table away and rebuilds
+    it from the books the host app loads next.
+  - Phase 3: stop saving the full Group (both books' USFM plus the verse
+    objects). Save only the count tables. Once the new storage works, remove the
+    old saved history from IndexedDB.
+  - Phase 4: it said to keep the API the same, which your answer to decision 1
+    overrides. It now says getModelMetaData and maxComplexity can be dropped. I
+    also suggested dropping lowMemoryWarning, since it only exists because of
+    WordMap's memory use.
+
+  During the flag period, choosing WordMap still needs the full history, since
+  it trains from the stored verses. So the old storage can only be removed once
+  WordMap is gone.
+
+  These plan edits, the engine, the eval harness, the unit tests and the jest
+  fix are all uncommitted. Should I commit them and then start Phase 1 (the
+  output adapter)?
+
+✻ Brewed for 24s · done 11:22 AM
+
+❯ go ahead                                                                      
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Before committing, I'll add the Phase 0 results to the plan, as promised. The
+  results file is small (104 KB), so I'll commit it as the record of those
+  numbers.
+
+⏺ Update(plans/alignment-suggester-rewrite.md)
+  ⎿  Added 33 lines
+      119  - **Hold the new approach to the same rule.** Pick its setting
+           s on a few tuning projects, then use those same settings for e
+           very language pair, and report results on projects that weren'
+           t used for tuning. Otherwise the comparison favors whichever a
+           pproach got tuned per language.
+      120  - Note: `jest.config.js` needs a `moduleNameMapper` for the `@
+           /` alias before tests can import `@/...` modules.
+      121 
+      122 +**Done 2026-11-28 (the WordMap baseline was stopped early, see
+          + below).**                                                    
+      123 +- **Harness:** `eval/evalSuggesters.test.ts` (runs only with `
+          +EVAL_SUGGESTERS=1`), `eval/evalUtils.ts` (split and scoring), 
+          +`eval/wordmapBaseline.ts` (WordMap through the app's own `crea
+          +teTrainedWordAlignerModel` with default settings). `jest.confi
+          +g.js` now maps the `@/` alias.                                
+      124 +- **Test verses:** per project, 10% of complete verses (every 
+          +target word aligned) with reliable word order, up to 150, chos
+          +en by a hash of the reference so every run uses the same split
+          +.                                                             
+      125 +- **Cases:**                                                  
+      126 +  - same book: learn from the rest of the book;               
+      127 +  - new book: learn only from the language's other projects;  
+      128 +  - both: other projects plus the rest of the book (what the a
+          +pp has).                                                      
+      129 +- **Scores:**                                                 
+      130 +  - precision, recall and F1 over (source word, target word) l
+          +inks;                                                         
+      131 +  - `wordExact`: share of source words whose suggested target 
+          +words equal the answer;                                       
+      132 +  - `coverage`: share of source words that got a suggestion.  
+      133 +- **Lookup engine (option A) settings** were tuned on 6 projec
+          +ts (`en_ult_gal`, `hi_glt_heb`, `ta_irv_heb`, `es-419_glt_est`
+          +, `ne_glt_rut`, `fa_glt_jas`). Results below are on the other 
+          +53 projects (`eval/results/lookup-heldout.json`, 2,261 test ve
+          +rses):                                                        
+      134 +                                                              
+      135 +  | Case | Precision | Recall | F1 | Words exactly right |    
+      136 +  |---|---|---|---|---|                                       
+      137 +  | Same book | 82.1 | 47.8 | 60.4 | 47.2% |                  
+      138 +  | New book | 75.9 | 33.3 | 46.3 | 31.9% |                   
+      139 +  | Both | 81.7 | 49.0 | 61.3 | 47.6% |                       
+      140 +                                                              
+      141 +  - Training takes under 1 second even with 6,400 verses; sugg
+          +esting takes about 1 ms per verse.                            
+      142 +  - The largest saved table is 14 MB (English, all 9 projects)
+          +.                                                             
+      143 +- **What moved the tuning projects' F1 (both case):** phrase l
+          +ookup only 36.5 → word-level counts and stems 41.8 → confidenc
+          +e cutoff 0.04 47.4 → morphology-based extension 48.0 → attachi
+          +ng leftover target words 56.6 → gap filling 58.4. Other settin
+          +gs changed F1 by less than a point.                           
+      144 +- **WordMap baseline:** stopped after English Titus and Englis
+          +h Luke, since it takes 6–7 minutes to train per run plus about
+          + 1 second per test verse. On English Luke (same 115 test verse
+          +s):                                                           
+      145 +                                                              
+      146 +  | Engine | Case | F1 | Precision | Recall | Training |      
+      147 +  |---|---|---|---|---|---|                                   
+      148 +  | WordMap | Same book | 63.7 | 71.3 | 57.6 | 410 s, used 224
+          + of 1,036 verses |                                            
+      149 +  | WordMap | Both | 61.9 | 75.5 | 52.5 | 373 s, used 211 of 6
+          +,304 verses |                                                 
+      150 +  | Lookup | Same book | 79.3 | 87.9 | 72.2 | 0.13 s, all 1,03
+          +6 verses |                                                    
+      151 +  | Lookup | Both | 79.5 | 88.1 | 72.5 | 0.8 s, all 6,304 vers
+          +es |                                                          
+      152 +                                                              
+      153 +  WordMap's default complexity cap (100,000 NT, 50,000 OT) thr
+          +ew away 78–97% of the training verses. This is one English boo
+          +k; other languages weren't measured for WordMap.              
+      154 +                                                              
+      155  ### Phase 1: Interface and output adapter
+      156  - Define an `ISuggesterEngine` with `addVerse`, `removeBook`,
+           `suggest`, `serialize` and `load`.
+      157  - Add an adapter that turns its results into the `wordmap` `Su
+           ggestion[]` format described above.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Committed as a9538d3. Now Phase 1: the adapter. I'll look at the wordmap
+  classes it has to produce.
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ The aligner can read Suggestion.predictions and Ngram.tokens directly, since
+  both are plain properties. wordmap only arrives through two packages, so I'll
+  note in the plan that this package should list it directly once Phase 6
+  removes the booster. Next I'm checking how the aligner applies predictions. 
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The aligner matches predictions by each source token's text and occurrence, so
+  the adapter will reuse its token objects, keep source order, and return
+  predictions only for suggested words. I'm writing that now. · summary
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Write(src/suggester/wordmapAdapter.ts)
+  ⎿  Wrote 115 lines to src/suggester/wordmapAdapter.ts
+       1 /**
+       2  * Phase 1 of plans/alignment-suggester-rewrite.md: makes an ISu
+         ggesterEngine usable as the
+       3  * `suggester` prop of word-aligner-rcl's SuggestingWordAligner.
+       4  *
+       5  * SuggestingWordAligner calls `suggester(sourceTokens, targetTo
+         kens, maxSuggestions, manualAlignments)`
+       6  * with wordmap-lexer Tokens and wordmap Alignments, and reads o
+         nly:
+       7  *   result[0].predictions
+     … +108 lines (ctrl+o to expand)
+
+⏺ Now tests that read the result the same way SuggestingWordAligner does.
+
+⏺ Write(src/suggester/__tests__/wordmapAdapter.test.ts)  ⎿  Wrote 91 lines to src/suggester/__tests__/wordmapAdapter.test.ts
+       1 import { Token } from 'wordmap-lexer';
+       2 import { Alignment, Ngram } from 'wordmap';
+       3 import { LookupSuggester } from '../LookupSuggester';
+       4 import { makeWordMapStyleSuggester, toIndexAlignments, toSourceT
+         okens, toTargetTokens } from '../wordmapAdapter';
+       5 import { TAlignedVerse } from '../types';
+       6 
+       7 const greek = [
+       8     { text: 'Παῦλος', strong: 'G39720', lemma: 'Παῦλος', morph:
+         'Gr,N,,,,,NMS,' },
+     … +83 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All 16 tests pass. I'll also check that the publish build (babel) compiles the
+  new files, writing to the scratchpad so dist/ is untouched.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Babel compiles all three files, and tsc reports no type errors in
+  src/suggester. I'll mark Phase 1 done in the plan.
+
+⏺ Update(plans/alignment-suggester-rewrite.md)
+  ⎿  Added 11 lines
+      157  - Add an adapter that turns its results into the `wordmap` `Su
+           ggestion[]` format described above.
+      158  - Put this in a new module, for example `src/suggester/`. Writ
+           e it as plain functions so jest can test it in node.
+      159 
+      160 +**Done 2026-11-28.**                                          
+      161 +- **Interface:** `ISuggesterEngine` in `src/suggester/types.ts
+          +`, with `addVerse`, `suggest` and `serialize`. `LookupSuggeste
+          +r.load` restores a serialized table. `removeBook` is left for 
+          +Phase 3, where counts are kept per book.                      
+      162 +- **Adapter:** `makeWordMapStyleSuggester(engine)` in `src/sug
+          +gester/wordmapAdapter.ts` returns a function with the `suggest
+          +er` signature `SuggestingWordAligner` calls. It returns one `S
+          +uggestion` whose predictions:                                 
+      163 +  - reuse the caller's own `Token` objects, since the aligner 
+          +matches predictions by the first source token's text and occur
+          +rence;                                                        
+      164 +  - cover only suggested source words; the aligner leaves the 
+          +rest empty;                                                   
+      165 +  - carry a `confidence` score.                               
+      166 +                                                              
+      167 +  Manual alignments are mapped to indexes by text and occurren
+          +ce, and their words are never suggested again.                
+      168 +- **Tests:** `src/suggester/__tests__/wordmapAdapter.test.ts` 
+          +reads the result the way `SuggestingWordAligner` does (`[0].pr
+          +edictions`, `sourceNgram.tokens`, `getScore('confidence')`). A
+          +ll 16 suggester tests pass, and babel compiles the new files. 
+      169 +- **Dependency note:** `wordmap` and `wordmap-lexer` reach thi
+          +s package only through `uw-wordmapbooster` and `word-aligner-r
+          +cl`. When Phase 6 removes `uw-wordmapbooster`, add them to `pa
+          +ckage.json` directly.                                         
+      170 +                                                              
+      171  ### Phase 2: Build option A
+      172  - Write the table builder. It reads the alignment data that `g
+           etAlignmentDataForCurrentGroup` already produces.
+      173  - Write the scoring and greedy assignment.
+
+⏺ I committed the earlier work as a9538d3, then finished Phase 1. Phase 1 isn't
+  committed yet.
+
+  What went into a9538d3:
+  - the lookup engine and its unit tests;
+  - the eval harness and the held-out results file
+    (eval/results/lookup-heldout.json);
+  - the jest fix;
+  - the plan updates: Phase 0 results, your answers to decisions 1–3, and the
+    matching Phase 3 and Phase 4 changes.
+
+  Phase 1, the output adapter:
+  - What it does: makeWordMapStyleSuggester(engine), in
+    src/suggester/wordmapAdapter.ts, wraps the lookup engine as a function
+    SuggestingWordAligner can use as its suggester prop. word-aligner-rcl
+    doesn't need changes.
+  - How it fits the aligner:
+    - It returns predictions built from the aligner's own token objects. That
+      matters because the aligner matches a prediction to a source word by its
+      first token's text and occurrence.
+    - It only returns predictions for source words that got a suggestion; the
+      aligner leaves the rest empty.
+    - Words the user already aligned are passed to the engine and never
+      suggested again.
+  - Checks:
+    - Tests: 6 new adapter tests read the result the same way the aligner does.
+      All 16 suggester tests pass.
+    - Build: babel compiles the new files, and tsc reports no type errors in
+      src/suggester.
+  - One gap: the engine gives one best answer. If the aligner asks for 3
+    suggestions (it does when a word is dragged), it gets 1. The drag-time
+    confidence display should still work, but with less to compare. I can't
+    confirm that without running the app.
+
+  Dependency to add later: this package gets wordmap and wordmap-lexer only
+  through uw-wordmapbooster and word-aligner-rcl. I added a note to the plan to
+  list them in package.json directly when Phase 6 removes the booster.
+
+  Next is Phase 4. It wires the engine into useAlignmentSuggestions behind a
+  config.engine flag. Then you can try it in the Styleguidist demo, where we'd
+  see real browser memory use.
+
+  Should I commit Phase 1 and start Phase 4?
+
+✻ Brewed for 1m 50s · done 11:26 AM
+
+❯ go ahead                                                                      
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Committed as 2f225a8. For Phase 4 I need to know how the hook decides when to
+  train, and how the suggester reaches the aligner. I'll read those parts of
+  useAlignmentSuggestions.ts.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Four pieces that Phase 4 must touch are now identified: executeTraining,
+  loadSettingsFromStorage, getSuggester and the startup effect. Next I'll check
+  the alignment data shape and how the demo passes config. · summary
+
+  Searched for 3 patterns, read 1 file, ran 3 shell commands (ctrl+o to expand)
+
+⏺ Saved settings would overwrite the hook's config and drop a new engine
+  setting, so the engine choice will come from the host app's config instead.
+  Next I'm writing the converter from the hook's alignment data to the engine's
+  verse format. · summary
+
+⏺ Write(src/suggester/fromTrainingData.ts)
+  ⎿  Wrote 53 lines to src/suggester/fromTrainingData.ts
+       1 /**
+       2  * Converts the hook's alignment data (Group.getAlignmentDataAnd
+         CorpusForTrainingOrTesting) into the
+       3  * index-based verses the suggester engines learn from.
+       4  */
+       5 import { TAlignedVerse, TSourceToken, TTargetToken } from './typ
+         es';
+       6 
+       7 const num = (v: any, dflt = 1) => {
+       8     const n = parseInt(v, 10);
+     … +45 lines (ctrl+o to expand)
+
+⏺ Write(src/suggester/__tests__/fromTrainingData.test.ts)
+  ⎿  Wrote 36 lines to src/suggester/__tests__/fromTrainingData.test.ts
+       1 import { toAlignedVerse } from '../fromTrainingData';
+       2 
+       3 const w = (text: string, extra: object = {}) => ({ type: 'word',
+          text, occurrence: 1, occurrences: 1, ...extra });
+       4 
+       5 describe('toAlignedVerse', () => {
+       6     test('maps alignment words to verse indexes', () => {
+       7         const verse = toAlignedVerse({
+       8             sourceVerse: [w('Παῦλος', { strong: 'G39720', lemma:
+          'Παῦλος' }), w('δοῦλος')],
+     … +28 lines (ctrl+o to expand)
+
+⏺ Now the config type, then the hook.
+
+⏺ Update(src/workers/WorkerComTypes.ts)
+  ⎿  Added 2 lines
+      130      doAutoLoadCachedTraining?: boolean; // set true to auto lo
+           ad previous cached training for book
+      131      doAutoTraining?: boolean; // set true to enable auto train
+           ing of alignment suggestions
+      132      doAutoUpdateTranslationMemory?: boolean; // set true to au
+           tomatically update the translation memory when content changes
+      133 +    engine?: 'wordmap' | 'lookup'; // suggestion engine: 'word
+          +map' (default, trained in a web worker) or 'lookup' (count tab
+          +le built from alignment history, no worker). Read from the con
+          +fig passed to the hook, not from saved settings               
+      134 +    lookupOptions?: object; // overrides for LookupSuggester o
+          +ptions (see DEFAULT_LOOKUP_OPTIONS) when engine is 'lookup'   
+      135      keepAllAlignmentMemory?: boolean; // EXPERIMENTAL FEATURE 
+           - if true, then alignment data not used for training will be a
+           dded back into wordMap after training.  This should improve al
+           ignment vocabulary, but may negatively impact accuracy in the 
+           case of fully aligned books.
+      136      keepAllAlignmentMinThreshold?: number; // EXPERIMENTAL FEA
+           TURE - if threshold percentage is set (such as value 60), then
+            alignment data not used for training will be added back into 
+           wordMap after training, but only if the percentage of book ali
+           gnment is less than this threshold.  This should improve align
+           ment vocabulary for books not completely aligned
+      137      lowMemoryWarning?: boolean; // if true, then low memory wa
+           rning is enabled
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the hook edits: imports, the lookup state and builder, and the switches in
+  each place listed above.
+
+⏺ Bash(python3 -I - <<'EOF'
+      p='src/hooks/useAlignmentSuggestions.ts'…)
+  ⎿  ok
+  ⎿  Updated src/hooks/useAlignmentSuggestions.ts +81 -1
+      102      TVerseCounts,
+      103  } from '@/workers/WorkerComTypes';
+      104  import {makeTranslationMemory, START_TRAINING} from '@/workers
+           /utils/AlignmentTrainerUtils';
+      105 +import { LookupSuggester } from '@/suggester/LookupSuggester';
+      106 +import { makeWordMapStyleSuggester } from '@/suggester/wordmap
+          +Adapter';                                                     
+      107 +import { toAlignedVerse } from '@/suggester/fromTrainingData';
+      108  import {Token} from "wordmap-lexer";
+      109  import {Alignment, Ngram} from "wordmap";
+      110  import { getComplexityOfVerse } from "@/workers/utils/Alignmen
+           tHelpers";
+     ...
+      590      const modelMetaDataRef = useRef<TAlignmentCompletedInfo |
+           null>(null);
+      591      const currentShasRef = useRef<TCurrentShas>({});
+      592      const modelKey = getModelKey(contextId)
+      593 +                                                              
+      594 +    // lookup engine (config.engine === 'lookup'): built from 
+          +the group's alignment history, no worker                      
+      595 +    const lookupRef = useRef<{ suggester: TSuggester, contextI
+          +d: ContextId, instanceCount: number } | null>(null);          
+      596 +                                                              
+      597 +    /**                                                       
+      598 +     * True when the lookup engine is selected. Read from the 
+          +config passed to the hook, since saved                        
+      599 +     * settings replace configRef and older saved settings hav
+          +e no engine.                                                  
+      600 +     */                                                       
+      601 +    function isLookupEngine(): boolean {                      
+      602 +        return (config_?.engine ?? configRef.current?.engine) 
+          +=== 'lookup';                                                 
+      603 +    }                                                         
+      604 +                                                              
+      605 +    /**                                                       
+      606 +     * Builds the lookup engine from the current group's align
+          +ment history and makes it the suggester.                      
+      607 +     * Takes well under a second, so it runs on the main threa
+          +d.                                                            
+      608 +     *                                                        
+      609 +     * @returns {boolean} true if the engine was built from at
+          + least one aligned verse                                      
+      610 +     */                                                       
+      611 +    function buildLookupEngine(): boolean {                   
+      612 +        const _start = Date.now();                            
+      613 +        const bookId = contextId?.reference?.bookId || '';    
+      614 +        const {alignmentTrainingData_} = getAlignmentDataForCu
+          +rrentGroup(bookId);                                           
+      615 +        const engine = new LookupSuggester(configRef.current?.
+          +lookupOptions || {});                                         
+      616 +        let verseCount = 0;                                   
+      617 +        Object.values(alignmentTrainingData_?.alignments || {}
+          +).forEach(entry => {                                          
+      618 +            const verse = toAlignedVerse(entry as any);       
+      619 +            if (verse) {                                      
+      620 +                engine.addVerse(verse);                       
+     … +90 lines (ctrl+o to expand)
+
+⏺ Without a reload fix, lookup mode would show no suggestions after a page
+  reload until the user clicks train, so I'm making startup in lookup mode load
+  the saved group and build the table. · summary
+
+⏺ Bash(python3 -I - <<'EOF'
+      p='src/hooks/useAlignmentSuggestions.ts'…)
+  ⎿      async function loadCurrentGroup(group_name: string) {
+             let currentGroup: Group|null = null;
+     … +21 lines (ctrl+o to expand)
+  ⎿  Updated src/hooks/useAlignmentSuggestions.ts +25
+      602          return (config_?.engine ?? configRef.current?.engine)
+           === 'lookup';
+      603      }
+      604 
+      605 +    /**                                                       
+      606 +     * Lookup engine startup: if the current group isn't in me
+          +mory yet, loads the saved alignment                           
+      607 +     * history from IndexedDB and builds the table, so suggest
+          +ions are ready after a page reload.                           
+      608 +     * (Phase 3 of the plan replaces this saved history with s
+          +aved count tables.)                                           
+      609 +     */                                                       
+      610 +    async function loadSavedGroupForLookup() {                
+      611 +        const group_name = getGroupName(contextId);           
+      612 +        if (!group_name) return;                              
+      613 +        if (!stateRef.current.groupCollection.groups?.[group_n
+          +ame]) {                                                       
+      614 +            const savedGroup = await loadCurrentGroup(group_na
+          +me);                                                          
+      615 +            if (savedGroup) {                                 
+      616 +                const groups = { ...stateRef.current.groupColl
+          +ection.groups, [group_name]: savedGroup };                    
+      617 +                const newGroupCollection = new GroupCollection
+          +(groups, stateRef.current.groupCollection.instanceCount + 1); 
+      618 +                setState({ ...stateRef.current, groupCollectio
+          +n: newGroupCollection });                                     
+      619 +            }                                                 
+      620 +        }                                                     
+      621 +        const lookup = lookupRef.current;                     
+      622 +        const upToDate = lookup && getGroupName(lookup.context
+          +Id) === group_name                                            
+      623 +            && lookup.instanceCount === stateRef.current.group
+          +Collection.instanceCount;                                     
+      624 +        if (!upToDate && stateRef.current.groupCollection.grou
+          +ps?.[group_name]) {                                           
+      625 +            buildLookupEngine();                              
+      626 +        }                                                     
+      627 +    }                                                         
+      628 +                                                              
+      629      /**
+      630       * Builds the lookup engine from the current group's align
+           ment history and makes it the suggester.
+      631       * Takes well under a second, so it runs on the main threa
+           d.
+     ...
+      1981                  const _loadedModel = getModelKey(modelMetaDat
+            aRef.current?.contextId);
+      1982                  if (isLookupEngine()) {
+      1983                      console.log(`useAlignmentSuggestions.star
+            tup - lookup engine, not loading a cached WordMap model`);
+      1984 +                    await loadSavedGroupForLookup();         
+      1985                  } else if (_loadedModel !== modelKey) { // if
+             changed, load last saved settings for new context
+      1986                      console.log(`useAlignmentSuggestions.star
+            tup - modelKey changed to ${modelKey} from ${_loadedModel}`);
+      1987                      const dbStorage = await getIndexedDbStora
+            ge();
+
+⏺ Now type-check the files I touched, and run the tests.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Type errors: 10 before my changes and 10 after, none in the files I touched.
+  All 19 suggester tests pass.
+
+  Last step: turn the lookup engine on in the Styleguidist demo, so you can try
+  it.
+
+⏺ Bash(python3 -I - <<'EOF'
+      p='src/components/EnhancedWordAlignmentTool.md'…)
+  ⎿   src/components/EnhancedWordAlignmentTool.md |    2 +
+      src/hooks/useAlignmentSuggestions.ts        |  107 +-
+      src/workers/WorkerComTypes.ts               |    2 +
+     … +3 lines (ctrl+o to expand)
+  ⎿  Updated src/components/EnhancedWordAlignmentTool.md +2
+      35  // Configuration options for alignment training and suggestions
+      36  // ############################################################
+      37 
+      38 +const engine = 'lookup'; // suggestion engine: 'lookup' (count 
+         +table from alignment history, no worker) or 'wordmap' (trained 
+         +in a web worker)                                               
+      39  const doAutoLoadCachedTraining = true; // Enable to automatical
+          ly load previously cached training data
+      40  const doAutoTraining = false; // Enable to automatically train
+          models when content changes
+      41  const doAutoUpdateTranslationMemory = true; // Enable to automa
+          tically update the translation memory when content changes
+     ...
+      47 
+      48  // Configuration for the alignment suggestions engine
+      49  const alignmentSuggestionsConfig = {
+      50 +  engine,                                                      
+      51    doAutoLoadCachedTraining,
+      52    doAutoTraining,
+      53    doAutoUpdateTranslationMemory,
+
+⏺ The code is wired up and type-checks, so I'm briefly starting the Styleguidist
+  dev server to confirm the demo still builds. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The demo builds cleanly, though the docs parser flags one JSDoc warning in a
+  file I didn't touch, and I haven't yet checked whether it predates this
+  change. I'm updating the plan's Phase 4 status next. · summary
+
+⏺ Update(plans/alignment-suggester-rewrite.md)
+  ⎿  Added 16 lines
+      189    - `lowMemoryWarning` exists only because of WordMap's memory
+            use; drop it along with `maxComplexity` once the lookup engin
+           e replaces WordMap.
+      190  - Put it behind a config flag, for example `config.engine: 'wo
+           rdmap' | 'lookup'`, so both can be compared in the real app.
+      191 
+      192 +**Step 1 done 2026-11-28: the lookup engine behind a flag. It 
+          +hasn't been tried in a browser yet.**                         
+      193 +- **Flag:** `config.engine: 'wordmap' | 'lookup'` (and `config
+          +.lookupOptions`) in `TAlignmentSuggestionsConfig`. WordMap sta
+          +ys the default. The hook reads `engine` from the config the ho
+          +st app passes, not from saved settings, since `loadLanguageBas
+          +edSettings` replaces `configRef` with saved settings and older
+          + saved settings have no `engine`.                             
+      194 +- **In lookup mode, `useAlignmentSuggestions`:**              
+      195 +  - builds the table on the main thread (`buildLookupEngine`) 
+          +from `getAlignmentDataForCurrentGroup`, converted by `toAligne
+          +dVerse` (`src/suggester/fromTrainingData.ts`);                
+      196 +  - rebuilds it after `loadTranslationMemory`, `deleteBookFrom
+          +Group`, `updateTranslationMemory` and `startTraining`, without
+          + creating a worker;                                           
+      197 +  - skips loading the cached WordMap model at startup. Instead
+          + it loads the saved alignment history and builds the table (`l
+          +oadSavedGroupForLookup`), so suggestions are ready after a pag
+          +e reload;                                                     
+      198 +  - returns the adapter's suggester from `getSuggester` for an
+          +y book in the same Bible and testament.                       
+      199 +- **Demo:** `src/components/EnhancedWordAlignmentTool.md` sets
+          + `engine = 'lookup'`.                                         
+      200 +- **Checks:**                                                 
+      201 +  - **Tests:** 19 suggester tests pass.                       
+      202 +  - **Type errors:** 10 before and after the change, none in t
+          +he changed files.                                             
+      203 +  - **Demo build:** the Styleguidist demo compiles.           
+      204 +- **Still to do in this phase:**                              
+      205 +  - try it in the browser (suggestions, train button, page rel
+          +oad, memory use);                                             
+      206 +  - then drop `getModelMetaData`, `maxComplexity` and `lowMemo
+          +ryWarning` once WordMap is removed (decision 1).              
+      207 +                                                              
+      208  ### Phase 5: Option B as a fallback
+      209  - Add IBM Model 1 in the worker for words the table doesn't ha
+           ve, and measure again.
+      210 
+⏺ I committed Phase 1 as 2f225a8. Phase 4 is wired into the hook behind a flag,
+  but not committed and not yet tried in a browser.
+
+  What changed:
+  - New setting: config.engine: 'wordmap' | 'lookup' (plus optional
+    config.lookupOptions). WordMap stays the default.
+    - The hook reads engine from the config the host app passes in, not from
+      saved settings. Saved settings replace the hook's config completely, and
+      older ones have no engine, so the choice would otherwise revert to WordMap
+      without warning.
+  - In lookup mode, useAlignmentSuggestions:
+    - builds the table from the alignment history it already holds, on the main
+      thread, with no worker;
+    - rebuilds the table whenever alignment data loads, a book is removed, or
+      the train button is clicked;
+    - skips loading the saved WordMap model at startup. That load is itself a
+      large memory cost.
+    - loads the saved history after a page reload and builds the table, so
+      suggestions are ready without retraining;
+    - returns the lookup suggester for any book in the same Bible and testament.
+  - New converter: src/suggester/fromTrainingData.ts turns the hook's alignment
+    data into the engine's format, with 3 new tests.
+  - Demo: EnhancedWordAlignmentTool.md now sets engine = 'lookup'.
+
+  Checks:
+  - Tests: all 19 suggester tests pass.
+  - Types: tsc shows the same 10 errors before and after, none in the changed
+    files.
+  - Demo build: the Styleguidist demo compiles.
+
+  Not checked: the demo in a browser. To try it, run yarn start and open
+  http://localhost:6003/. Then:
+  1. click the train button and check that suggestions appear;
+  2. reload the page and check that suggestions come back without retraining;
+  3. compare browser memory with engine = 'wordmap'.
+
+  Still to do in this phase:
+  - Memory: lookup mode still loads and saves the full USFM history. That goes
+    away in Phase 3 (saving only the count tables), per your decision 2.
+  - API cleanup: getModelMetaData, maxComplexity and lowMemoryWarning can be
+    dropped once WordMap is removed (decision 1).
+
+  I updated the plan's Phase 4 section with all of this. yarn.lock is still
+  modified from before and isn't part of my changes.
+
+  Should I commit this, or do you want to try the demo first?
+
+✻ Baked for 5m 25s · done 11:32 AM
+  ⎿  Referenced file plans/alignment-suggester-rewrite.md
+  ⎿  Read src/workers/WorkerComTypes.ts (176 lines)
+  ⎿  Read src/suggester/__tests__/fromTrainingData.test.ts (36 lines)
+  ⎿  Read src/suggester/fromTrainingData.ts (53 lines)
+  ⎿  Read src/suggester/__tests__/wordmapAdapter.test.ts (91 lines)
+  ⎿  Skills restored (init)
+
+⏺ Compacted while idle, before the prompt cache expired · turn off with 
+  "idleCompaction": false in settings.json

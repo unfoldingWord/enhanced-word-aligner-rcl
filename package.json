@@ -1,7 +1,7 @@
 {
   "name": "enhanced-word-aligner-rcl",
   "description": "A React Component Library for UnfoldingWord Suggesting Word Aligner.",
-  "version": "1.4.8",
+  "version": "1.4.9-beta.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/unfoldingWord-box3/suggesting-word-aligner-rcl"
@@ -24,7 +24,8 @@
     "styleguide:build": "styleguidist build",
     "compile": "rm -fr ./dist && babel ./src --out-dir ./dist -s inline --extensions \".ts,.tsx,.js\"",
     "prepublishOnly": "npm run compile",
-    "pack-next": "yarn version --prerelease --no-git-tag-version && yarn && yarn run prepublishOnly && yarn pack"
+    "pack-next": "yarn version --prerelease --preid=beta --no-git-tag-version && yarn && yarn run prepublishOnly && yarn pack",
+    "bump:beta": "npm version prerelease --preid=beta --no-git-tag-version"
   },
   "devDependencies": {
     "@babel/cli": "^7.23.0",

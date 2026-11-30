@@ -70,7 +70,11 @@ function findToken(tokens: { text: string; occurrence: number }[], token: any): 
     return tokens.findIndex(t => t.text === text && t.occurrence === occurrence);
 }
 
-/** the user's alignments as indexes into the verse; words that can't be found are dropped */
+/**
+ * the user's alignments as indexes into the verse; words that can't be found are dropped.
+ * SuggestingWordAligner passes every non-suggestion alignment, including unaligned source words
+ * (empty target), so only alignments with both source and target words count as the user's.
+ */
 export function toIndexAlignments(
     manual: Alignment[] | undefined, source: TSourceToken[], target: TTargetToken[],
 ): TIndexAlignment[] {
@@ -78,7 +82,7 @@ export function toIndexAlignments(
     for (const a of manual || []) {
         const s = ((a as any)?.sourceNgram?.tokens || []).map((t: any) => findToken(source, t)).filter((i: number) => i >= 0);
         const t = ((a as any)?.targetNgram?.tokens || []).map((t: any) => findToken(target, t)).filter((i: number) => i >= 0);
-        if (s.length || t.length) out.push([s, t]);
+        if (s.length && t.length) out.push([s, t]);
     }
     return out;
 }
