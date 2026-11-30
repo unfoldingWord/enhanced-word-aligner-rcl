@@ -81,19 +81,44 @@ export function splitProject(project: string, testFraction = 0.1, maxTest = 150)
     };
 }
 
-/** aligned verses of the other projects in the same target language */
-export function otherProjectsVerses(project: string): TRefVerse[] {
-    const { languageId } = loadProject(project);
-    const out: TRefVerse[] = [];
-    for (const other of listProjects()) {
-        if (other === project) continue;
-        const data = loadProject(other);
-        if (data.languageId !== languageId) continue;
-        for (const [ref, verse] of Object.entries(data.verses)) {
-            if (verse.alignments.length) out.push({ project: other, bookId: data.bookId, ref, verse });
-        }
+/**
+ * The alignment-history group a project belongs to, as the app groups it: target language, Bible
+ * (case-insensitive, since the projects spell some IDs both ways, e.g. ULT and ult) and testament.
+ */
+export function groupKey(project: string): string {
+    const d = loadProject(project);
+    return `${d.languageId}_${(d.resourceId || '').toLowerCase()}_${d.origLang === 'uhb' ? 'OT' : 'NT'}`;
+}
+
+/** projects grouped by groupKey */
+export function listGroups(): { [group: string]: string[] } {
+    const groups: { [group: string]: string[] } = {};
+    for (const project of listProjects()) {
+        const key = groupKey(project);
+        (groups[key] = groups[key] || []).push(project);
     }
-    return out;
+    return groups;
+}
+
+/** all aligned verses of a project */
+export function alignedVerses(project: string): TRefVerse[] {
+    const data = loadProject(project);
+    return Object.entries(data.verses)
+        .filter(([, verse]) => verse.alignments.length)
+        .map(([ref, verse]) => ({ project, bookId: data.bookId, ref, verse }));
+}
+
+/** test verses usable as an answer key: complete, with reliable word order */
+export function usableTestVerseCount(project: string): number {
+    return Object.values(loadProject(project).verses).filter(v => isComplete(v) && hasReliableOrder(v)).length;
+}
+
+/** aligned verses of the other projects in the same group (target language, Bible and testament) */
+export function otherProjectsVerses(project: string): TRefVerse[] {
+    const group = groupKey(project);
+    return listProjects()
+        .filter(other => other !== project && groupKey(other) === group)
+        .flatMap(alignedVerses);
 }
 
 export interface TScore {
@@ -160,8 +185,12 @@ export function summarize(s: TScore) {
     const precision = pct(s.correctLinks, s.predLinks);
     const recall = pct(s.correctLinks, s.goldLinks);
     const f1 = precision + recall ? Math.round((20 * precision * recall) / (precision + recall)) / 10 : 0;
+    const incorrectLinks = s.predLinks - s.correctLinks;
+    const matchScore = s.correctLinks - incorrectLinks; // +1 per correct suggested link, -1 per incorrect one
     return {
         verses: s.verses,
+        matchScore,
+        matchScorePct: pct(matchScore, s.goldLinks), // matchScore per answer link; 100 = every link found, none wrong
         precision,
         recall,
         f1,

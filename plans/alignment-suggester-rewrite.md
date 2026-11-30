@@ -152,6 +152,43 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
 
   WordMap's default complexity cap (100,000 NT, 50,000 OT) threw away 78–97% of the training verses. This is one English book; other languages weren't measured for WordMap.
 
+**Book holdout baseline (decided 2026-11-30).** Measures WordMap on every language by holding out a whole book.
+- **Groups** are target language + Bible + testament, as the app groups alignment history. Bible IDs are compared ignoring case, since projects spell some both ways (`ULT`/`ult`, `GLT`/`glt`).
+  - Fixed in the harness: before this, the "new book" and "both" cases took other books by language only, mixing Bibles and testaments. The held-out lookup results above came from that older grouping.
+- **Test book:** in each group with 2+ books, the smallest book other than the group's largest that has at least 100 usable verses (every target word aligned, reliable word order). Up to 150 of its usable verses are scored.
+- **Training:** all of the group's other books.
+- **Skipped:** groups with one book, and groups with no qualifying test book (Spanish NT and OT, Indonesian NT, Russian NT). That leaves 13 groups.
+- **WordMap** uses its default settings, including the complexity cap, and reports how many verses it trained on. The lookup engine runs on the same verses.
+- **Score (the user's choice):** each suggested (source word, target word) link counts +1 if it's in the saved alignment and -1 if not. Missed links count 0. Reported as `matchScore`, and as `matchScorePct` (`matchScore` divided by the saved alignment's links; 100 means every link found and none wrong). Precision, recall, F1, words exactly right, and coverage are still reported.
+  - This score rewards leaving a word unsuggested over suggesting it wrongly. A suggester that suggests nothing scores 0.
+- **Memory** isn't measured in this run.
+- **Run:** `EVAL_SUGGESTERS=1 EVAL_MODE=bookHoldout EVAL_ENGINES=wordmap,lookup node --expose-gc node_modules/.bin/jest eval/evalSuggesters.test.ts --coverage=false`. Results are written after each group, so a stopped run keeps finished groups.
+
+**Book holdout results (2026-11-30, `eval/results/bookHoldout-wordmap+lookup.json`, 1,825 test verses, 97 minutes).** Score is `matchScorePct`; P/R/F1 are over links.
+
+| Group | Test book | Verses | WordMap score | WordMap P / R / F1 | WordMap trained on | Lookup score | Lookup P / R / F1 |
+|---|---|---|---|---|---|---|---|
+| ar_avd_NT | heb | 150 | 0.6 | 50.4 / 37.8 / 43.2 | 433 of 1,197 | 24.3 | 90.6 / 27.1 / 41.7 |
+| bn_glt_NT | eph | 150 | -29.6 | 29.5 / 21.4 / 24.8 | 308 of 1,448 | 22.7 | 79.6 / 30.6 / 44.2 |
+| en_ult_NT | gal | 144 | 22.2 | 66.1 / 45.7 / 54.0 | 270 of 1,197 | 51.9 | 85.8 / 62.2 / 72.1 |
+| en_ult_OT | jos | 150 | -13.4 | 41.7 / 33.6 / 37.2 | 297 of 2,450 | 31.5 | 74.7 / 47.7 / 58.2 |
+| en_ust_OT | jdg | 150 | -28.1 | 25.6 / 14.7 / 18.7 | 56 of 1,349 | 5.3 | 56.1 / 24.4 / 34.0 |
+| fa_glt_NT | jas | 107 | 2.4 | 51.8 / 35.0 / 41.8 | 251 of 791 | 27.3 | 79.8 / 36.6 / 50.2 |
+| gu_glt_NT | 1co | 150 | -11.2 | 39.6 / 21.5 / 27.9 | 290 of 1,151 | 16.7 | 73.4 / 26.2 / 38.6 |
+| hi_glt_NT | heb | 150 | -4.6 | 45.7 / 24.6 / 32.0 | 243 of 2,465 | 19.5 | 72.5 / 31.4 / 43.8 |
+| ne_glt_NT | 1jn | 105 | -10.0 | 42.8 / 29.6 / 35.0 | 335 of 606 | 16.2 | 66.4 / 32.7 / 43.8 |
+| or_glt_NT | eph | 150 | -3.0 | 47.2 / 25.1 / 32.8 | 259 of 1,994 | 16.5 | 70.1 / 28.8 / 40.8 |
+| ta_irv_NT | jhn | 119 | -23.6 | 37.0 / 33.6 / 35.2 | 436 of 2,889 | 16.2 | 74.4 / 24.7 / 37.1 |
+| te_glt_NT | 1co | 150 | -12.6 | 42.3 / 34.8 / 38.2 | 344 of 1,197 | 19.4 | 74.2 / 29.8 / 42.5 |
+| vi_glt_NT | heb | 150 | 3.4 | 52.3 / 38.8 / 44.5 | 208 of 1,634 | 39.5 | 83.3 / 49.4 / 62.0 |
+| **All** | | 1,825 | **-9.3** | 43.0 / 28.9 / 34.6 | | **22.9** | 74.4 / 34.8 / 47.4 |
+
+- WordMap's score is negative in 9 of 13 groups: it makes more wrong links than right ones. It suggests for 87% of source words, against 58% for lookup.
+- Lookup scores higher in all 13 groups, and has higher F1 in 12 (not Arabic Hebrews, 41.7 against 43.2).
+- WordMap has higher recall in 3 groups (Arabic, Tamil, Telugu).
+- WordMap's complexity cap kept 4–55% of the training verses (56 of 1,349 for English UST). Training took 170–395 s per group, and suggesting 0.4–1.9 s per verse. Lookup trained in under 0.4 s and suggested in about 1 ms per verse.
+- Lookup settings were tuned for F1, not this score.
+
 ### Phase 1: Interface and output adapter
 - Define an `ISuggesterEngine` with `addVerse`, `removeBook`, `suggest`, `serialize` and `load`.
 - Add an adapter that turns its results into the `wordmap` `Suggestion[]` format described above.
