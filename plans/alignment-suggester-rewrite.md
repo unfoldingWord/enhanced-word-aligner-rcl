@@ -187,7 +187,22 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
 - Lookup scores higher in all 13 groups, and has higher F1 in 12 (not Arabic Hebrews, 41.7 against 43.2).
 - WordMap has higher recall in 3 groups (Arabic, Tamil, Telugu).
 - WordMap's complexity cap kept 4–55% of the training verses (56 of 1,349 for English UST). Training took 170–395 s per group, and suggesting 0.4–1.9 s per verse. Lookup trained in under 0.4 s and suggested in about 1 ms per verse.
-- Lookup settings were tuned for F1, not this score.
+- Lookup settings were tuned for F1, not this score. Retuned below.
+
+**Lookup retuned for the match score (2026-11-30).**
+- **Method:** `eval/tuneLookup.test.ts` tries combinations of the settings that decide when lookup suggests (`minConfidence`, `fillGaps`, `minAttachProb`, `minWordProb`, `wordModelWeight`). Each combination is scored on the 6 tuning projects (up to 150 test verses each, new-book and both cases, 759 verses), with groups as above. Full grid results: `eval/results/tune-matchScore.json`.
+- **Result:** the current settings were already close to the best. The only change that helped was `wordModelWeight` 0.8 → 0.3 (28.3 against 27.4 on the tuning projects). Raising `minConfidence`, turning off gap filling, or attaching fewer leftover words all lowered the score.
+  - Likely reason (inferred, not measured directly): even lookup's lower-confidence suggestions are right more often than wrong, and any link that's right more than half the time adds to the score on average. Cutting them loses more right links than wrong ones.
+- **Check on data not used for tuning** (`eval/results/matchScore-check-*.json`):
+
+  | Test | Verses | Score, old → new | Precision | Recall | Words given a suggestion |
+  |---|---|---|---|---|---|
+  | Held-out verses, new book (49 projects) | 1,824 | 22.3 → 23.3 | 74.5 → 76.9 | 34.0 → 33.2 | 56.6 → 52.3% |
+  | Held-out verses, both (53 projects) | 2,261 | 38.0 → 38.8 | 81.6 → 83.2 | 49.1 → 48.6 | 70.8 → 66.9% |
+  | Book holdout (10 groups whose test book isn't a tuning project) | 1,424 | 20.5 → 21.2 | 72.7 → 75.2 | 32.8 → 31.6 | 54.1 → 49.0% |
+
+  - The gain is under a point overall and not consistent by language: about half the projects improved and half got worse (new book 23 better, 22 worse; both 24 better, 23 worse; book holdout 5 and 5). English UST Judges rose most (5.3 → 9.0), Tamil John fell most (16.2 → 14.8).
+- **Adopted:** `wordModelWeight: 0.3` is now the default in `DEFAULT_LOOKUP_OPTIONS`.
 
 ### Phase 1: Interface and output adapter
 - Define an `ISuggesterEngine` with `addVerse`, `removeBook`, `suggest`, `serialize` and `load`.

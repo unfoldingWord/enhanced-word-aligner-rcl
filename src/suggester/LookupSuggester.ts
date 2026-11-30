@@ -71,7 +71,7 @@ export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions = {
     minConfidence: 0.04,
     maxSourceGroup: 3,
     maxTargetGap: 3,
-    wordModelWeight: 0.8,
+    wordModelWeight: 0.3,
     minWordProb: 0.1,
     stemWeight: 0.7,
     morphWeight: 0.8,
