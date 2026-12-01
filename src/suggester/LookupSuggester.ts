@@ -142,6 +142,8 @@ export class LookupSuggester implements ISuggesterEngine {
     alignedCount: Map<string, number> = new Map();
     /** keys of multi-word source groups seen in the history, per level, for fast lookup */
     groupKeys: Set<string> = new Set();
+    /** keys that start some multi-word group key (made from groupKeys when needed) */
+    private groupPrefixes: Set<string> | null = null;
     verseCount = 0;
 
     constructor(options: Partial<TLookupSuggesterOptions> = {}) {
@@ -196,6 +198,7 @@ export class LookupSuggester implements ISuggesterEngine {
                 for (const st of new Set(words.map(stem))) this.addTo(this.stemCounts, key, st);
                 if (srcTokens.length > 1) {
                     this.groupKeys.add(key);
+                    this.groupPrefixes = null;
                     this.bump(this.seen, key);
                 }
             }
@@ -221,6 +224,20 @@ export class LookupSuggester implements ISuggesterEngine {
                 }
             });
         }
+    }
+
+    /** keys of the proper multi-word starts of every group key, e.g. 0|a+b for 0|a+b+c */
+    private getGroupPrefixes(): Set<string> {
+        if (!this.groupPrefixes) {
+            const prefixes = new Set<string>();
+            for (const key of this.groupKeys) {
+                const bar = key.indexOf('|');
+                const parts = key.slice(bar + 1).split('+');
+                for (let n = 2; n < parts.length; n++) prefixes.add(`${key.slice(0, bar)}|${parts.slice(0, n).join('+')}`);
+            }
+            this.groupPrefixes = prefixes;
+        }
+        return this.groupPrefixes;
     }
 
     /** all index lists where the phrase's words occur in order in the target */
@@ -257,6 +274,7 @@ export class LookupSuggester implements ISuggesterEngine {
         const candidates: TCandidate[] = [];
 
         // source groups to look up: single words, and nearby words seen grouped in the history
+        const prefixes = this.getGroupPrefixes();
         const groups: number[][] = [];
         for (let i = 0; i < source.length; i++) {
             if (usedSource.has(i)) continue;
@@ -269,7 +287,8 @@ export class LookupSuggester implements ISuggesterEngine {
                     const next = [...acc, j];
                     const keys = this.groupLevelKeys(next.map(k => source[k]));
                     if (keys.some(k => k && this.groupKeys.has(k))) groups.push(next);
-                    extend(next);
+                    // only grow groups that start a group seen in the history
+                    if (keys.some(k => k && prefixes.has(k))) extend(next);
                 }
             };
             extend([i]);
@@ -506,6 +525,7 @@ export class LookupSuggester implements ISuggesterEngine {
             });
         }
         this.verseCount = Math.max(0, this.verseCount + sign * other.verseCount);
+        this.groupPrefixes = null;
     }
 
     serialize(): object {

@@ -602,6 +602,14 @@ export const useAlignmentSuggestions = ({
         return (config_?.engine ?? configRef.current?.engine) === 'lookup';
     }
 
+    /**
+     * Lookup engine options: the host app's lookupOptions, overridden by those changed in the
+     * settings dialog (saved with the settings), such as maxSourceGroup
+     */
+    function getLookupOptions() {
+        return { ...(config_?.lookupOptions || {}), ...(configRef.current?.lookupOptions || {}) };
+    }
+
     // lookup engine: the count tables of the current group, saved per book (plan Phase 3)
     const lookupStoreRef = useRef<{ groupName: string, store: LookupStore, ready: Promise<void> } | null>(null);
     const lookupInstanceRef = useRef<number>(0);
@@ -617,7 +625,7 @@ export const useAlignmentSuggestions = ({
         if (lookupStoreRef.current?.groupName !== group_name) {
             const _start = Date.now();
             const dbStorage = await getIndexedDbStorage();
-            const store = new LookupStore(dbStorage, group_name, configRef.current?.lookupOptions || {});
+            const store = new LookupStore(dbStorage, group_name, getLookupOptions());
             const ready = (async () => {
                 const books = await store.load();
                 if (!books.length) await migrateSavedGroupToLookup(store);
@@ -689,6 +697,8 @@ export const useAlignmentSuggestions = ({
             handleTrainingStateChange?.({training: false, trainingComplete: false, trainingFailed: 'Insufficient Training Data'});
             return false;
         }
+        // options only affect suggesting, so settings changes apply without recounting
+        store.combined.options = { ...store.combined.options, ...getLookupOptions() };
         // a new suggester function each time, so the aligner sees the change
         const instanceCount = ++lookupInstanceRef.current;
         lookupRef.current = {
@@ -2019,7 +2029,8 @@ export const useAlignmentSuggestions = ({
             message += `\n\nGlobal Alignment Memory not loaded!`
         }
 
-        const config_ = { ...configRef.current, lowMemoryWarning };
+        // engine tells the dialog which settings apply; it comes from the hook's config, not saved settings
+        const config_ = { ...configRef.current, lowMemoryWarning, engine: isLookupEngine() ? 'lookup' : 'wordmap' } as TAlignmentSuggestionsConfig;
         config_.maxComplexity = stateRef.current?.maxComplexity || maxComplexity; // inject maxComplexity
         return {
             contextId,
@@ -2316,6 +2327,9 @@ export const useAlignmentSuggestions = ({
             }
             if (updateMemoryWarning) {
                 updateLowMemoryWarning(configRef.current);
+            }
+            if (isLookupEngine() && currentLookupStore()) {
+                await refreshLookupSuggester(); // apply changed lookup options such as maxSourceGroup
             }
             await storeLanguagePreferences(
                 contextId,

@@ -38,6 +38,7 @@ import {
 } from '@/workers/WorkerComTypes';
 import {getTestamentStr} from "@/hooks/useAlignmentSuggestions";
 import {MAX_COMPLEXITY, MIN_COMPLEXITY} from "@/common/constants";
+import {DEFAULT_LOOKUP_OPTIONS} from "@/suggester/LookupSuggester";
 
 // Dialog styles component
 const DialogOverlay: React.FC<{
@@ -266,6 +267,8 @@ export const ModelInfoDialog: React.FC<{
     } = info;
 
     console.log('ModelInfoDialog - config', config);
+    // the lookup engine has no WordMap training, so its training settings are hidden
+    const isLookup = config?.engine === 'lookup';
     
     const handleConfigTrainingToggle = (variable: string, checked: boolean) => {
         console.log(`${variable} toggled:`, checked);
@@ -273,6 +276,17 @@ export const ModelInfoDialog: React.FC<{
             onConfigChange({
                 ...config,
                 [variable]: checked
+            });
+        }
+    };
+
+    /** changes one of the lookup engine's options (config.lookupOptions) */
+    const handleLookupOptionChange = (variable: string, value: number) => {
+        console.log(`lookupOptions.${variable} changed to ${value}`);
+        if (config && onConfigChange) {
+            onConfigChange({
+                ...config,
+                lookupOptions: { ...(config.lookupOptions || {}), [variable]: value },
             });
         }
     };
@@ -291,7 +305,7 @@ export const ModelInfoDialog: React.FC<{
  
         let content: React.ReactNode[] = [];
 
-        if (config?.lowMemoryWarning) {
+        if (config?.lowMemoryWarning && !isLookup) {
             const warning = translate('suggestions.settings_low_memory_warning', {
               button1: translate("suggestions.auto_update_memory_label"),
               button2: translate("training.auto_training_label"),
@@ -470,7 +484,7 @@ export const ModelInfoDialog: React.FC<{
             }}>
                 <h3 style={{color: '#2c3e50', marginTop: 0, marginBottom: '12px'}}>{title}</h3>
 
-                {createToggleSwitch({
+                {!isLookup && createToggleSwitch({
                     id: "autoUpdateTranslationMemory",
                     label: translate('suggestions.auto_update_memory_label'),
                     variable: "doAutoUpdateTranslationMemory",
@@ -491,21 +505,21 @@ export const ModelInfoDialog: React.FC<{
                 description: translate('training.auto_training_hint')
               })}
 
-              {createToggleSwitch({
+              {!isLookup && createToggleSwitch({
                     id: "trainOnlyOnCurrentBookToggle",
                     label: translate('training.only_current_label'),
                     variable: "trainOnlyOnCurrentBook",
                     description: translate('training.only_current_hint'),
                 })}
 
-                {createToggleSwitch({
+                {!isLookup && createToggleSwitch({
                     id: "keepAllAlignmentMemoryToggle",
                     label: translate('training.all_memory_label'),
                     variable: "keepAllAlignmentMemory",
                     description: translate('training.all_memory_hint'),
                 })}
 
-                {createValueInput({
+                {!isLookup && createValueInput({
                     id: "targetNgramLength",
                     label: translate('training.target_ngram_label'),
                     variable: "targetNgramLength",
@@ -514,7 +528,18 @@ export const ModelInfoDialog: React.FC<{
                     description: translate('training.target_ngram_hint')
                 })}
 
-                {createValueInput({
+                {isLookup && <IntegerInput
+                    id="maxSourceGroup"
+                    label={`${translate('training.max_source_group_label')} (1-5)`}
+                    variable="maxSourceGroup"
+                    min={1}
+                    max={5}
+                    value={(config?.lookupOptions as any)?.maxSourceGroup ?? DEFAULT_LOOKUP_OPTIONS.maxSourceGroup}
+                    onChange={handleLookupOptionChange}
+                    description={translate('training.max_source_group_hint')}
+                />}
+
+                {!isLookup && createValueInput({
                     id: "sourceNgramLength",
                     label: translate('training.source_ngram_label'),
                     variable: "sourceNgramLength",
@@ -523,7 +548,7 @@ export const ModelInfoDialog: React.FC<{
                     description: translate('training.source_ngram_hint')
                 })}
 
-                {createValueInput({
+                {!isLookup && createValueInput({
                     id: "train_steps",
                     label: translate('training.training_steps_label'),
                     variable: "train_steps",
@@ -532,7 +557,7 @@ export const ModelInfoDialog: React.FC<{
                     description: translate('training.training_steps_hint')
                 })}
 
-                {createValueInput({
+                {!isLookup && createValueInput({
                     id: "maxComplexity",
                     label: translate('training.training_max_complexity_label'),
                     variable: "maxComplexity",

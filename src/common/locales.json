@@ -49,6 +49,8 @@
       "training.target_ngram_hint"     : "Maximum number of target words used for alignment memory.  Higher values can slow down suggestions and training",
       "training.source_ngram_label"    : "Source N-gram Length",
       "training.source_ngram_hint"     : "Maximum number of source words used for alignment memory.  Higher values can slow down suggestions and training",
+      "training.max_source_group_label" : "Source Word Group Length",
+      "training.max_source_group_hint"  : "Most original language words that can be suggested together as one alignment (only words that were aligned together before). 1 suggests single words only. The default of 3 works best; higher values don't improve suggestions.",
       "training.training_steps_label"  : "Training Steps",
       "training.training_steps_hint"   : "Number of iterations used for training wordMap settings. Training time is proportional to this value, and low values may impact quality of suggestions",
       "suggestions.disable_suggestions_label"  : "Disable Alignment Suggestions",
