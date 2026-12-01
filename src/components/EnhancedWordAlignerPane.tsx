@@ -199,8 +199,8 @@ export const EnhancedWordAlignerPane: React.FC<EnhancedWordAlignerPaneProps> = (
     function handleInfoClick_() {
         console.log('EnhancedWordAlignerPane - handleInfoClick');
         const info = getModelMetaData()
-        // set the current low memory warning
-        const lowMemoryWarning_ = getLowMemoryWarning(info.config)
+        // set the current low memory warning (WordMap only; the lookup engine uses little memory)
+        const lowMemoryWarning_ = info.config?.engine !== 'lookup' && getLowMemoryWarning(info.config)
         info.config.lowMemoryWarning = lowMemoryWarning_;
         setModelInfo(info);
         setShowModelDialog(true);

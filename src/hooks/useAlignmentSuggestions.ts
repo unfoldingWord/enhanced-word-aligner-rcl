@@ -2030,7 +2030,11 @@ export const useAlignmentSuggestions = ({
         }
 
         // engine tells the dialog which settings apply; it comes from the hook's config, not saved settings
-        const config_ = { ...configRef.current, lowMemoryWarning, engine: isLookupEngine() ? 'lookup' : 'wordmap' } as TAlignmentSuggestionsConfig;
+        const config_ = {
+            ...configRef.current,
+            lowMemoryWarning: lowMemoryWarning && !isLookupEngine(),
+            engine: isLookupEngine() ? 'lookup' : 'wordmap',
+        } as TAlignmentSuggestionsConfig;
         config_.maxComplexity = stateRef.current?.maxComplexity || maxComplexity; // inject maxComplexity
         return {
             contextId,
@@ -2428,7 +2432,7 @@ export const useAlignmentSuggestions = ({
     return {
         state: {
             failedToLoadCachedTraining,
-            lowMemoryWarning,
+            lowMemoryWarning: lowMemoryWarning && !isLookupEngine(), // a WordMap warning; lookup uses little memory
             maxComplexity,
             trainingState,
             trainingRunning,
