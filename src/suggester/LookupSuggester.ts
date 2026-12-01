@@ -465,6 +465,49 @@ export class LookupSuggester implements ISuggesterEngine {
         return positionFloor + (1 - positionFloor) * Math.exp(-(d * d) / (2 * positionSigma * positionSigma));
     }
 
+    /**
+     * Adds (sign 1) or subtracts (sign -1) another table's counts, so per-book tables can be combined
+     * and a book's counts taken out again without rebuilding. Entries that reach zero are removed.
+     * The options are not changed.
+     */
+    addCounts(other: LookupSuggester, sign: 1 | -1 = 1) {
+        const addMap = (to: Map<string, number>, from: Map<string, number>) => {
+            for (const [k, v] of from) {
+                const n = (to.get(k) || 0) + sign * v;
+                if (n > 0) to.set(k, n);
+                else to.delete(k);
+            }
+        };
+        const addNested = (to: TCounts, from: TCounts) => {
+            for (const [k, values] of from) {
+                let target = to.get(k);
+                if (!target) {
+                    if (sign < 0) continue;
+                    target = new Map();
+                    to.set(k, target);
+                }
+                addMap(target, values);
+                if (!target.size) to.delete(k);
+            }
+        };
+        addNested(this.phraseCounts, other.phraseCounts);
+        addNested(this.wordCounts, other.wordCounts);
+        addNested(this.stemCounts, other.stemCounts);
+        addNested(this.morphCounts, other.morphCounts);
+        addMap(this.seen, other.seen);
+        addMap(this.alignedCount, other.alignedCount);
+        addMap(this.morphAligned, other.morphAligned);
+        if (sign > 0) {
+            other.groupKeys.forEach(k => this.groupKeys.add(k));
+        } else {
+            // a group key stays while some book still has a phrase for it
+            other.groupKeys.forEach(k => {
+                if (!this.phraseCounts.has(k)) this.groupKeys.delete(k);
+            });
+        }
+        this.verseCount = Math.max(0, this.verseCount + sign * other.verseCount);
+    }
+
     serialize(): object {
         return {
             version: 1,

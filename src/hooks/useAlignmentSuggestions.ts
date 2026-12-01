@@ -102,7 +102,7 @@ import {
     TVerseCounts,
 } from '@/workers/WorkerComTypes';
 import {makeTranslationMemory, START_TRAINING} from '@/workers/utils/AlignmentTrainerUtils';
-import { LookupSuggester } from '@/suggester/LookupSuggester';
+import { buildBookCounts, LookupStore } from '@/suggester/lookupStore';
 import { makeWordMapStyleSuggester } from '@/suggester/wordmapAdapter';
 import { toAlignedVerse } from '@/suggester/fromTrainingData';
 import {Token} from "wordmap-lexer";
@@ -602,58 +602,97 @@ export const useAlignmentSuggestions = ({
         return (config_?.engine ?? configRef.current?.engine) === 'lookup';
     }
 
+    // lookup engine: the count tables of the current group, saved per book (plan Phase 3)
+    const lookupStoreRef = useRef<{ groupName: string, store: LookupStore, ready: Promise<void> } | null>(null);
+    const lookupInstanceRef = useRef<number>(0);
+
     /**
-     * Lookup engine startup: if the current group isn't in memory yet, loads the saved alignment
-     * history from IndexedDB and builds the table, so suggestions are ready after a page reload.
-     * (Phase 3 of the plan replaces this saved history with saved count tables.)
+     * Gets the count store for the current group, loading it from IndexedDB the first time. The first
+     * time a group has no saved counts, they are made from the old saved alignment history (migration).
+     * A store for another group is dropped, so only one group's counts are in memory.
      */
-    async function loadSavedGroupForLookup() {
+    async function getLookupStore(): Promise<LookupStore | null> {
         const group_name = getGroupName(contextId);
-        if (!group_name) return;
-        if (!stateRef.current.groupCollection.groups?.[group_name]) {
-            const savedGroup = await loadCurrentGroup(group_name);
-            if (savedGroup) {
-                const groups = { ...stateRef.current.groupCollection.groups, [group_name]: savedGroup };
-                const newGroupCollection = new GroupCollection(groups, stateRef.current.groupCollection.instanceCount + 1);
-                setState({ ...stateRef.current, groupCollection: newGroupCollection });
-            }
+        if (!group_name) return null;
+        if (lookupStoreRef.current?.groupName !== group_name) {
+            const _start = Date.now();
+            const dbStorage = await getIndexedDbStorage();
+            const store = new LookupStore(dbStorage, group_name, configRef.current?.lookupOptions || {});
+            const ready = (async () => {
+                const books = await store.load();
+                if (!books.length) await migrateSavedGroupToLookup(store);
+                console.log(`getLookupStore - ${group_name}: books ${store.bookIds().join(',') || 'none'}, ${store.combined.verseCount} aligned verses, ${getElapsedSeconds(_start)}s`);
+            })();
+            lookupStoreRef.current = { groupName: group_name, store, ready };
         }
-        const lookup = lookupRef.current;
-        const upToDate = lookup && getGroupName(lookup.contextId) === group_name
-            && lookup.instanceCount === stateRef.current.groupCollection.instanceCount;
-        if (!upToDate && stateRef.current.groupCollection.groups?.[group_name]) {
-            buildLookupEngine();
+        const current = lookupStoreRef.current;
+        await current.ready;
+        return current.store;
+    }
+
+    /** the current group's store if it is loaded, else null (no loading) */
+    function currentLookupStore(): LookupStore | null {
+        const current = lookupStoreRef.current;
+        return current && current.groupName === getGroupName(contextId) ? current.store : null;
+    }
+
+    /**
+     * One-time migration: makes per-book counts from the alignment history saved by earlier versions.
+     * The old history is read once and not kept in memory.
+     */
+    async function migrateSavedGroupToLookup(store: LookupStore) {
+        const savedGroup = await loadCurrentGroup(store.groupName);
+        if (!savedGroup) return;
+        console.log(`migrateSavedGroupToLookup - making counts for ${store.groupName} from saved alignment memory`);
+        await saveLookupBooks(store, savedGroup.books, {});
+    }
+
+    /**
+     * Saves count tables for books whose aligned USFM changed (or all of them when no SHA is given).
+     * Books of the other testament are skipped, as Group.getAlignmentDataAndCorpusForTrainingOrTesting does.
+     *
+     * @param store - the group's store
+     * @param books - parsed books with source and target USFM added
+     * @param shas - SHA of each book's target USFM
+     */
+    async function saveLookupBooks(store: LookupStore, books: { [bookId: string]: Book }, shas: { [bookId: string]: string }) {
+        const isNT = bibleHelpers.isNewTestament(contextId?.reference?.bookId || '');
+        for (const [bookId, book] of Object.entries(books || {})) {
+            if (bibleHelpers.isNewTestament(bookId) !== isNT) continue;
+            const sha = shas[bookId] || '';
+            if (sha && !store.needsUpdate(bookId, sha)) continue;
+            if (!book?.sourceUsfmBook) { // not saved, so it is tried again when its source is loaded
+                console.log(`saveLookupBooks - ${store.groupName} ${bookId}: no source USFM, skipped`);
+                continue;
+            }
+            const { alignments } = book.getAlignmentDataAndCorpusForTrainingOrTesting({ forTesting: false, getCorpus: false });
+            const verses = Object.values(alignments || {}).map(entry => toAlignedVerse(entry as any)).filter(Boolean);
+            await store.setBook(bookId, buildBookCounts(verses), {
+                sha,
+                alignedVerses: verses.length,
+                verseCounts: book.getVerseCounts(),
+            });
+            console.log(`saveLookupBooks - ${store.groupName} ${bookId}: ${verses.length} aligned verses`);
         }
     }
 
     /**
-     * Builds the lookup engine from the current group's alignment history and makes it the suggester.
-     * Takes well under a second, so it runs on the main thread.
+     * Makes the current group's combined counts the suggester (loading them first if needed).
      *
-     * @returns {boolean} true if the engine was built from at least one aligned verse
+     * @returns {Promise<boolean>} true if the counts have at least one aligned verse
      */
-    function buildLookupEngine(): boolean {
-        const _start = Date.now();
-        const bookId = contextId?.reference?.bookId || '';
-        const {alignmentTrainingData_} = getAlignmentDataForCurrentGroup(bookId);
-        const engine = new LookupSuggester(configRef.current?.lookupOptions || {});
-        let verseCount = 0;
-        Object.values(alignmentTrainingData_?.alignments || {}).forEach(entry => {
-            const verse = toAlignedVerse(entry as any);
-            if (verse) {
-                engine.addVerse(verse);
-                verseCount++;
-            }
-        });
-        console.log(`buildLookupEngine - ${verseCount} aligned verses in ${getElapsedSeconds(_start)}s`);
+    async function refreshLookupSuggester(): Promise<boolean> {
+        const store = await getLookupStore();
+        const verseCount = store?.combined.verseCount || 0;
         if (!verseCount) {
             lookupRef.current = null;
             handleTrainingStateChange?.({training: false, trainingComplete: false, trainingFailed: 'Insufficient Training Data'});
             return false;
         }
-        const instanceCount = stateRef.current.groupCollection.instanceCount;
+        // a new suggester function each time, so the aligner sees the change
+        const instanceCount = ++lookupInstanceRef.current;
         lookupRef.current = {
-            suggester: makeWordMapStyleSuggester(engine) as TSuggester,
+            suggester: makeWordMapStyleSuggester(store.combined) as TSuggester,
             contextId: cloneDeep(contextId),
             instanceCount,
         };
@@ -814,6 +853,16 @@ export const useAlignmentSuggestions = ({
      */
     const deleteBookFromGroup = async (bookId: string) => {
         console.log(`deleteBookFromGroup - ${bookId}`);
+        if (isLookupEngine()) { // subtract the book's saved counts
+            const store = await getLookupStore();
+            if (store && await store.removeBook(bookId)) {
+                console.log(`deleteBookFromGroup - deleted counts for ${bookId}`);
+                await refreshLookupSuggester();
+            } else {
+                console.error(`deleteBookFromGroup - ERROR book not found ${bookId}`);
+            }
+            return;
+        }
         const group_name = getGroupName(contextId)
         let newGroupCollection_ = stateRef.current?.groupCollection;
         const group = newGroupCollection_?.groups?.[group_name];
@@ -830,9 +879,6 @@ export const useAlignmentSuggestions = ({
                 // cache updated group settings
                 await saveCurrentGroup(group_name, newGroupCollection_.groups[group_name]);
                 console.log(`deleteBookFromGroup - deleted alignment memory for {bookId}`);
-                if (isLookupEngine()) {
-                    buildLookupEngine();
-                }
             } else {
                 console.error(`deleteBookFromGroup - ERROR book not found ${bookId}`);
             }
@@ -870,30 +916,15 @@ export const useAlignmentSuggestions = ({
         let currentBookName_ = contextId?.reference?.bookId || '';
         console.log(`loadTranslationMemory - loading translation memory for ${currentBookName_}`);
 
-        // need to get the books from targetUsfms
-        const newBooks: { [key: string]: Book } = {};
-        Object.entries(targetUsfms).forEach(([bookId, usfm_book]) => {
-            if (typeof usfm_book === 'string') {
-                const usfm_json = usfm.toJSON(usfm_book, {convertToInt: ['occurrence', 'occurrences']});
+        if (isLookupEngine()) {
+            await loadTranslationMemoryForLookup(translationMemory, group_name);
+            return;
+        }
 
-                const usfmHeaders = parseUsfmHeaders(usfm_json.headers);
-                const toc3Name = usfmHeaders.toc3 || bookId; //label to use
-                const currentBookId = contextId?.reference?.bookId;
-                if (bookId === currentBookId) {
-                    currentBookName_ = usfmHeaders?.h || bookId;
-                }
-                const newBook = new Book({
-                    chapters: {},
-                    filename: bookId,
-                    toc3Name,
-                    targetUsfmBook: null,
-                    sourceUsfmBook: null
-                });
-                newBooks[bookId] = newBook.addTargetUsfm({filename: bookId, usfm_book: usfm_json, toc3Name});
-            } else {
-                console.error(`loadTranslationMemory - ERROR book not found: ${bookId}`, usfm_book);
-            }
-        });
+        // need to get the books from targetUsfms
+        const parsed = parseTargetBooks(targetUsfms, currentBookName_);
+        const newBooks = parsed.newBooks;
+        currentBookName_ = parsed.currentBookName;
 
         // check if group exists
         const noGroup = !newGroupCollection_.groups?.[group_name];
@@ -955,9 +986,6 @@ export const useAlignmentSuggestions = ({
             const sha = await sha256Checksum(alignedBookUsfm); 
             console.log(`loadTranslationMemory - sha for alignments = ${sha}`);
             currentShasRef.current = { ...currentShasRef.current, [bookId]: sha}
-            if (isLookupEngine()) {
-                buildLookupEngine();
-            }
             const trainingComplete_ = isCurrentContextTrained()
             console.log(`loadTranslationMemory - training complete state: ${trainingComplete_}`);
             handleTrainingStateChange?.({checksumGenerated: true, translationMemoryLoaded: true})
@@ -966,6 +994,90 @@ export const useAlignmentSuggestions = ({
             throw new Error('Failed to load source data');
         }
     }, [contextId, stateRef]);
+
+    /**
+     * Parses target USFM into books
+     *
+     * @param targetUsfms - aligned USFM by book id
+     * @param {string} currentBookName - default name for the current book
+     * @returns the books, and the current book's display name from its headers
+     */
+    function parseTargetBooks(targetUsfms: { [bookId: string]: any }, currentBookName: string) {
+        const newBooks: { [key: string]: Book } = {};
+        Object.entries(targetUsfms || {}).forEach(([bookId, usfm_book]) => {
+            if (typeof usfm_book === 'string') {
+                const usfm_json = usfm.toJSON(usfm_book, {convertToInt: ['occurrence', 'occurrences']});
+
+                const usfmHeaders = parseUsfmHeaders(usfm_json.headers);
+                const toc3Name = usfmHeaders.toc3 || bookId; //label to use
+                const currentBookId = contextId?.reference?.bookId;
+                if (bookId === currentBookId) {
+                    currentBookName = usfmHeaders?.h || bookId;
+                }
+                const newBook = new Book({
+                    chapters: {},
+                    filename: bookId,
+                    toc3Name,
+                    targetUsfmBook: null,
+                    sourceUsfmBook: null
+                });
+                newBooks[bookId] = newBook.addTargetUsfm({filename: bookId, usfm_book: usfm_json, toc3Name});
+            } else {
+                console.error(`loadTranslationMemory - ERROR book not found: ${bookId}`, usfm_book);
+            }
+        });
+        return { newBooks, currentBookName };
+    }
+
+    /**
+     * Lookup engine: saves count tables for the books whose aligned USFM changed since their counts
+     * were saved (by SHA), and makes the combined counts the suggester. Unchanged books aren't parsed,
+     * and the parsed books are not kept or saved.
+     *
+     * @param {TTranslationMemoryType} translationMemory - source and target USFM by book
+     * @param {string} group_name - current group
+     */
+    async function loadTranslationMemoryForLookup(translationMemory: TTranslationMemoryType, group_name: string) {
+        try {
+            const _start = Date.now();
+            const store = await getLookupStore();
+            const targetUsfms = translationMemory?.targetUsfms || {};
+            const sourceUsfms = translationMemory?.sourceUsfms || {};
+            const shas: { [bookId: string]: string } = {};
+            for (const [bookId, usfm_book] of Object.entries(targetUsfms)) {
+                if (typeof usfm_book === 'string') shas[bookId] = await sha256Checksum(usfm_book);
+            }
+            // parse only the books that need new counts, plus the current book for its name
+            const currentBookId = contextId?.reference?.bookId;
+            const isNT = bibleHelpers.isNewTestament(currentBookId || '');
+            const changed = Object.keys(shas).filter(bookId => bibleHelpers.isNewTestament(bookId) === isNT
+                && store.needsUpdate(bookId, shas[bookId]));
+            const toParse = Object.fromEntries(Object.entries(targetUsfms)
+                .filter(([bookId]) => changed.includes(bookId) || bookId === currentBookId));
+            const { newBooks, currentBookName } = parseTargetBooks(toParse, currentBookId || '');
+            setState({ ...stateRef.current, currentBookName });
+            if (changed.length) {
+                // sources are matched by toc3 name, so other keys are only needed when a book's key is missing
+                const missingKey = changed.some(bookId => !sourceUsfms[bookId]);
+                const usfm_json = Object.fromEntries(Object.entries(sourceUsfms)
+                    .filter(([key]) => changed.includes(key) || (missingKey && !targetUsfms[key]))
+                    .map(([key, value]) => [key, usfm.toJSON(value, { convertToInt: ['occurrence', 'occurrences'] })]));
+                const changedBooks = Object.fromEntries(changed.map(bookId => [bookId, newBooks[bookId]]));
+                const { newGroup } = new Group(changedBooks).addSourceUsfm({ usfm_json, isResourceSelected: () => true, group_name });
+                await saveLookupBooks(store, newGroup.books, shas);
+            }
+            console.log(`loadTranslationMemoryForLookup - ${changed.length} of ${Object.keys(shas).length} books changed, ${getElapsedSeconds(_start)}s`);
+
+            if (currentBookId) {
+                currentShasRef.current = { ...currentShasRef.current, [currentBookId]: shas[currentBookId] || await sha256Checksum('0') };
+            }
+            await refreshLookupSuggester();
+            handleTrainingStateChange?.({checksumGenerated: true, translationMemoryLoaded: true})
+        } catch (error) {
+            console.error(`loadTranslationMemoryForLookup - error importing ${error}`);
+            throw new Error('Failed to load source data');
+        }
+    }
 
     /**
      * Loads translation memory for a single book
@@ -1069,8 +1181,8 @@ export const useAlignmentSuggestions = ({
      * @return {void} Does not return a value.
      */
     function updateTranslationMemory(newBookSha: string) {
-        if (isLookupEngine()) { // the lookup engine is rebuilt from the alignment history
-            buildLookupEngine();
+        if (isLookupEngine()) { // counts are saved as books load; just make sure the suggester is current
+            refreshLookupSuggester();
             return;
         }
         if (loadingTranslationMemory.current) {
@@ -1326,8 +1438,8 @@ export const useAlignmentSuggestions = ({
         //a callback needs to use the Refs.
         //https://stackoverflow.com/a/60643670
 
-        if (isLookupEngine()) { // no worker: build the lookup table directly
-            buildLookupEngine();
+        if (isLookupEngine()) { // no worker: counts are saved as books load
+            await refreshLookupSuggester();
             return;
         }
 
@@ -1836,6 +1948,13 @@ export const useAlignmentSuggestions = ({
      */
     function getGroupVerseCounts(contextId: ContextId):TBookVerseCounts|null {
         const bookVerseCounts:TBookVerseCounts = {}
+        if (isLookupEngine()) { // from the saved count index
+            const books = currentLookupStore()?.index.books || {};
+            Object.entries(books).forEach(([bookId, entry]) => {
+                if (entry.verseCounts) bookVerseCounts[bookId] = entry.verseCounts;
+            });
+            return Object.keys(bookVerseCounts).length ? bookVerseCounts : null;
+        }
         const group = getAlignmentsForCurrentGroup();;
         const books = group?.books || {};
         if (Object.keys(books).length > 0) {
@@ -1863,7 +1982,13 @@ export const useAlignmentSuggestions = ({
         const bookVerseCounts = getGroupVerseCounts(contextId);
         const sameBook = bookId === bookAlignmentInfo?.contextId?.reference?.bookId;
  
-        if (sameBook && bookAlignmentInfo) {
+        const lookupStore = isLookupEngine() ? currentLookupStore() : null;
+        if (lookupStore) {
+            message += `Suggestions use counts from aligned verses in Books:`;
+            Object.entries(lookupStore.index.books).forEach(([bookId, entry]) => {
+                message += `\n  ${entry.alignedVerses} verses for ${bookId},`;
+            });
+        } else if (sameBook && bookAlignmentInfo) {
             const alignmentMemoryVerseCounts = bookAlignmentInfo.trainingInfo?.alignmentMemoryVerseCounts;
             const trained = alignmentMemoryVerseCounts?.trained;
             if (trained) {
@@ -1940,7 +2065,9 @@ export const useAlignmentSuggestions = ({
      */
     function getCurrentBookShaState():TBookShaState {
         const bookId = contextId?.reference?.bookId;
-        const trainedSha = modelMetaDataRef.current?.currentSha;
+        const trainedSha = isLookupEngine()
+            ? currentLookupStore()?.index.books[bookId]?.sha
+            : modelMetaDataRef.current?.currentSha;
         const currentBookSha = currentShasRef.current?.[bookId];
         const bookShaChanged = !trainedSha || (currentBookSha !== trainedSha);
 
@@ -1981,7 +2108,10 @@ export const useAlignmentSuggestions = ({
                 const _loadedModel = getModelKey(modelMetaDataRef.current?.contextId);
                 if (isLookupEngine()) {
                     console.log(`useAlignmentSuggestions.startup - lookup engine, not loading a cached WordMap model`);
-                    await loadSavedGroupForLookup();
+                    const store = await getLookupStore();
+                    if (store?.combined.verseCount) {
+                        await refreshLookupSuggester();
+                    }
                 } else if (_loadedModel !== modelKey) { // if changed, load last saved settings for new context
                     console.log(`useAlignmentSuggestions.startup - modelKey changed to ${modelKey} from ${_loadedModel}`);
                     const dbStorage = await getIndexedDbStorage();

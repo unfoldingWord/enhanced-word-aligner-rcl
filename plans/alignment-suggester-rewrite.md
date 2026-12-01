@@ -234,6 +234,25 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
   - On a version mismatch, discard the stored table and rebuild it as the host app loads books.
   - Remove the old alignment-memory entries from IndexedDB once the new storage works.
 
+**Done 2026-12-01, in lookup mode only (WordMap mode is unchanged until Phase 6). Not yet tried in a browser.**
+- **Store:** `LookupStore` in `src/suggester/lookupStore.ts`. For each group (Bible + testament), IndexedDB holds:
+  - `lookup_index_<group>`: `LOOKUP_STORE_VERSION`, and per book the SHA of its aligned USFM, its aligned-verse count and its verse statistics;
+  - `lookup_book_<group>_<book>`: that book's counts (`LookupSuggester.serialize()`).
+
+  Only the combined table is kept in memory. Replacing or deleting a book subtracts its saved counts (`LookupSuggester.addCounts(table, -1)`) and adds the new ones. Saves run one at a time, so overlapping loads can't count a book twice. A saved index with another version is deleted with its book tables, and the tables are rebuilt as the host app loads books.
+- **Hook (lookup mode):**
+  - `loadTranslationMemory` hashes each target book and parses only the books whose SHA changed (plus the current book, for its name). It makes their counts and discards the parsed books. No `Group` is kept in state or saved.
+  - Startup loads the saved counts (`getLookupStore`), so suggestions are ready after a reload without parsing any USFM.
+  - **Migration:** the first time a group has no saved counts, they are made once from the old saved alignment history (`memory_<group>`), which is then no longer read. The old entry is left in IndexedDB so WordMap mode still works; Phase 6 removes it.
+  - `deleteBookFromGroup` subtracts the book's counts. `updateTranslationMemory` and `startTraining` only refresh the suggester.
+  - Model info (`getModelMetaData`) and the book SHA check read the saved index.
+  - A book whose source USFM can't be matched isn't saved, so it is tried again later.
+- **Checks:**
+  - **Tests:** 29 suggester tests pass, including `lookupStore.test.ts`: merge and subtract equal a rebuild, replace, delete, overlapping saves, version change.
+  - **Real data:** for en_ult NT (3 books, 1,346 verses), the per-book tables saved and reloaded through the store, after a replace and a delete-and-re-add, gave the same suggestions as one table on all 149 test verses. Saved size was 2.6 MB.
+  - **Fixture:** the hook's USFM → `Book` → counts path makes counts for all 4 books of `translationMemory.json`.
+  - **Type errors:** 10 before and after, none in the changed files. Babel compiles the changed files.
+
 ### Phase 4: Rewrite the hook
 - Replace the training, worker and complexity code in `useAlignmentSuggestions` with calls to the engine.
 - The `TUseAlignmentSuggestionsReturn` shape doesn't need to stay compatible (decision 1): `getModelMetaData` and `maxComplexity` can be dropped. Keep the rest where it still makes sense.

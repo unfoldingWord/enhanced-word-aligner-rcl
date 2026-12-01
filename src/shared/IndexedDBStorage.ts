@@ -83,4 +83,25 @@ export default class IndexedDBStorage {
         };
       });
     }
+
+    async removeItem(key: string): Promise<void> {
+      return new Promise<void>((resolve, reject) => {
+        if (!this.db) {
+          resolve();
+          return;
+        }
+
+        const transaction = this.db.transaction([this.storeName], 'readwrite');
+        const objectStore = transaction.objectStore(this.storeName);
+        const request = objectStore.delete(key);
+
+        request.onsuccess = () => {
+          resolve();
+        };
+
+        request.onerror = event => {
+          reject((event.target as IDBRequest).error);
+        };
+      });
+    }
   }
