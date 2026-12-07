@@ -457,7 +457,7 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
   - These precisions are for every (source, target) pair. A real suggester would give each target word to one source word, using position too, so its precision would be somewhat higher. It still has to go far above these figures to help.
 - **What this means:** apart from the Arabic marks, matching similar word forms is not a big lever. The "pair never seen" misses are mostly words that don't resemble the source's known translations: function words and different word choices. Inferred from these counts, not tested by building it.
 
-**Step 3 (2026-12-07): co-occurrence fallback (option C). Adopted; not yet tried in a browser.**
+**Step 3 (2026-12-07): co-occurrence fallback (option C). Adopted, and tried in the Styleguidist demo.**
 - **What it does:** `CooccurrenceIndex` in `src/suggester/cooccurrence.ts` indexes the current book's text, aligned or not: for each source key (Strong's number without Hebrew prefixes, else lemma) and each target word, the verses it occurs in. After lookup has made its suggestions, each source word the history has never seen, and that lookup left without a suggestion (`onlyUnseen`), is scored against each target word still free:
   - score = Dice coefficient over the book's other verses × a position score;
   - the Dice coefficient is 2 × (verses with both words) ÷ (verses with the source word + verses with the target word);
@@ -500,6 +500,11 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
   - `refreshLookupSuggester` wraps the engine with `withCooccurrence`. It now makes a suggester even when there is no alignment history yet, as long as the current book has an index;
   - the index is used only while its book is the current book;
   - `config.cooccurrence`: `false` turns it off, an object overrides options, and the default is on.
+- **Browser check (Styleguidist demo, headless Chromium with Playwright, fresh IndexedDB; steps: Train, go to 1:4, Clear, Refresh suggestions):**
+  - **Bug found and fixed:** the first version built the index from `Book.getAlignmentDataAndCorpusForTrainingOrTesting({ getCorpus: true })`. Its target words come from `verseObjectsToTWordTokens`, which keeps only `\w` word objects. Verses not yet aligned are plain text, so they got no target words and were skipped. With the demo's alignments removed from the translation memory, the index had 0 verses and there were no suggestions ("Insufficient Training Data"). The eval didn't show this because it builds the index from the test data directly.
+  - **Fix:** `buildCooccurrenceIndex` now takes each verse's source words and target text, and splits the text into words with `wordmap-lexer`, as the aligner does. The hook collects these from every verse of the current book.
+  - **After the fix, with no alignment history** (the demo's alignments removed from the translation memory, a temporary local change): the index had all 103 verses, the state was "Trained", and verse 1:4 got co-occurrence suggestions: καὶ → And, γράφομεν → writing, ἵνα → so (right or part of the answer); ταῦτα → we, ἡ → that (wrong); ἡμεῖς, χαρὰ and πεπληρωμένη got nothing.
+  - **With the full 1 John history:** the index had 103 verses, counts were saved for 103 aligned verses, and 1:4 got suggestions for every source word but ἡμεῖς. Both runs had no page errors; the console errors were React prop-type and deprecation warnings unrelated to this change.
 - **Checks:**
   - 38 unit tests pass, including `cooccurrence.test.ts`;
   - type errors are still 10, none in the changed files;

@@ -10,8 +10,10 @@
  * the Dice coefficient over the book's other verses: 2 × (verses with both) / (verses with the source
  * word + verses with the target word), times a position score. The best pairs are assigned greedily.
  */
+import Lexer from 'wordmap-lexer';
 import { LookupSuggester, normalizeTarget, sourceKeys } from './LookupSuggester';
 import { toVerseTokens } from './fromTrainingData';
+import { toTargetTokens } from './wordmapAdapter';
 import { ISuggesterEngine, TIndexAlignment, TScoredAlignment, TSourceToken, TTargetToken } from './types';
 
 export interface TCooccurrenceOptions {
@@ -146,22 +148,23 @@ export class CooccurrenceIndex {
 }
 
 /**
- * Builds the index from a book's verses as Book.getAlignmentDataAndCorpusForTrainingOrTesting returns
- * them with getCorpus: aligned verses (sourceVerse, targetVerse) and the rest (sourceTokens, targetTokens).
- * Verses missing source or target words are skipped.
+ * Builds the index from a book's verses, aligned or not.
+ * The target side is the verse's text split into words with wordmap-lexer, as the aligner splits it: the
+ * target verse's word objects can't be used, since text that isn't aligned yet has no \w word markers.
+ * Verses missing source words or target text are skipped.
+ * @param verses - per verse, the source words (with strong, lemma) and the target text
  */
 export function buildCooccurrenceIndex(
-    data: { alignments?: { [ref: string]: any }; corpus?: { [ref: string]: any } },
+    verses: { sourceWords: any[]; targetText: string | null }[],
     options: Partial<TCooccurrenceOptions> = {},
 ): CooccurrenceIndex {
     const index = new CooccurrenceIndex(options);
-    const add = (sourceWords: any[], targetWords: any[]) => {
-        if (!sourceWords?.length || !targetWords?.length) return;
-        const { source, target } = toVerseTokens(sourceWords, targetWords);
-        index.addVerse(source, target);
-    };
-    for (const v of Object.values(data?.alignments || {})) add(v?.sourceVerse, v?.targetVerse);
-    for (const v of Object.values(data?.corpus || {})) add(v?.sourceTokens, v?.targetTokens);
+    for (const { sourceWords, targetText } of verses) {
+        if (!sourceWords?.length || !targetText) continue;
+        const target = toTargetTokens(Lexer.tokenize(targetText));
+        if (!target.length) continue;
+        index.addVerse(toVerseTokens(sourceWords, []).source, target);
+    }
     return index;
 }
 

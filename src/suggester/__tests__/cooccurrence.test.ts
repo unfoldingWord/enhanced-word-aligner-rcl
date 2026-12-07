@@ -55,13 +55,16 @@ describe('CooccurrenceIndex', () => {
         expect(out.map(a => a.source[0])).toEqual([0]); // love only
     });
 
-    test('builds from a book\'s aligned verses and corpus', () => {
-        const words = (list: string) => list.split(' ').map(text => ({ text }));
-        const index = buildCooccurrenceIndex({
-            alignments: { '1:1': { sourceVerse: [GOD], targetVerse: words('God'), alignments: [] } },
-            corpus: { '1:2': { sourceTokens: [GOD], targetTokens: words('God is') }, '1:3': { sourceTokens: [], targetTokens: words('x') } },
-        });
-        expect(index.verseCount).toBe(2); // the verse without source words is skipped
+    test('builds from source words and target text, including text with no word markers', () => {
+        const index = buildCooccurrenceIndex([
+            { sourceWords: [GOD], targetText: 'God,' },
+            { sourceWords: [GOD], targetText: 'God is love.' },
+            { sourceWords: [], targetText: 'skipped' },
+            { sourceWords: [GOD], targetText: null },
+        ]);
+        expect(index.verseCount).toBe(2); // verses without source words or target text are skipped
+        expect(index.targetVerses.get('god')?.size).toBe(2);
+        expect(index.targetVerses.get('love')?.size).toBe(1);
     });
 
     test('works with the lookup engine, which goes first', () => {

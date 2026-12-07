@@ -1110,8 +1110,10 @@ export const useAlignmentSuggestions = ({
             cooccurrenceRef.current = null;
             const book = indexBook ? sourcedBooks[indexBook] : null;
             if (book?.sourceUsfmBook) {
-                const data = book.getAlignmentDataAndCorpusForTrainingOrTesting({ forTesting: false, getCorpus: true });
-                const index = buildCooccurrenceIndex(data, cooccurrenceOptions);
+                // every verse of the book, aligned or not
+                const verses = Object.values(book.chapters || {}).flatMap(chapter => Object.values(chapter?.verses || {}))
+                    .map(verse => ({ sourceWords: verse.getSourceVerseAsTWords(), targetText: verse.getTargetVerseAsString() }));
+                const index = buildCooccurrenceIndex(verses, cooccurrenceOptions);
                 cooccurrenceRef.current = { bookId: indexBook, index };
                 console.log(`loadTranslationMemoryForLookup - co-occurrence index for ${indexBook}: ${index.verseCount} verses`);
             }
