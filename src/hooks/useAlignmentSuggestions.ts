@@ -105,6 +105,7 @@ import {makeTranslationMemory, START_TRAINING} from '@/workers/utils/AlignmentTr
 import { buildBookCounts, LookupStore } from '@/suggester/lookupStore';
 import { makeWordMapStyleSuggester } from '@/suggester/wordmapAdapter';
 import { toAlignedVerse } from '@/suggester/fromTrainingData';
+import { buildCooccurrenceIndex, CooccurrenceIndex, withCooccurrence } from '@/suggester/cooccurrence';
 import {Token} from "wordmap-lexer";
 import {Alignment, Ngram} from "wordmap";
 import { getComplexityOfVerse } from "@/workers/utils/AlignmentHelpers";
@@ -610,6 +611,25 @@ export const useAlignmentSuggestions = ({
         return { ...(config_?.lookupOptions || {}), ...(configRef.current?.lookupOptions || {}) };
     }
 
+    /**
+     * Co-occurrence fallback options from the host app's config: null when turned off
+     * (config.cooccurrence false), else overrides for CooccurrenceIndex options
+     */
+    function getCooccurrenceOptions(): object | null {
+        const setting = config_?.cooccurrence ?? configRef.current?.cooccurrence ?? true;
+        if (setting === false) return null;
+        return typeof setting === 'object' ? setting : {};
+    }
+
+    // lookup engine: index of the current book's text for the co-occurrence fallback (plan Phase 5)
+    const cooccurrenceRef = useRef<{ bookId: string, index: CooccurrenceIndex } | null>(null);
+
+    /** the co-occurrence index if it is for the current book, else null */
+    function currentCooccurrenceIndex(): CooccurrenceIndex | null {
+        const current = cooccurrenceRef.current;
+        return current && current.bookId === contextId?.reference?.bookId ? current.index : null;
+    }
+
     // lookup engine: the count tables of the current group, saved per book (plan Phase 3)
     const lookupStoreRef = useRef<{ groupName: string, store: LookupStore, ready: Promise<void> } | null>(null);
     const lookupInstanceRef = useRef<number>(0);
@@ -692,7 +712,9 @@ export const useAlignmentSuggestions = ({
     async function refreshLookupSuggester(): Promise<boolean> {
         const store = await getLookupStore();
         const verseCount = store?.combined.verseCount || 0;
-        if (!verseCount) {
+        const cooccurrence = currentCooccurrenceIndex();
+        // with no alignment history yet, the current book's text can still give co-occurrence suggestions
+        if (!store || (!verseCount && !cooccurrence?.verseCount)) {
             lookupRef.current = null;
             handleTrainingStateChange?.({training: false, trainingComplete: false, trainingFailed: 'Insufficient Training Data'});
             return false;
@@ -702,7 +724,7 @@ export const useAlignmentSuggestions = ({
         // a new suggester function each time, so the aligner sees the change
         const instanceCount = ++lookupInstanceRef.current;
         lookupRef.current = {
-            suggester: makeWordMapStyleSuggester(store.combined) as TSuggester,
+            suggester: makeWordMapStyleSuggester(cooccurrence ? withCooccurrence(store.combined, cooccurrence) : store.combined) as TSuggester,
             contextId: cloneDeep(contextId),
             instanceCount,
         };
@@ -1066,15 +1088,32 @@ export const useAlignmentSuggestions = ({
                 .filter(([bookId]) => changed.includes(bookId) || bookId === currentBookId));
             const { newBooks, currentBookName } = parseTargetBooks(toParse, currentBookId || '');
             setState({ ...stateRef.current, currentBookName });
-            if (changed.length) {
+            // books that need their source text: changed ones (for counts), and the current one for the
+            // co-occurrence index
+            const cooccurrenceOptions = getCooccurrenceOptions();
+            const indexBook = cooccurrenceOptions && currentBookId && newBooks[currentBookId] ? currentBookId : '';
+            const withSource = [...new Set([...changed, ...(indexBook ? [indexBook] : [])])];
+            let sourcedBooks: { [bookId: string]: Book } = {};
+            if (withSource.length) {
                 // sources are matched by toc3 name, so other keys are only needed when a book's key is missing
-                const missingKey = changed.some(bookId => !sourceUsfms[bookId]);
+                const missingKey = withSource.some(bookId => !sourceUsfms[bookId]);
                 const usfm_json = Object.fromEntries(Object.entries(sourceUsfms)
-                    .filter(([key]) => changed.includes(key) || (missingKey && !targetUsfms[key]))
+                    .filter(([key]) => withSource.includes(key) || (missingKey && !targetUsfms[key]))
                     .map(([key, value]) => [key, usfm.toJSON(value, { convertToInt: ['occurrence', 'occurrences'] })]));
-                const changedBooks = Object.fromEntries(changed.map(bookId => [bookId, newBooks[bookId]]));
-                const { newGroup } = new Group(changedBooks).addSourceUsfm({ usfm_json, isResourceSelected: () => true, group_name });
-                await saveLookupBooks(store, newGroup.books, shas);
+                const books = Object.fromEntries(withSource.map(bookId => [bookId, newBooks[bookId]]));
+                const { newGroup } = new Group(books).addSourceUsfm({ usfm_json, isResourceSelected: () => true, group_name });
+                sourcedBooks = newGroup.books;
+            }
+            if (changed.length) {
+                await saveLookupBooks(store, Object.fromEntries(changed.map(bookId => [bookId, sourcedBooks[bookId]])), shas);
+            }
+            cooccurrenceRef.current = null;
+            const book = indexBook ? sourcedBooks[indexBook] : null;
+            if (book?.sourceUsfmBook) {
+                const data = book.getAlignmentDataAndCorpusForTrainingOrTesting({ forTesting: false, getCorpus: true });
+                const index = buildCooccurrenceIndex(data, cooccurrenceOptions);
+                cooccurrenceRef.current = { bookId: indexBook, index };
+                console.log(`loadTranslationMemoryForLookup - co-occurrence index for ${indexBook}: ${index.verseCount} verses`);
             }
             console.log(`loadTranslationMemoryForLookup - ${changed.length} of ${Object.keys(shas).length} books changed, ${getElapsedSeconds(_start)}s`);
 

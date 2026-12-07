@@ -41,23 +41,27 @@ function indexOf(words: { text: string; occurrence: number }[], w: any): number 
     return words.findIndex(x => x.text === text && x.occurrence === occurrence);
 }
 
-/**
- * Converts one verse; alignment words that can't be found in the verse are dropped
- * @returns the verse, or null when it has no usable alignment
- */
-export function toAlignedVerse(entry: TTrainingVerseEntry): TAlignedVerse | null {
-    const sourceWords = entry?.sourceVerse || [];
-    const targetWords = entry?.targetVerse || [];
-    const sourceOcc = occurrences(sourceWords);
-    const targetOcc = occurrences(targetWords);
-    const source: TSourceToken[] = sourceWords.map((w, i) => ({
+/** a verse's words as suggester tokens, in verse order */
+export function toVerseTokens(sourceWords: any[], targetWords: any[]): { source: TSourceToken[]; target: TTargetToken[] } {
+    const sourceOcc = occurrences(sourceWords || []);
+    const targetOcc = occurrences(targetWords || []);
+    const source: TSourceToken[] = (sourceWords || []).map((w, i) => ({
         text: wordText(w),
         strong: w.strong,
         lemma: w.lemma,
         morph: w.morph,
         ...sourceOcc[i],
     }));
-    const target: TTargetToken[] = targetWords.map((w, i) => ({ text: wordText(w), ...targetOcc[i] }));
+    const target: TTargetToken[] = (targetWords || []).map((w, i) => ({ text: wordText(w), ...targetOcc[i] }));
+    return { source, target };
+}
+
+/**
+ * Converts one verse; alignment words that can't be found in the verse are dropped
+ * @returns the verse, or null when it has no usable alignment
+ */
+export function toAlignedVerse(entry: TTrainingVerseEntry): TAlignedVerse | null {
+    const { source, target } = toVerseTokens(entry?.sourceVerse, entry?.targetVerse);
     const alignments: [number[], number[]][] = [];
     for (const a of entry?.alignments || []) {
         const s = (a.sourceNgram || []).map(w => indexOf(source, w)).filter(i => i >= 0);

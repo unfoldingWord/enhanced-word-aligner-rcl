@@ -132,6 +132,7 @@ export interface TAlignmentSuggestionsConfig {
     doAutoUpdateTranslationMemory?: boolean; // set true to automatically update the translation memory when content changes
     engine?: 'wordmap' | 'lookup'; // suggestion engine: 'wordmap' (default, trained in a web worker) or 'lookup' (count table built from alignment history, no worker). Read from the config passed to the hook, not from saved settings
     lookupOptions?: object; // overrides for LookupSuggester options (see DEFAULT_LOOKUP_OPTIONS) when engine is 'lookup'
+    cooccurrence?: boolean | object; // when engine is 'lookup': suggest for words without alignment history from how often they occur in the same verses of the current book (default true); an object overrides CooccurrenceIndex options (see DEFAULT_COOCCURRENCE_OPTIONS)
     keepAllAlignmentMemory?: boolean; // EXPERIMENTAL FEATURE - if true, then alignment data not used for training will be added back into wordMap after training.  This should improve alignment vocabulary, but may negatively impact accuracy in the case of fully aligned books.
     keepAllAlignmentMinThreshold?: number; // EXPERIMENTAL FEATURE - if threshold percentage is set (such as value 60), then alignment data not used for training will be added back into wordMap after training, but only if the percentage of book alignment is less than this threshold.  This should improve alignment vocabulary for books not completely aligned
     lowMemoryWarning?: boolean; // if true, then low memory warning is enabled

@@ -457,6 +457,54 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
   - These precisions are for every (source, target) pair. A real suggester would give each target word to one source word, using position too, so its precision would be somewhat higher. It still has to go far above these figures to help.
 - **What this means:** apart from the Arabic marks, matching similar word forms is not a big lever. The "pair never seen" misses are mostly words that don't resemble the source's known translations: function words and different word choices. Inferred from these counts, not tested by building it.
 
+**Step 3 (2026-12-07): co-occurrence fallback (option C). Adopted; not yet tried in a browser.**
+- **What it does:** `CooccurrenceIndex` in `src/suggester/cooccurrence.ts` indexes the current book's text, aligned or not: for each source key (Strong's number without Hebrew prefixes, else lemma) and each target word, the verses it occurs in. After lookup has made its suggestions, each source word the history has never seen, and that lookup left without a suggestion (`onlyUnseen`), is scored against each target word still free:
+  - score = Dice coefficient over the book's other verses × a position score;
+  - the Dice coefficient is 2 × (verses with both words) ÷ (verses with the source word + verses with the target word);
+  - the current verse is left out by subtracting 1 from each count.
+
+  The best pairs are assigned greedily, one target word per source word. The confidence reported is score × 0.1, so these suggestions rank below lookup's.
+- **Nothing is saved.** The index is rebuilt from the book's text when the book loads.
+- **Tried on the 6 tuning books, verse by verse:**
+
+  | Setting | Alone | Alone, first 10 verses | With other books | Alone, precision |
+  |---|---|---|---|---|
+  | no fallback | 28.5 | 12.2 | 34.9 | 82.7 |
+  | fallback for any word left without a suggestion | 29.7 | 20.7 | 35.3 | 79.0 |
+  | **only for words with no history (adopted)** | **30.2** | **21.8** | **35.4** | **82.7** |
+  | the same, Dice ≥ 0.5 | 30.0 | 20.5 | 35.4 | 82.8 |
+  | the same, gap filling off | 29.3 | 21.4 | 34.4 | 84.7 |
+
+  Other changes, to the Dice and score thresholds or the position settings, moved the score by 0.1 or less.
+- **Check on the 53 books not used for tuning:**
+
+  | Verses aligned before | Alone: before → after | With other books: before → after |
+  |---|---|---|
+  | 0–9 | 11.1 → 18.4 | 25.8 → 26.9 |
+  | 10–49 | 22.0 → 25.3 | 29.3 → 30.0 |
+  | 50–99 | 26.2 → 28.2 | 29.0 → 29.5 |
+  | 100–249 | 27.6 → 28.8 | 28.4 → 28.9 |
+  | 250+ | 42.5 → 43.0 | 37.7 → 38.0 |
+  | **All** | **36.1 → 37.2** | **34.0 → 34.4** |
+
+  - Precision didn't change (83.3 alone, 80.4 with other books).
+  - Books: alone 51 better and 1 worse (Telugu Titus -0.7); with other books 45 better and 2 worse (-0.1 each).
+  - Language groups: 21 of 21 better alone, 17 of 17 better with other books.
+  - Results: `eval/results/sequential-lookup-cooc.json` (the eval runs with `EVAL_COOC=1`).
+- **Cost:**
+  - building the index takes at most 0.05 s, for the largest book (Psalms, 2,578 verses);
+  - the index takes 2.3–2.8 MB of heap for Psalms. In memory the lookup tables take 10–37 MB, about 6 times their saved size, so the index adds well under the 50% limit;
+  - suggesting takes at most 4.4 ms per verse, the same as before.
+- **In the hook (lookup mode):**
+  - `loadTranslationMemoryForLookup` adds the source text to the current book as well as to changed books, and builds the index from `getAlignmentDataAndCorpusForTrainingOrTesting({ getCorpus: true })`;
+  - `refreshLookupSuggester` wraps the engine with `withCooccurrence`. It now makes a suggester even when there is no alignment history yet, as long as the current book has an index;
+  - the index is used only while its book is the current book;
+  - `config.cooccurrence`: `false` turns it off, an object overrides options, and the default is on.
+- **Checks:**
+  - 38 unit tests pass, including `cooccurrence.test.ts`;
+  - type errors are still 10, none in the changed files;
+  - babel compiles the changed files, and the Styleguidist demo builds.
+
 ### Phase 6: Cleanup
 - Remove `uw-wordmapbooster`, the complexity logic and the model serialization.
 - Simplify `ModelInfoDialog` to show table stats.

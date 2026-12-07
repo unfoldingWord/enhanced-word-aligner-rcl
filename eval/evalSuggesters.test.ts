@@ -15,6 +15,8 @@
  *   EVAL_TEST_FRACTION  verses mode: share of a project's complete verses held out (default 0.1)
  *   EVAL_MIN_TEST_VERSES  bookHoldout mode: usable verses a test book needs (default 100)
  *   EVAL_OPTIONS    JSON of LookupSuggester options to override
+ *   EVAL_COOC       sequential mode: add the co-occurrence fallback over the book's text; JSON of
+ *                   CooccurrenceIndex options to override, or 1 for the defaults
  *   EVAL_OUT        results file (default eval/results/<mode>-<engines>-<time>.json)
  *
  * Groups are target language + Bible (case-insensitive) + testament, as the app groups alignment history.
@@ -44,6 +46,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { CooccurrenceIndex } from '../src/suggester/cooccurrence';
 import { LookupSuggester } from '../src/suggester/LookupSuggester';
 import { TIndexAlignment } from '../src/suggester/types';
 import {
@@ -63,6 +66,7 @@ const maxTest = parseInt(env.EVAL_MAX_TEST || '150', 10);
 const testFraction = parseFloat(env.EVAL_TEST_FRACTION || '0.1');
 const minTestVerses = parseInt(env.EVAL_MIN_TEST_VERSES || '100', 10);
 const lookupOptions = env.EVAL_OPTIONS ? JSON.parse(env.EVAL_OPTIONS) : {};
+const coocOptions = env.EVAL_COOC ? (env.EVAL_COOC === '1' ? {} : JSON.parse(env.EVAL_COOC)) : null;
 
 function heapMB() {
     if ((global as any).gc) (global as any).gc();
@@ -125,6 +129,19 @@ function walkBook(project: string, others: TRefVerse[]) {
     let start = Date.now();
     others.forEach(v => engine.addVerse(v.verse));
     const otherBooksSeconds = (Date.now() - start) / 1000;
+    // the whole book's text, aligned or not, as the host app has it
+    let cooc: CooccurrenceIndex | null = null;
+    let coocSeconds = 0;
+    let coocHeapMB = 0;
+    if (coocOptions) {
+        const book = versesInOrder(project);
+        const heapBefore = heapMB();
+        start = Date.now();
+        cooc = new CooccurrenceIndex(coocOptions);
+        for (const v of book) cooc.addVerse(v.verse.source, v.verse.target);
+        coocSeconds = (Date.now() - start) / 1000;
+        coocHeapMB = Math.round((heapMB() - heapBefore) * 10) / 10;
+    }
     const score = emptyScore();
     const stages: { [stage: string]: TScore } = {};
     let alignedBefore = 0;
@@ -133,8 +150,9 @@ function walkBook(project: string, others: TRefVerse[]) {
     for (const v of versesInOrder(project)) {
         if (isUsableTestVerse(v.verse)) {
             start = Date.now();
-            const predicted = engine.suggest(v.verse.source, v.verse.target)
-                .map(a => [a.source, a.target] as TIndexAlignment);
+            let suggestions = engine.suggest(v.verse.source, v.verse.target);
+            if (cooc) suggestions = cooc.extend(v.verse.source, v.verse.target, suggestions, [], t => !engine.hasHistory(t));
+            const predicted = suggestions.map(a => [a.source, a.target] as TIndexAlignment);
             suggestMs += Date.now() - start;
             scoreVerse(score, v.verse, predicted);
             const stage = stageLabel(alignedBefore);
@@ -150,6 +168,7 @@ function walkBook(project: string, others: TRefVerse[]) {
     const info = {
         otherBooksVerses: others.length,
         otherBooksSeconds,
+        ...(cooc ? { coocSeconds, coocHeapMB, coocVerses: cooc.verseCount } : {}),
         alignedVerses: alignedBefore,
         suggestMsPerVerse: score.verses ? Math.round((10 * suggestMs) / score.verses) / 10 : 0,
         addMsPerVerse: alignedBefore ? Math.round((100 * addMs) / alignedBefore) / 100 : 0,
@@ -218,7 +237,7 @@ run('evaluate alignment suggesters', () => {
         } else if (mode === 'sequential') {
             if (engines.some(e => e !== 'lookup')) throw new Error('sequential mode runs the lookup engine only');
             const seqScenarios = env.EVAL_SCENARIOS ? scenarios : ['alone', 'withOthers'];
-            Object.assign(results, { scenarios: seqScenarios, tuningProjects: TUNING_PROJECTS, projects: {} });
+            Object.assign(results, { scenarios: seqScenarios, tuningProjects: TUNING_PROJECTS, coocOptions, projects: {} });
             const projects = env.EVAL_PROJECTS ? env.EVAL_PROJECTS.split(/\s+/).filter(Boolean) : listProjects();
             const add = (key: string, score: TScore) => { totals[key] = addScores(totals[key] || emptyScore(), score); };
             for (const project of projects) {

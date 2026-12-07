@@ -315,6 +315,11 @@ export class LookupSuggester implements ISuggesterEngine {
         return chosen;
     }
 
+    /** true when the history has seen the source word, at any key level */
+    hasHistory(token: TSourceToken): boolean {
+        return this.groupLevelKeys([token]).some(k => k && this.seen.has(k));
+    }
+
     /**
      * every candidate suggest() would weigh for a verse, best first, before assignment (for diagnostics)
      * @returns candidates with the key level they were made from (0 strong .. 3 surface)
