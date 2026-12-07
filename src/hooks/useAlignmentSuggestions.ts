@@ -109,6 +109,7 @@ import { buildCooccurrenceIndex, CooccurrenceIndex, withCooccurrence } from '@/s
 import {Token} from "wordmap-lexer";
 import {Alignment, Ngram} from "wordmap";
 import { getComplexityOfVerse } from "@/workers/utils/AlignmentHelpers";
+import { sha256Hex } from "@/utils/sha256";
 
 const modelLoadingChunkSize = 5000;
 
@@ -867,11 +868,8 @@ export const useAlignmentSuggestions = ({
         if (typeof data !== 'string') {
             data = JSON.stringify(data);
         }
-        const encoder = new TextEncoder();
-        const buffer = encoder.encode(data);
-        const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+        // falls back to pure-JS SHA-256 when crypto.subtle is unavailable (plain HTTP, non-localhost)
+        return sha256Hex(data);
     }
     
     /**
