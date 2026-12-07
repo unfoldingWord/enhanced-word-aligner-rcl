@@ -514,6 +514,31 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
 - Remove `uw-wordmapbooster`, the complexity logic and the model serialization.
 - Simplify `ModelInfoDialog` to show table stats.
 
+**Phases 4 and 6 done 2026-12-07 (version 2.0.0-beta.0), after the lookup engine with the co-occurrence fallback was tried in gateway-edit, on another PC over the network, and on a slower computer.**
+- **One engine:** the WordMap code is gone, so `config.engine` is ignored. Removed: the worker and its message types (`src/workers/`), `AlignmentTrainerUtils` training code, complexity limits and timeouts, model saving and loading, and the low memory warning.
+- **Hook API (decision 1):**
+  - `state` keeps only `trainingState`.
+  - Removed actions: `cleanupWorker`, `areTrainingSameBook`, `getTrainingContextId`.
+  - Kept as cheap stubs, because gateway-edit calls them: `isTraining` (always false), `startTraining` (refreshes the suggester), `stopTraining` (does nothing).
+  - `getModelMetaData` is kept for the settings dialog, and returns `suggestionBookVerseCounts` in place of `currentBookAlignmentInfo`.
+  - Props `createAlignmentTrainingWorker` and `handleTrainingCompleted` were removed.
+- **Settings:** only `disableSuggestions` and `lookupOptions` are saved. `doAutoLoadCachedTraining`, `doAutoTraining` and `cooccurrence` come only from the host config, so settings saved by 1.x (some with auto-load off) can't turn loading off with no way to turn it back on. The settings dialog shows the books used for suggestions, verse counts, the disable toggle and the source word group length.
+- **1.x data:** when a group loads, after the one-time migration from `memory_<group>`, the hook deletes `memory_<group>` and every `Tmodel_<group>_*` model (`IndexedDBStorage.removeItemsWithPrefix`).
+- **Packages:** `uw-wordmapbooster` and `worker-loader` were removed. `wordmap`, `wordmap-lexer`, `usfm-js`, `deep-equal` and `lodash.clonedeep` are now direct dependencies; they used to arrive only through other packages. `fake-indexeddb` was added for tests.
+- **Eval:** the WordMap baseline was removed from `eval/evalSuggesters.test.ts`. Its results stay in `eval/results/bookHoldout-wordmap+lookup.json`.
+- **Host apps:** `README_NEXTJS.md` now lists what a host app removes when it upgrades from 1.x.
+- **Checks:**
+  - 54 unit tests pass, including two new `IndexedDBStorage.removeItemsWithPrefix` tests.
+  - Type errors: 10, all in the leftover `src/pages/`, the same as before.
+  - Babel compiles `src`, and the Styleguidist demo builds.
+  - **Browser** (the demo in headless Chrome):
+    - started from seeded 1.x data, with two NT models, one OT model, `memory_`, and 1.x settings that had auto-load off and `maxSourceGroup: 2`;
+    - the NT models and `memory_` were deleted, and the OT model and the settings were kept;
+    - Train saved counts for 103 verses and showed "Trained", and Clear then Refresh filled verse 1:1 with suggestions;
+    - after a reload, suggestions came back from the saved counts without Train, even with the 1.x settings;
+    - the dialog showed `maxSourceGroup` 2, and closing it saved the settings in the new form;
+    - there were no page errors.
+
 ## Open decisions
 
 1. **Public API:** Must the hook's return API stay backward compatible? It matters if host apps use `maxComplexity`, `startTraining` or `getModelMetaData`.

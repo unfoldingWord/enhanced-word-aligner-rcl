@@ -48,16 +48,6 @@ module.exports = {
     },
     module: {
       rules: [
-        // Add this rule for workers
-        {
-          test: /\.worker\.(ts|js)$/,
-          use: {
-            loader: 'worker-loader',
-            options: {
-              publicPath: '/build/',
-            },
-          },
-        },
         {
           test: /\.(ts|tsx)$/,
           use: [
@@ -102,13 +92,6 @@ module.exports = {
       moduleIds: 'named',
       splitChunks: {
         chunks: 'all',
-        cacheGroups: {
-          worker: {
-            test: /[\\/]workers[\\/]/,
-            name: 'worker',
-            chunks: 'all',
-          },
-        },
       },
     },
     performance: {

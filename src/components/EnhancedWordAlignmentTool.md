@@ -18,8 +18,7 @@ import {extractVerseText} from '../utils/misc';
 import {useAlignmentSuggestions} from '../hooks/useAlignmentSuggestions'
 import {TrainingStateProvider, useTrainingStateContext} from '../hooks/TrainingStateProvider'
 import {is_initialized, locale_init, t} from '../utils/localization'
-import {createAlignmentTrainingWorker} from '../workers/utils/startAlignmentTrainer'
-import {getTranslationMemoryForBook} from '../workers/utils/AlignmentTrainerUtils'
+import {getTranslationMemoryForBook} from '../utils/translationMemory'
 import delay from "../utils/delay";
 
 const translations = require('../__tests__/fixtures/locales/English-en_US.json')
@@ -35,26 +34,14 @@ console.log("starting EnhancedWordAlignmentTool demo")
 // Configuration options for alignment training and suggestions
 // ############################################################
 
-const engine = 'lookup'; // suggestion engine: 'lookup' (count table from alignment history, no worker) or 'wordmap' (trained in a web worker)
-const doAutoLoadCachedTraining = true; // Enable to automatically load previously cached training data
-const doAutoTraining = false; // Enable to automatically train models when content changes
-const doAutoUpdateTranslationMemory = true; // Enable to automatically update the translation memory when content changes
+const doAutoLoadCachedTraining = true; // load the saved counts and translation memory when the aligner is shown
+const doAutoTraining = false; // when true, the tool passes the translation memory to the aligner as soon as it opens
 const suggestionsOnly = false; // When true, simplifies UI by removing clear button and adding suggestion label
-const trainOnlyOnCurrentBook = true; // Optimizes training by focusing on current book's alignment data. This could improve suggestions if book is fully aligned, but will have no vocabulary from other books.
-const minTrainingVerseRatio = 1.1; // Protection ratio for incomplete book alignments when using trainOnlyOnCurrentBook.  If a ratio such as 1.1 is set, then training will use a minimum number of verses for training from translation memory.  This minimum is calculated by multiplying the number of verses in the book by this ratio
-const keepAllAlignmentMemory = true; // EXPERIMENTAL FEATURE - if true, then alignment data not used for training will be added back into wordMap after training.  This should improve alignment vocabulary, but may negatively impact accuracy in the case of fully aligned books.
-const keepAllAlignmentMinThreshold = 90; // EXPERIMENTAL FEATURE - if threshold percentage is set (such as value 90), then alignment data not used for training will be added back into wordMap after training, but only if the percentage of book alignment is less than this threshold.  This should improve alignment vocabulary for books not completely aligned
 
-// Configuration for the alignment suggestions engine
+// Configuration for alignment suggestions
 const alignmentSuggestionsConfig = {
-  engine,
   doAutoLoadCachedTraining,
   doAutoTraining,
-  doAutoUpdateTranslationMemory,
-  minTrainingVerseRatio,
-  trainOnlyOnCurrentBook,
-  keepAllAlignmentMemory,
-  keepAllAlignmentMinThreshold,
 };
 
 function bookDataToUsfm(bookData) {
@@ -345,20 +332,6 @@ const App = () => {
     // TODO - validation is not implemented
   };
 
-  async function createAlignmentTrainingWorker_() {
-    try {
-      // TRICKY: this createAlignmentTrainingWorker function works in styleguidist,
-      // but another example is gateway-edit web app - see the example at:
-      //    https://github.com/unfoldingWord/gateway-edit/blob/develop/src/workers/startAlignmentTrainer.js
-      // NOTE that different platforms initialize workers differently
-      let worker = await createAlignmentTrainingWorker()
-      console.log('createAlignmentTrainingWorker_() - success creating training worker')
-      return worker
-    } catch (e) {
-      console.error('createAlignmentTrainingWorker_() - could not create training worker', e)
-    }
-  }
-
   return (
     <>
       <div style={{width: '1600px', overflow: 'auto'}}>
@@ -371,7 +344,6 @@ const App = () => {
             bibles={biblesObject}
             bookName={bookName}
             contextId={contextId}
-            createAlignmentTrainingWorker={createAlignmentTrainingWorker_}
             editedTargetVerse={editedTargetVerse}
             gatewayBook={enGlBook}
             getLexiconData={getLexiconData_}

@@ -8,7 +8,8 @@
  *   EVAL_MODE       verses (default), bookHoldout or sequential
  *   EVAL_PROJECTS   verses and sequential modes: space-separated project names (default: all in trainingData/)
  *   EVAL_GROUPS     bookHoldout mode: space-separated groups, e.g. en_ult_NT (default: all)
- *   EVAL_ENGINES    comma-separated: lookup, wordmap (default: lookup)
+ *   EVAL_ENGINES    comma-separated: lookup (default: lookup). The WordMap baseline was removed in
+ *                   version 2.0; its results are in eval/results/bookHoldout-wordmap+lookup.json
  *   EVAL_SCENARIOS  comma-separated; verses mode: sameBook, newBook, both; sequential mode: alone, withOthers
  *                   (default: all of the mode's scenarios)
  *   EVAL_MAX_TEST   test verses per project or test book (default 150)
@@ -54,7 +55,6 @@ import {
     otherProjectsVerses, scoreVerse, splitProject, stageLabel, summarize, TRefVerse, TScore, TUNING_PROJECTS,
     usableTestVerseCount, versesInOrder,
 } from './evalUtils';
-import { trainWordMap } from './wordmapBaseline';
 
 const env = process.env;
 const run = env.EVAL_SUGGESTERS ? describe : describe.skip;
@@ -79,8 +79,6 @@ const warn = console.warn;
 /** trains one engine and scores it on the test verses */
 async function runEngine(engine: string, trainSet: TRefVerse[], test: TRefVerse[], project: string)
     : Promise<{ info: any; score: TScore }> {
-    const data = loadProject(project);
-    const isNT = data.origLang === 'ugnt';
     const score = emptyScore();
     const info: any = { trainVerses: trainSet.length };
     let suggest: (v: TRefVerse) => TIndexAlignment[];
@@ -95,21 +93,6 @@ async function runEngine(engine: string, trainSet: TRefVerse[], test: TRefVerse[
         info.serializedMB = Math.round(JSON.stringify(engineA.serialize()).length / 1e5) / 10;
         suggest = v => engineA.suggest(v.verse.source, v.verse.target)
             .map(a => [a.source, a.target] as TIndexAlignment);
-    } else if (engine === 'wordmap') {
-        // silence the training code's console output
-        console.log = () => {};
-        console.warn = () => {};
-        try {
-            const wm = await trainWordMap(trainSet, test, { project, bookId: data.bookId }, isNT);
-            info.trainSeconds = wm.trainSeconds;
-            info.trainedVerses = wm.trainedVerses;
-            info.trimmedVerses = wm.trimmedVerses;
-            info.heapMB = Math.round((heapMB() - heapBefore) * 10) / 10;
-            suggest = v => wm.suggest(v.verse);
-        } finally {
-            console.log = log;
-            console.warn = warn;
-        }
     } else {
         throw new Error(`unknown engine ${engine}`);
     }

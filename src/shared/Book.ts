@@ -11,7 +11,7 @@ import { deepClone } from '@/utils/load_file';
 import JSZip from 'jszip';
 // @ts-ignore
 import usfm from 'usfm-js';
-import {TVerseCounts, TTrainingAndTestingData} from '@/workers/WorkerComTypes';
+import {TVerseCounts, TTrainingAndTestingData} from '@/common/types';
 import {TState, TWordAlignerAlignmentResult} from '@/common/classes';
 
 export interface TBookTestResults{

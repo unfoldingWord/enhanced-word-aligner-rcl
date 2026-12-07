@@ -104,4 +104,40 @@ export default class IndexedDBStorage {
         };
       });
     }
+
+    /**
+     * Deletes every item whose key starts with prefix (string keys only).
+     * @returns {Promise<number>} number of items deleted
+     */
+    async removeItemsWithPrefix(prefix: string): Promise<number> {
+      return new Promise<number>((resolve, reject) => {
+        if (!this.db || !prefix) {
+          resolve(0);
+          return;
+        }
+
+        const transaction = this.db.transaction([this.storeName], 'readwrite');
+        const objectStore = transaction.objectStore(this.storeName);
+        // string keys from prefix up to prefix + the highest code unit
+        const range = IDBKeyRange.bound(prefix, prefix + '￿');
+        let count = 0;
+        const request = objectStore.openCursor(range);
+
+        request.onsuccess = () => {
+          const cursor = request.result;
+          if (cursor) {
+            cursor.delete();
+            count++;
+            cursor.continue();
+          }
+        };
+        request.onerror = event => {
+          reject((event.target as IDBRequest).error);
+        };
+        transaction.oncomplete = () => resolve(count);
+        transaction.onerror = event => {
+          reject((event.target as IDBTransaction).error);
+        };
+      });
+    }
   }

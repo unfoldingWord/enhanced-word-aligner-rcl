@@ -11,7 +11,7 @@ import {
 } from "@/common/classes";
 import { Alignment } from "wordmap";
 import { TUseAlignmentSuggestionsReturn, useAlignmentSuggestions } from "@/hooks/useAlignmentSuggestions";
-import { TAlignmentSuggestionsConfig } from "@/workers/WorkerComTypes";
+import { TAlignmentSuggestionsConfig } from "@/common/types";
 import { useTrainingStateContext } from "@/hooks/TrainingStateProvider";
 import { EnhancedWordAlignmentToolSub } from "@/components/EnhancedWordAlignmentToolSub";
 import PromptDialog, { TShowPromptDialogProps } from "@/components/PromptDialog";
@@ -119,17 +119,6 @@ interface EnhancedWordAlignmentToolProps {
      * Used to determine the scope for alignment operations.
      */
     contextId: ContextId;
-
-    /**
-     * Represents a promise that resolves to a Web Worker instance specifically designed
-     * for handling alignment training tasks. This worker operates independently
-     * in the background to manage computationally intensive alignment training operations.
-     *
-     * This property is passed in because different platforms initialize workers differently
-     *
-     * @type {Promise<Worker>}
-     */
-    createAlignmentTrainingWorker: () => Promise<Worker>;
 
     /**
      * Flag to initiate alignment training.
@@ -307,7 +296,6 @@ export const EnhancedWordAlignmentTool: React.FC<EnhancedWordAlignmentToolProps>
   bibles,
   bookName,
   contextId,
-  createAlignmentTrainingWorker,
   editedTargetVerse,
   gatewayBook,
   getLexiconData,
@@ -350,25 +338,11 @@ export const EnhancedWordAlignmentTool: React.FC<EnhancedWordAlignmentToolProps>
         }
     } = useTrainingStateContext()
 
-    /**
-     * Handles the completion of a training session.
-     *
-     * Called when training process finishes, allowing for post-training actions
-     * such as logging results or updating UI elements.
-     *
-     * @param {TAlignmentCompletedInfo} info - Information about the completed training session
-     */
-    const handleTrainingCompleted = (info) => {
-        console.log('handleTrainingCompleted', info);
-    }
-
     // Initialize the alignment suggestions system using the custom hook
     const alignmentSuggestionsManage = useAlignmentSuggestions({
         config: alignmentSuggestionsConfig,
         contextId,
-        createAlignmentTrainingWorker,
         handleTrainingStateChange,
-        handleTrainingCompleted,
         shown: true,
         sourceLanguageId: sourceLanguage.languageId,
         targetLanguageId: targetLanguage.languageId,

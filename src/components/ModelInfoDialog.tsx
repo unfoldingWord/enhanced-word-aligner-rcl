@@ -4,20 +4,19 @@
  * =========================
  *
  * @synopsis
- * A React dialog component that displays information about trained alignment models
- * and provides configuration controls for alignment settings.
+ * A React dialog component that displays which books the alignment suggestions are learned from
+ * and provides configuration controls for suggestion settings.
  *
  * @description
- * ModelInfoDialog presents detailed information about trained alignment models, including
- * book-specific statistics, alignment memory usage, and training status. It also provides
- * a user interface for configuring alignment behavior through toggles and input fields.
+ * ModelInfoDialog shows the books whose aligned verses the suggestions use, and verse and
+ * alignment statistics for each book of the current Bible and testament. It also provides
+ * a user interface for configuring suggestions through toggles and input fields.
  * 
  * The dialog allows users to:
- * - View current book alignment information
- * - See training statistics for aligned verses
- * - Configure alignment settings like auto-training and n-gram length
+ * - See which books' aligned verses the suggestions use
+ * - Configure suggestion settings like turning suggestions off and the source word group length
  * - Delete alignment data for specific books
- * - View global alignment memory statistics
+ * - View verse and alignment statistics per book
  *
  * The component uses styled dialog elements with a modal overlay and supports both
  * boolean toggles and numeric input fields for configuration options.
@@ -26,7 +25,7 @@
  * The component accepts props for model information, callbacks, and localization
  *
  * @requirements
- * - Requires TAlignmentMetaData from WorkerComTypes
+ * - Requires TAlignmentMetaData from common/types
  * - Needs translation function for internationalization
  * - Requires callbacks for configuration changes and book deletion
  */
@@ -35,9 +34,8 @@ import React from 'react';
 import {
     TAlignmentMetaData,
     TAlignmentSuggestionsConfig,
-} from '@/workers/WorkerComTypes';
+} from '@/common/types';
 import {getTestamentStr} from "@/hooks/useAlignmentSuggestions";
-import {MAX_COMPLEXITY, MIN_COMPLEXITY} from "@/common/constants";
 import {DEFAULT_LOOKUP_OPTIONS} from "@/suggester/LookupSuggester";
 
 // Dialog styles component
@@ -262,13 +260,15 @@ export const ModelInfoDialog: React.FC<{
     const {
         config,
         contextId,
-        currentBookAlignmentInfo,
         globalAlignmentBookVerseCounts,
+        suggestionBookVerseCounts,
     } = info;
 
-    console.log('ModelInfoDialog - config', config);
-    // the lookup engine has no WordMap training, so its training settings are hidden
-    const isLookup = config?.engine === 'lookup';
+    /** translates key, using the English fallback when the host app's translations lack the key */
+    const t = (key: string, fallback: string, params?: Record<string, string | number>) => {
+        const text = translate(key, params);
+        return (!text || text === key) ? fallback : text;
+    };
     
     const handleConfigTrainingToggle = (variable: string, checked: boolean) => {
         console.log(`${variable} toggled:`, checked);
@@ -291,36 +291,9 @@ export const ModelInfoDialog: React.FC<{
         }
     };
 
-    const handleConfigTrainingChange = (variable: string, value: number) => {
-        console.log(`${variable}  changed to ${value}`);
-        if (config && onConfigChange) {
-            onConfigChange({
-                ...config,
-                [variable]: value
-            });
-        }
-    };
-    
     const formatTrainingInfo = () => {
  
         let content: React.ReactNode[] = [];
-
-        if (config?.lowMemoryWarning && !isLookup) {
-            const warning = translate('suggestions.settings_low_memory_warning', {
-              button1: translate("suggestions.auto_update_memory_label"),
-              button2: translate("training.auto_training_label"),
-            })
-            content.push(
-                <div key="low-memory-warning" id="low-memory-warning" style={{
-                  color: '#e74c3c',
-                  fontSize: '18px',
-                  fontStyle: 'italic',
-                  fontWeight: 'bold'
-                }}>
-                    {warning}
-                </div>
-            );
-        }
 
         const bookId_ = contextId?.reference?.bookId;
         if (bookId_) {
@@ -333,40 +306,23 @@ export const ModelInfoDialog: React.FC<{
             );
         }
 
-        const sameBook = bookId_ === currentBookAlignmentInfo?.contextId?.reference?.bookId;
-        if (sameBook && currentBookAlignmentInfo?.trainingInfo?.alignmentMemoryVerseCounts?.trained) {
-            const trained = currentBookAlignmentInfo.trainingInfo.alignmentMemoryVerseCounts.trained;
+        const suggestionBooks = Object.entries(suggestionBookVerseCounts || {});
+        if (suggestionBooks.length) {
             content.push(
-                <div key="trained" id="trained" style={{marginBottom: '20px'}}>
-                    <h4 style={{color: '#34495e', marginBottom: '8px', fontSize: '16px'}}>{translate('training.trained_books_title')}</h4>
+                <div key="suggestion-books" id="suggestion-books" style={{marginBottom: '20px'}}>
+                    <h4 style={{color: '#34495e', marginBottom: '8px', fontSize: '16px'}}>
+                        {t('training.suggestion_books_title', 'Suggestions use aligned verses from Books:')}
+                    </h4>
                     <div style={{paddingLeft: '16px'}}>
-                        {Object.entries(trained.booksCount).map(([bookId, verseCount]) => (
-                            <div key={`trained-${bookId}`} id={`trained-${bookId}`} style={{marginBottom: '4px', fontFamily: 'monospace'}}>
+                        {suggestionBooks.map(([bookId, verseCount]) => (
+                            <div key={`suggestion-${bookId}`} id={`suggestion-${bookId}`} style={{marginBottom: '4px', fontFamily: 'monospace'}}>
                                 {translate('training.aligned_verse_count', {bookId, verseCount})}
                             </div>
                         ))}
                     </div>
                 </div>
             );
-        }
-
-        if (sameBook && currentBookAlignmentInfo?.trainingInfo?.alignmentMemoryVerseCounts?.untrained) {
-            const untrained = currentBookAlignmentInfo.trainingInfo.alignmentMemoryVerseCounts.untrained;
-            content.push(
-                <div key="untrained" id="untrained" style={{marginBottom: '20px'}}>
-                    <h4 style={{color: '#34495e', marginBottom: '8px', fontSize: '16px'}}>{translate('training.untrained_books_title')}</h4>
-                    <div style={{paddingLeft: '16px'}}>
-                        {Object.entries(untrained.booksCount).map(([bookId, verseCount]) => (
-                            <div key={`untrained-${bookId}`} id={`untrained-${bookId}`} style={{marginBottom: '4px', fontFamily: 'monospace'}}>
-                                {translate('training.aligned_verse_count', {bookId, verseCount})}
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            );
-        }
-
-        if (!sameBook || (content.length === 0 && !currentBookAlignmentInfo)) {
+        } else {
             content.push(
                 <div key="no-data" id="no-data" style={{color: '#e74c3c', fontStyle: 'italic'}}>
                     {translate('training.alignment_not_loaded')}
@@ -448,28 +404,6 @@ export const ModelInfoDialog: React.FC<{
             />;
         }
 
-        function createValueInput(props: {
-            id: string;
-            label: string;
-            variable: string;
-            description: string;
-            min: number;
-            max: number;
-        }) {
-            const { id, label, variable, description, min, max } = props;
-            const label_ = `${label} (${min}-${max})`;
-            return <IntegerInput
-                id={id}
-                label={label_}
-                variable={variable}
-                min={min}
-                max={max}
-                value={config?.[variable]}
-                onChange={handleConfigTrainingChange}
-                description={description}
-            />;
-        }
-
         function createConfigs() {
             const testament = getTestamentStr(bookId_)
             const bibleId_ = contextId?.bibleId;
@@ -484,13 +418,6 @@ export const ModelInfoDialog: React.FC<{
             }}>
                 <h3 style={{color: '#2c3e50', marginTop: 0, marginBottom: '12px'}}>{title}</h3>
 
-                {!isLookup && createToggleSwitch({
-                    id: "autoUpdateTranslationMemory",
-                    label: translate('suggestions.auto_update_memory_label'),
-                    variable: "doAutoUpdateTranslationMemory",
-                    description: translate('suggestions.auto_update_memory_hint')
-                })}
-
                 {createToggleSwitch({
                     id: "disableSuggestionsToggle",
                     label: translate('suggestions.disable_suggestions_label'),
@@ -498,73 +425,16 @@ export const ModelInfoDialog: React.FC<{
                     description: translate('suggestions.disable_suggestions_hint')
                 })}
 
-              {createToggleSwitch({
-                id: "autoTrainingToggle",
-                label: translate('training.auto_training_label'),
-                variable: "doAutoTraining",
-                description: translate('training.auto_training_hint')
-              })}
-
-              {!isLookup && createToggleSwitch({
-                    id: "trainOnlyOnCurrentBookToggle",
-                    label: translate('training.only_current_label'),
-                    variable: "trainOnlyOnCurrentBook",
-                    description: translate('training.only_current_hint'),
-                })}
-
-                {!isLookup && createToggleSwitch({
-                    id: "keepAllAlignmentMemoryToggle",
-                    label: translate('training.all_memory_label'),
-                    variable: "keepAllAlignmentMemory",
-                    description: translate('training.all_memory_hint'),
-                })}
-
-                {!isLookup && createValueInput({
-                    id: "targetNgramLength",
-                    label: translate('training.target_ngram_label'),
-                    variable: "targetNgramLength",
-                    min: config?.targetNgramMinLength,
-                    max: config?.targetNgramMaxLength,
-                    description: translate('training.target_ngram_hint')
-                })}
-
-                {isLookup && <IntegerInput
+                <IntegerInput
                     id="maxSourceGroup"
-                    label={`${translate('training.max_source_group_label')} (1-5)`}
+                    label={`${t('training.max_source_group_label', 'Source Word Group Length')} (1-5)`}
                     variable="maxSourceGroup"
                     min={1}
                     max={5}
                     value={(config?.lookupOptions as any)?.maxSourceGroup ?? DEFAULT_LOOKUP_OPTIONS.maxSourceGroup}
                     onChange={handleLookupOptionChange}
-                    description={translate('training.max_source_group_hint')}
-                />}
-
-                {!isLookup && createValueInput({
-                    id: "sourceNgramLength",
-                    label: translate('training.source_ngram_label'),
-                    variable: "sourceNgramLength",
-                    min: config?.sourceNgramMinLength,
-                    max: config?.sourceNgramMaxLength,
-                    description: translate('training.source_ngram_hint')
-                })}
-
-                {!isLookup && createValueInput({
-                    id: "train_steps",
-                    label: translate('training.training_steps_label'),
-                    variable: "train_steps",
-                    min: 100,
-                    max: 2000,
-                    description: translate('training.training_steps_hint')
-                })}
-
-                {!isLookup && createValueInput({
-                    id: "maxComplexity",
-                    label: translate('training.training_max_complexity_label'),
-                    variable: "maxComplexity",
-                    min: MIN_COMPLEXITY,
-                    max: MAX_COMPLEXITY,
-                    description: translate('training.training_max_complexity_hint')
-                })}
+                    description={t('training.max_source_group_hint', "Most original language words that can be suggested together as one alignment (only words that were aligned together before). 1 suggests single words only. The default of 3 works best; higher values don't improve suggestions.")}
+                />
 
             </div>;
         }

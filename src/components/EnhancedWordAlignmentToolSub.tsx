@@ -23,7 +23,7 @@ import {
     TTranslationMemoryType,
 } from "@/common/classes";
 import { TUseAlignmentSuggestionsReturn } from "@/hooks/useAlignmentSuggestions";
-import { TAlignmentSuggestionsConfig } from "@/workers/WorkerComTypes";
+import { TAlignmentSuggestionsConfig } from "@/common/types";
 // @ts-ignore
 import { cloneDeep } from "lodash";
 import { useTrainingStateContext } from "@/hooks/TrainingStateProvider";
