@@ -1,107 +1,39 @@
-# Using Alignment Training Worker on NextJS
+# Upgrading a host app (such as NextJS) to version 2.0
 
-in the src folder create a workers folder and add file`startAlignmentTrainer.js` :
+Version 2.0 no longer trains a WordMap model in a web worker. Suggestions come from count tables built from the
+project's existing alignments, on the main thread, in well under a second per book. Host apps no longer create a worker.
 
-```javascript
-// Import the worker - webpack's worker-loader will handle this
-import Worker from './AlignmentTrainerNextJS.worker';
+## Remove from the host app
 
-/**
- * Creates an alignment worker
- * This function creates a new worker instance bundled by worker-loader
- */
-export async function createAlignmentTrainingWorker() {
-  try {
-    console.log('Creating AlignmentTrainerNextJS worker...');
-    // Create a new worker instance - worker-loader converts this import into a constructor
-    const worker = new Worker();
+- the worker files, for example `src/workers/startAlignmentTrainer.js` and `src/workers/AlignmentTrainerNextJS.worker.js`
+- the `worker-loader` rule in `next.config.js` (if nothing else uses it)
+- these props passed to `useAlignmentSuggestions`: `createAlignmentTrainingWorker` and `handleTrainingCompleted`
+- these config fields, which are now ignored: `engine`, `doAutoUpdateTranslationMemory`, `trainOnlyOnCurrentBook`,
+  `minTrainingVerseRatio`, `keepAllAlignmentMemory`, `keepAllAlignmentMinThreshold`, `maxComplexity`,
+  `maxComplexityTranslationMemory`, the n-gram length settings and `train_steps`
 
-    // Log when worker is successfully created
-    console.log('AlignmentTrainerNextJS worker successfully created');
-    return worker;
-  } catch (error) {
-    console.error('Failed to create alignment worker:', error);
-    throw new Error('Unable to create alignment worker: ' + (error.message || 'Unknown error'));
-  }
-}
-```
+## Changed in the hook's return value
 
-Then in the workers folder and add file`AlignmentTrainerNextJS.worker.js` :
+- removed from `state`: `lowMemoryWarning`, `maxComplexity`, `failedToLoadCachedTraining`, `trainingRunning`
+- removed from `actions`: `cleanupWorker`, `areTrainingSameBook`, `getTrainingContextId`
+- kept for host apps, but cheap: `isTraining()` always returns false, `startTraining()` refreshes the suggester from
+  the saved counts, `stopTraining()` does nothing
+- `getModelMetaData()` returns `suggestionBookVerseCounts` (aligned verses per book used for suggestions) in place of
+  `currentBookAlignmentInfo`
 
-```javascript
-import { AlignmentTrainerUtils } from "enhanced-word-aligner-rcl";
-const {processTrainingData, START_TRAINING} = AlignmentTrainerUtils;
+## Kept
 
-console.log("AlignmentTrainerNextJS.worker.js: Worker script loaded and started", self);
+- `AlignmentTrainerUtils.makeTranslationMemory` and `getTranslationMemoryForBook` (also exported as
+  `TranslationMemoryUtils`)
 
-const ctx = self;
+## Saved data
 
-// Listen for messages from the main thread
-self.addEventListener('message', (event) => {
-  const messageData = event?.data;
-  console.log("AlignmentTrainer called with:", messageData);
-  if (messageData?.data && messageData.type === START_TRAINING) {
-    processTrainingData(ctx, messageData.data);
-  }
-});
+The first time a Bible and testament loads, counts are made from the alignment history saved by 1.x, and then the 1.x
+data for it is deleted from IndexedDB: the alignment history (`memory_*`) and the WordMap models (`Tmodel_*`).
+Settings saved by 1.x are still read; only `disableSuggestions` and `lookupOptions` are used.
 
-// Add a listener for uncaught errors in the worker
-self.addEventListener('error', (error) => {
-  console.error("Error inside worker:", error);
-  self.postMessage({
-    type: 'error',
-    message: 'Uncaught error in worker',
-    error: error.toString()
-  });
-});
+## Translations
 
-// This export is required for worker-loader
-export default {};
-```
-
-Then modify `next.config.js` to support web workers such as:
-
-```javascript
-/** @type {import('next').NextConfig} */
-module.exports = {
-  trailingSlash: true,
-  images: {
-    unoptimized: true
-  },
-  webpack: (config, { buildId, dev, isServer, defaultLoaders, webpack }) => {
-    config.plugins.push(
-      new webpack.IgnorePlugin({
-        resourceRegExp: /canvas/,
-      })
-    );
-
-    if (!isServer) {
-      // Use worker-loader for .worker.js files - only for client-side bundle
-      config.module.rules.push({
-        test: /\.worker\.(js|ts)$/,
-        use: {
-          loader: 'worker-loader',
-          options: {
-            filename: 'static/chunks/[name].[contenthash].worker.js',
-            publicPath: '/_next/',
-            esModule: false,
-            inline: 'no-fallback'
-          }
-        }
-      });
-    }
-
-    // Fallbacks for Node.js modules
-    config.resolve.fallback = {
-      ...config.resolve.fallback,
-      fs: false,
-      path: false,
-    };
-
-    return config;
-  },
-  experimental: {
-    esmExternals: 'loose',
-  }
-};
-```
+The settings dialog uses one new key, `training.suggestion_books_title` ("Suggestions use aligned verses from Books:").
+If the host app's translations lack it, or lack `training.max_source_group_label` / `training.max_source_group_hint`,
+the dialog shows the English text.

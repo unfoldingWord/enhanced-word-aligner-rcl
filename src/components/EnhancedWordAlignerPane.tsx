@@ -47,9 +47,8 @@ import {Token} from 'wordmap-lexer'
 import {
     TAlignmentSuggestionsConfig,
     TAlignmentMetaData,
-} from '@/workers/WorkerComTypes';
+} from '@/common/types';
 import ModelInfoDialog from './ModelInfoDialog';
-import {getLowMemoryWarning} from "@/utils/misc";
 
 interface EnhancedWordAlignerPaneProps {
     /** Configuration settings for alignment suggestions */
@@ -61,7 +60,7 @@ interface EnhancedWordAlignerPaneProps {
     /** Removes a book from the alignment memory */
     deleteBookFromGroup: (bookId: string) => Promise<void>;
 
-    /** Retrieves alignment metadata and alignment training settings for the current alignment model */
+    /** Retrieves what the settings dialog shows: books used for suggestions, verse counts and settings */
     getModelMetaData: () => TAlignmentMetaData|null;
 
     /** Flag control if suggestion buttons are to be enabled, default is true */
@@ -73,9 +72,6 @@ interface EnhancedWordAlignerPaneProps {
     /** Function to load lexicon entry for source word */
     loadLexiconEntry: (lexiconId: string, entryId: string) => void;
 
-    // if true need to show warning to user that we may have low memory crashes or slow operations
-    lowMemoryWarning: boolean;
-
     /** Callback for alignment changes */
     onChange?: (details: {
         type: 'MERGE_ALIGNMENT_CARDS' | 'CREATE_NEW_ALIGNMENT_CARD' | 'UNALIGN_TARGET_WORD' | 'ALIGN_TARGET_WORD' | 'ALIGN_SOURCE_WORD';
@@ -86,8 +82,8 @@ interface EnhancedWordAlignerPaneProps {
         contextId: ContextId;
     }) => void;
 
-    /** Saves updated alignment training settings */
-    saveChangedSettings: (config: TAlignmentSuggestionsConfig, updateMemoryWarning?: boolean) => Promise<void>;
+    /** Saves updated alignment suggestion settings */
+    saveChangedSettings: (config: TAlignmentSuggestionsConfig) => Promise<void>;
 
     /** Flag to only show suggestion buttons (if true the clear-all button is removed) */
     suggestionsOnly?: boolean;
@@ -149,7 +145,6 @@ export const EnhancedWordAlignerPane: React.FC<EnhancedWordAlignerPaneProps> = (
     lexiconCache,
     loadLexiconEntry,
     getModelMetaData,
-    lowMemoryWarning,
     hasRenderedSuggestions,
     onChange,
     saveChangedSettings,
@@ -199,9 +194,6 @@ export const EnhancedWordAlignerPane: React.FC<EnhancedWordAlignerPaneProps> = (
     function handleInfoClick_() {
         console.log('EnhancedWordAlignerPane - handleInfoClick');
         const info = getModelMetaData()
-        // set the current low memory warning
-        const lowMemoryWarning_ = getLowMemoryWarning(info.config)
-        info.config.lowMemoryWarning = lowMemoryWarning_;
         setModelInfo(info);
         setShowModelDialog(true);
     }
@@ -234,16 +226,14 @@ export const EnhancedWordAlignerPane: React.FC<EnhancedWordAlignerPaneProps> = (
      * Closes the model information dialog and persists any configuration changes.
      *
      * This function retrieves the current model metadata, hides the model dialog,
-     * and saves any configuration changes that were made. The second parameter to
-     * saveChangedSettings (true) indicates that the low memory warning should be updated
-     * based on the current configuration.
+     * and saves any configuration changes that were made.
      *
      * @return {void} No return value.
      */
     function closeModelDialog() {
         const info = getModelMetaData()
         setShowModelDialog(false);
-        saveChangedSettings(info.config, true) // save final changes and force update of low memory warnings
+        saveChangedSettings(info.config) // save final changes
     }
 
     return (
@@ -276,21 +266,6 @@ export const EnhancedWordAlignerPane: React.FC<EnhancedWordAlignerPaneProps> = (
                 targetLanguage={targetLanguage}
                 verseAlignments={verseAlignments}
             />
-
-            {lowMemoryWarning &&
-              <span
-                style={{
-                    color: 'red',
-                    fontStyle: 'italic',
-                    fontWeight: 'bold',
-                    display: 'block',
-                    width: '100%',
-                    textAlign: 'center'
-                }}
-              >
-                  {translate('training.low_memory_warning')}
-              </span>
-            }
 
             {showModelDialog && modelInfo && (
                 <ModelInfoDialog

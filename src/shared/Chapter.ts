@@ -1,7 +1,7 @@
 import {getVerseList, isValidVerse, isVerseInRange} from '@/utils/usfm_misc';
 import Verse, { VerseState } from './Verse';
 import { TSourceTargetAlignment, TUsfmChapter, TUsfmVerse, TWord } from 'word-aligner-rcl';
-import { TTrainingAndTestingData, TWordAlignmentTestScore } from '@/workers/WorkerComTypes';
+import { TTrainingAndTestingData, TWordAlignmentTestScore } from '@/common/types';
 import { TState, TWordAlignerAlignmentResult } from '@/common/classes';
 // @ts-ignore
 import {referenceHelpers} from 'bible-reference-range';

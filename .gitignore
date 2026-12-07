@@ -125,3 +125,4 @@ yalc.lock
 *.sln
 *.sw?
 /*.iml
+/styleguide/

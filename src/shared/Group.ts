@@ -8,7 +8,7 @@ import {
     TWord,
 } from 'word-aligner-rcl';
 import JSZip from 'jszip';
-import { TTrainingAndTestingData } from '@/workers/WorkerComTypes';
+import { TTrainingAndTestingData } from '@/common/types';
 import {TState, TWordAlignerAlignmentResult} from '@/common/classes';
 import { bibleHelpers } from 'word-aligner-rcl';
 

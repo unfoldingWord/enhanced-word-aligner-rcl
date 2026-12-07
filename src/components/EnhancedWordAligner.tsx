@@ -2,50 +2,36 @@
  * EnhancedWordAligner Component
  * =============================
  *
- * A React component that provides automated word alignment capabilities for Bible translation
- * projects, combining machine learning with a user-friendly interface for manual corrections.
- * 
- * by making use of EnhancedWordAlignerPane for the UI and useAlignmentSuggestions for handling
- * model training and suggestions.
+ * A React component that adds word alignment suggestions to the word aligner for Bible
+ * translation projects, with a user-friendly interface for manual corrections.
+ *
+ * It uses EnhancedWordAlignerPane for the UI and useAlignmentSuggestions for the suggestions.
  *
  * @description
- * The EnhancedWordAligner component expands the capabilities of the WordAligner
- *  component.  It provides automated background training of alignment suggestions.
- *  It adds UI to support word alignment suggestions and suggestions when doing
- *  manual alignments. It leverages the WordMap algorithm to analyze previously
- *  aligned verses and suggest alignments for unaligned text.
- * 
- * The component orchestrates several key processes:
- * 1. Caching translation memory (source and target text pairs) for alignment suggestions.
- * 2. Training alignment models using web workers for background processing
- * 3. Generating alignment suggestions based on trained alignment models
- * 4. Providing a user interface for suggesting, reviewing, and manually correcting alignments
- * 5. Persisting alignment memory data and trained models
+ * The EnhancedWordAligner component expands the capabilities of the WordAligner component.
+ * It adds UI for word alignment suggestions and for suggestions while doing manual alignments.
+ * Suggestions are learned from previously aligned verses: count tables of which target words
+ * each source word was aligned to, with a co-occurrence fallback for words never aligned before.
  *
- * The component acts as a container that coordinates between the UI elements (via
- * EnhancedWordAlignerPane) and the alignment logic (via useAlignmentSuggestions hook),
- * handling the training state management and responding to user actions.
+ * The component orchestrates several key processes:
+ * 1. Loading translation memory (source and target text pairs) for alignment suggestions
+ * 2. Generating alignment suggestions from the saved counts
+ * 3. Providing a user interface for suggesting, reviewing, and manually correcting alignments
  *
  * Key features:
- * - Automated word alignment suggestions using statistical machine learning
- * - Background training via web workers to prevent UI blocking
- * - Persistent caching of trained models in IndexedDB
- * - Configurable alignment model parameters
- * - Dynamic complexity management of alignment training data based on available resources
+ * - Word alignment suggestions learned from the project's own alignments
+ * - Counts saved per book in IndexedDB, and updated only when a book changes
  * - Support for both New Testament (Greek) and Old Testament (Hebrew) source texts
- * - Progress tracking and diagnostic information for training
  *
  * @see {@link EnhancedWordAligner.md} for example usage
  * @see {@link EnhancedWordAlignerPane} for the presentation layer
- * @see {@link useAlignmentSuggestions} for the alignment engine logic
+ * @see {@link useAlignmentSuggestions} for the suggestion logic
  * @see {@link TrainingStateProvider} for the training state management
  *
  * @dependencies
  * - React 16.8+ (uses hooks)
  * - word-aligner-rcl (base word alignment functionality)
- * - uw-wordmapbooster (machine learning for alignment suggestions)
- * - IndexedDB (browser support required for model caching)
- * - Web Workers API (for background training processes)
+ * - IndexedDB (browser support required for saving counts)
  */
 
 import React, {useEffect} from 'react'
@@ -58,8 +44,7 @@ import {
 } from '@/common/classes';
 
 import {TBookShaState, TUseAlignmentSuggestionsReturn} from '@/hooks/useAlignmentSuggestions';
-import {createAlignmentTrainingWorker as createAlignmentTrainingWorker_} from '@/workers/utils/startAlignmentTrainer';
-import {TAlignmentCompletedInfo, TAlignmentSuggestionsConfig} from '@/workers/WorkerComTypes';
+import {TAlignmentSuggestionsConfig} from '@/common/types';
 import {useTrainingStateContext} from '@/hooks/TrainingStateProvider';
 import { EnhancedWordAlignerPane } from "./EnhancedWordAlignerPane";
 
@@ -83,7 +68,7 @@ interface EnhancedWordAlignerProps {
 
     /** 
      * Flag to cancel any ongoing alignment training process.
-     * When set to true, the component will stop the training worker.
+     * When set to true, the component calls stopTraining.
      */
     cancelTraining?: boolean;
 
@@ -266,7 +251,6 @@ export const EnhancedWordAligner: React.FC<EnhancedWordAlignerProps> = (
 
     // Extract alignment suggestion management functions
     const {
-        state: { lowMemoryWarning },
         actions: {
             deleteBookFromGroup,
             getCurrentBookShaState,
@@ -380,7 +364,7 @@ export const EnhancedWordAligner: React.FC<EnhancedWordAlignerProps> = (
      * 
      * The effect first verifies current training status before attempting to stop training
      * to prevent unnecessary calls to the training cancellation function. When cancelTraining
-     * becomes true, it calls the stopTraining_ function to terminate the worker and clean up resources.
+     * becomes true, it calls the stopTraining_ function.
      * 
      * @dependency cancelTraining - Flag indicating if training should be stopped
      */
@@ -444,7 +428,6 @@ export const EnhancedWordAligner: React.FC<EnhancedWordAlignerProps> = (
             hasRenderedSuggestions={hasRenderedSuggestions}
             lexiconCache={lexiconCache}
             loadLexiconEntry={loadLexiconEntry}
-            lowMemoryWarning={lowMemoryWarning}
             onChange={onChange}
             saveChangedSettings={saveChangedSettings}
             showPopover={showPopover}

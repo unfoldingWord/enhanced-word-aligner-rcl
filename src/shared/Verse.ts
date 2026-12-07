@@ -5,7 +5,7 @@ import {
     verseObjectsToTargetString,
     verseObjectsToTWordTokens,
 } from '@/utils/usfm_misc';
-import { TWordAlignmentTestScore } from '@/workers/WorkerComTypes';
+import { TWordAlignmentTestScore } from '@/common/types';
 import { AlignmentHelpers, TUsfmVerse, TSourceTargetAlignment, TWord } from 'word-aligner-rcl';
 import {UNALIGNED_THRESHOLD} from '@/common/constants';
 import {TState, TWordAlignerAlignmentResult} from '@/common/classes';

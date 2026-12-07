@@ -22,8 +22,7 @@ import {extractVerseText} from '../utils/misc';
 import {useAlignmentSuggestions} from '../hooks/useAlignmentSuggestions'
 import {TrainingStateProvider, useTrainingStateContext} from '../hooks/TrainingStateProvider'
 import {is_initialized, locale_init, t} from '../utils/localization'
-import {createAlignmentTrainingWorker} from '../workers/utils/startAlignmentTrainer'
-import {getTranslationMemoryForBook} from '../workers/utils/AlignmentTrainerUtils'
+import {getTranslationMemoryForBook} from '../utils/translationMemory'
 import delay from "../utils/delay";
 
 import {NT_ORIG_LANG} from "../common/constants";
@@ -34,13 +33,9 @@ console.log('Loading EnhancedWordAligner.md');
 // Configuration options for alignment training and suggestions
 // ############################################################
 
-const doAutoLoadCachedTraining = false; // Enable to automatically load previously cached training data
-const doAutoTraining = true; // Enable to automatically train models when content changes
+const doAutoLoadCachedTraining = false; // load the saved counts and translation memory when the aligner is shown
+const doAutoTraining = true; // when true, the translation memory is passed to the aligner as soon as it opens
 const suggestionsOnly = false; // When true, simplifies UI by removing clear button and adding suggestion label
-const trainOnlyOnCurrentBook = true; // Optimizes training by focusing on current book's alignment data. This could improve suggestions if book is fully aligned, but will have no vocabulary from other books.
-const minTrainingVerseRatio = 1.1; // Protection ratio for incomplete book alignments when using trainOnlyOnCurrentBook.  If a ratio such as 1.1 is set, then training will use a minimum number of verses for training from translation memory.  This minimum is calculated by multiplying the number of verses in the book by this ratio
-const keepAllAlignmentMemory = true; // EXPERIMENTAL FEATURE - if true, then alignment data not used for training will be added back into wordMap after training.  This should improve alignment vocabulary, but may negatively impact accuracy in the case of fully aligned books.
-const keepAllAlignmentMinThreshold = 90; // EXPERIMENTAL FEATURE - if threshold percentage is set (such as value 90), then alignment data not used for training will be added back into wordMap after training, but only if the percentage of book alignment is less than this threshold.  This should improve alignment vocabulary for books not completely aligned
 
 let translationMemory = {};
 
@@ -210,14 +205,10 @@ const WordAlignerPanel = ({
   const enableLoadTranslationMemory = !training;
   const enableTrainingToggle = trainingComplete || translationMemoryLoaded;
 
-  // Configuration for the alignment suggestions engine
+  // Configuration for alignment suggestions
   const alignmentSuggestionsConfig = {
     doAutoLoadCachedTraining,
     doAutoTraining,
-    minTrainingVerseRatio,
-    trainOnlyOnCurrentBook,
-    keepAllAlignmentMemory,
-    keepAllAlignmentMinThreshold,
   };
 
   // Only provide translation memory when auto-training is enabled
@@ -237,25 +228,11 @@ const WordAlignerPanel = ({
     }
   } = useTrainingStateContext()
 
-  /**
-   * Handles the completion of a training session.
-   *
-   * Called when training process finishes, allowing for post-training actions
-   * such as logging results or updating UI elements.
-   *
-   * @param {TAlignmentCompletedInfo} info - Information about the completed training session
-   */
-  const handleTrainingCompleted = (info) => {
-    console.log('handleTrainingCompleted', info);
-  }
-
   // Initialize the alignment suggestions system using the custom hook
   const alignmentSuggestionsManage = useAlignmentSuggestions({
     config: alignmentSuggestionsConfig,
     contextId,
-    createAlignmentTrainingWorker,
     handleTrainingStateChange,
-    handleTrainingCompleted,
     shown: shouldShowDialog,
     sourceLanguageId: sourceLanguageId,
     targetLanguageId: targetLanguageId,
@@ -265,14 +242,8 @@ const WordAlignerPanel = ({
 
   // Extract state and actions from the alignment suggestions system
   const {
-    state: {
-      failedToLoadCachedTraining,
-      trainingRunning,
-    },
     actions: {
-      areTrainingSameBook,
       getSuggester,
-      getTrainingContextId,
       isTraining,
       loadTranslationMemory,
       startTraining,
@@ -354,10 +325,9 @@ const WordAlignerPanel = ({
         
         This is the core component that provides the alignment functionality:
         - Displays source and target texts for alignment
-        - Manages alignment model training via Web Workers
-        - Provides suggestions for unaligned words based on training
+        - Provides suggestions for unaligned words, learned from existing alignments
         - Supports manual alignment corrections
-        - Handles persistence of alignment data and models
+        - Saves the counts suggestions are learned from
       */}
       <EnhancedWordAligner
         addTranslationMemory={addTranslationMemory}
@@ -586,8 +556,6 @@ When integrating the `EnhancedWordAligner` component, pay attention to these imp
 
 ## Performance Considerations
 
-- Training alignment models can be resource-intensive. Using Web Workers for background processing prevents UI freezing.
-- Consider using `trainOnlyOnCurrentBook` for faster training on smaller books.
-- The `keepAllAlignmentMemory` option improves vocabulary coverage but may impact suggestion quality if used inappropriately.
-- For large projects, enable `doAutoLoadCachedTraining` to reuse previously trained models.
+- Suggestions come from count tables saved per book in IndexedDB. A book's counts are made again only when its aligned USFM changes, which takes well under a second.
+- Enable `doAutoLoadCachedTraining` to load the saved counts when the aligner opens.
 ```

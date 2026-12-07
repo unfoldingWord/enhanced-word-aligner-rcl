@@ -1,4 +1,3 @@
-import GroupCollection from '@/shared/GroupCollection';
 import {TAlignerData, TSourceTargetAlignment, TWord} from 'word-aligner-rcl';
 import {Token} from 'wordmap-lexer'
 import {Alignment, Suggestion} from 'wordmap'
@@ -111,18 +110,6 @@ interface WordAlignerDialogProps {
 
 /** Main state object for alignment suggestions functionality */
 export interface TAlignmentSuggestionsState {
-    /** Flag indicating if automatic training has completed */
-    autoTrainingCompleted: boolean;
-    /** Display name of the current book being processed */
-    currentBookName: string;
-    /** Flag indicating if loading cached training data failed */
-    failedToLoadCachedTraining: boolean;
-    /** Hierarchical collection of verse data (Groups->Books->Chapters->Verses) */
-    groupCollection: GroupCollection;
-    /** Flag to trigger training initiation */
-    kickOffTraining: boolean;
-    /** Maximum complexity level for alignment processing */
-    maxComplexity: number;
     /** Current training state information */
     trainingState: TrainingState;
 }

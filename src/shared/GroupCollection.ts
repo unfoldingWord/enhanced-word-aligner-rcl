@@ -3,7 +3,7 @@ import {parseUsfmHeaders} from '../utils/usfm_misc';
 import Verse from './Verse';
 import { TSourceTargetAlignment, TUsfmBook, TWord } from 'word-aligner-rcl';
 import JSZip from 'jszip';
-import { TTrainingAndTestingData, TWordAlignmentTestScore } from '@/workers/WorkerComTypes';
+import { TTrainingAndTestingData, TWordAlignmentTestScore } from '@/common/types';
 import {TState, TWordAlignerAlignmentResult} from '@/common/classes';
 
 export interface TGroupCollectionTestResults{
