@@ -5,11 +5,12 @@
  *   EVAL_SUGGESTERS=1 node --expose-gc node_modules/.bin/jest eval/evalSuggesters.test.ts --coverage=false
  *
  * Options (environment variables):
- *   EVAL_MODE       verses (default) or bookHoldout
- *   EVAL_PROJECTS   verses mode: space-separated project names (default: all in trainingData/)
+ *   EVAL_MODE       verses (default), bookHoldout or sequential
+ *   EVAL_PROJECTS   verses and sequential modes: space-separated project names (default: all in trainingData/)
  *   EVAL_GROUPS     bookHoldout mode: space-separated groups, e.g. en_ult_NT (default: all)
  *   EVAL_ENGINES    comma-separated: lookup, wordmap (default: lookup)
- *   EVAL_SCENARIOS  verses mode, comma-separated: sameBook, newBook, both (default: all)
+ *   EVAL_SCENARIOS  comma-separated; verses mode: sameBook, newBook, both; sequential mode: alone, withOthers
+ *                   (default: all of the mode's scenarios)
  *   EVAL_MAX_TEST   test verses per project or test book (default 150)
  *   EVAL_TEST_FRACTION  verses mode: share of a project's complete verses held out (default 0.1)
  *   EVAL_MIN_TEST_VERSES  bookHoldout mode: usable verses a test book needs (default 100)
@@ -28,6 +29,16 @@
  *   Learn from all the group's other books; score up to EVAL_MAX_TEST of the test book's usable verses.
  *   Results are written after each group.
  *
+ * sequential mode - how a user works: start at the beginning of the book and align verse by verse.
+ *   Every verse is suggested from the history the user has at that point, scored if it is usable as an
+ *   answer key (complete, reliable word order), then its alignments are added to the history.
+ *   Lookup only: WordMap would have to retrain after every verse.
+ *   alone      - the history is only the book's earlier verses
+ *   withOthers - the group's other books, plus the book's earlier verses (books in groups of 2+ only)
+ *   Results are also split by how many of the book's verses were aligned before the scored verse
+ *   (stages 0-9, 10-49, ...), and totals are given without the 6 tuning projects.
+ *   Results are written after each book.
+ *
  * Scores (see summarize in evalUtils): matchScore is +1 per correct suggested link (source word,
  * target word) and -1 per incorrect one; missed links count 0. matchScorePct divides it by the answer's links.
  */
@@ -36,8 +47,9 @@ import path from 'path';
 import { LookupSuggester } from '../src/suggester/LookupSuggester';
 import { TIndexAlignment } from '../src/suggester/types';
 import {
-    addScores, alignedVerses, emptyScore, groupKey, listGroups, listProjects, loadProject, otherProjectsVerses,
-    scoreVerse, splitProject, summarize, TRefVerse, TScore, usableTestVerseCount,
+    addScores, alignedVerses, emptyScore, groupKey, isUsableTestVerse, listGroups, listProjects, loadProject,
+    otherProjectsVerses, scoreVerse, splitProject, stageLabel, summarize, TRefVerse, TScore, TUNING_PROJECTS,
+    usableTestVerseCount, versesInOrder,
 } from './evalUtils';
 import { trainWordMap } from './wordmapBaseline';
 
@@ -104,6 +116,48 @@ async function runEngine(engine: string, trainSet: TRefVerse[], test: TRefVerse[
     return { info, score };
 }
 
+/**
+ * sequential mode: walks a book in order with the lookup engine
+ * @param others - verses of the group's other books, learned first ([] for none)
+ */
+function walkBook(project: string, others: TRefVerse[]) {
+    const engine = new LookupSuggester(lookupOptions);
+    let start = Date.now();
+    others.forEach(v => engine.addVerse(v.verse));
+    const otherBooksSeconds = (Date.now() - start) / 1000;
+    const score = emptyScore();
+    const stages: { [stage: string]: TScore } = {};
+    let alignedBefore = 0;
+    let suggestMs = 0;
+    let addMs = 0;
+    for (const v of versesInOrder(project)) {
+        if (isUsableTestVerse(v.verse)) {
+            start = Date.now();
+            const predicted = engine.suggest(v.verse.source, v.verse.target)
+                .map(a => [a.source, a.target] as TIndexAlignment);
+            suggestMs += Date.now() - start;
+            scoreVerse(score, v.verse, predicted);
+            const stage = stageLabel(alignedBefore);
+            scoreVerse(stages[stage] = stages[stage] || emptyScore(), v.verse, predicted);
+        }
+        if (v.verse.alignments.length) {
+            start = Date.now();
+            engine.addVerse(v.verse);
+            addMs += Date.now() - start;
+            alignedBefore++;
+        }
+    }
+    const info = {
+        otherBooksVerses: others.length,
+        otherBooksSeconds,
+        alignedVerses: alignedBefore,
+        suggestMsPerVerse: score.verses ? Math.round((10 * suggestMs) / score.verses) / 10 : 0,
+        addMsPerVerse: alignedBefore ? Math.round((100 * addMs) / alignedBefore) / 100 : 0,
+        serializedMB: Math.round(JSON.stringify(engine.serialize()).length / 1e5) / 10,
+    };
+    return { info, score, stages };
+}
+
 function writeResults(results: any, totals: { [key: string]: TScore }, out: string) {
     results.totals = {};
     for (const [key, score] of Object.entries(totals)) results.totals[key] = summarize(score);
@@ -158,6 +212,40 @@ run('evaluate alignment suggesters', () => {
                     entry[engine] = { ...info, ...summarize(score), raw: score };
                     totals[engine] = addScores(totals[engine] || emptyScore(), score);
                     log(`${group} test ${entry.testBook} ${engine}: ${JSON.stringify({ ...info, ...summarize(score) })}`);
+                }
+                writeResults(results, totals, out); // keep what's done if the run stops
+            }
+        } else if (mode === 'sequential') {
+            if (engines.some(e => e !== 'lookup')) throw new Error('sequential mode runs the lookup engine only');
+            const seqScenarios = env.EVAL_SCENARIOS ? scenarios : ['alone', 'withOthers'];
+            Object.assign(results, { scenarios: seqScenarios, tuningProjects: TUNING_PROJECTS, projects: {} });
+            const projects = env.EVAL_PROJECTS ? env.EVAL_PROJECTS.split(/\s+/).filter(Boolean) : listProjects();
+            const add = (key: string, score: TScore) => { totals[key] = addScores(totals[key] || emptyScore(), score); };
+            for (const project of projects) {
+                const others = otherProjectsVerses(project);
+                const tuning = TUNING_PROJECTS.includes(project);
+                const entry: any = results.projects[project] = { group: groupKey(project), tuning };
+                for (const scenario of seqScenarios) {
+                    if (scenario === 'withOthers' && !others.length) {
+                        entry[scenario] = { skipped: 'no other books in the group' };
+                        continue;
+                    }
+                    const { info, score, stages } = walkBook(project, scenario === 'withOthers' ? others : []);
+                    if (!score.verses) {
+                        entry[scenario] = { ...info, skipped: 'no usable verses' };
+                        continue;
+                    }
+                    entry[scenario] = {
+                        ...info, ...summarize(score), raw: score,
+                        stages: Object.fromEntries(Object.entries(stages).map(([k, v]) => [k, summarize(v)])),
+                    };
+                    const keys = [scenario, ...(tuning ? [] : [`${scenario} (not tuning)`]),
+                        ...(scenario === 'alone' && others.length ? ['alone (books with other books)'] : [])];
+                    for (const key of keys) {
+                        add(key, score);
+                        for (const [stage, st] of Object.entries(stages)) add(`${key} @${stage}`, st);
+                    }
+                    log(`${project} ${scenario}: ${JSON.stringify({ ...info, ...summarize(score) })}`);
                 }
                 writeResults(results, totals, out); // keep what's done if the run stops
             }

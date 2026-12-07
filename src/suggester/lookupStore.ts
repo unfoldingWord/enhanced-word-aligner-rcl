@@ -14,8 +14,11 @@
 import { LookupSuggester, TLookupSuggesterOptions } from './LookupSuggester';
 import { TAlignedVerse } from './types';
 
-/** bump when the saved count format or the way counts are made changes */
-export const LOOKUP_STORE_VERSION = 1;
+/**
+ * bump when the saved count format or the way counts are made changes
+ * 2: target words in Arabic script are saved without vowel marks (normalizeTarget)
+ */
+export const LOOKUP_STORE_VERSION = 2;
 
 /** the subset of IndexedDBStorage this module uses */
 export interface TKeyValueStorage {

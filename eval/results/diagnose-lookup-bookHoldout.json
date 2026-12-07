@@ -1,0 +1,1143 @@
+{
+  "started": "2026-12-07T12:31:32.827Z",
+  "mode": "bookHoldout",
+  "lookupOptions": {},
+  "maxTest": 150,
+  "minTestVerses": 100,
+  "groups": {
+    "ar_avd_NT": {
+      "testBook": "heb",
+      "testVerses": 150,
+      "goldLinks": 2818,
+      "correct": 696,
+      "wrong": 71,
+      "missed": 2122,
+      "matchScorePct": 22.2,
+      "missedPct": {
+        "unseenSource": 17.1,
+        "neverAligned": 5.2,
+        "pairUnknown": 59.2,
+        "belowCutoff": 11.1,
+        "lostOther": 7.3
+      },
+      "wrongPct": {
+        "sourceUnaligned": 0,
+        "extraWord": 26.8,
+        "nearby": 36.6,
+        "far": 36.6
+      },
+      "precisionByKind": {
+        "confident": {
+          "links": 258,
+          "precision": 96.1
+        },
+        "weak": {
+          "links": 417,
+          "precision": 93.3
+        },
+        "gapFilled": {
+          "links": 92,
+          "precision": 64.1
+        }
+      },
+      "goldSourceUnseenPct": 12.5,
+      "pairUnknownTargetUnseenPct": 55.3,
+      "missedPartialPct": 2.7,
+      "phraseEdgePct": 2.3,
+      "frequentTargetPct": 10.5,
+      "frequentWithinKindPct": {
+        "unseenSource": 7.4,
+        "neverAligned": 9.9,
+        "pairUnknown": 8.3,
+        "belowCutoff": 17.4,
+        "lostOther": 25.8
+      },
+      "raw": {
+        "goldLinks": 2818,
+        "correct": 696,
+        "predLinks": 767,
+        "wrong": 71,
+        "unseenSource": 363,
+        "neverAligned": 111,
+        "pairUnknown": 1257,
+        "belowCutoff": 236,
+        "lostOther": 155,
+        "sourceUnaligned": 0,
+        "extraWord": 19,
+        "nearby": 26,
+        "far": 26,
+        "wrong_confident": 10,
+        "wrong_weak": 28,
+        "wrong_gapFilled": 33,
+        "correct_confident": 248,
+        "correct_weak": 389,
+        "correct_gapFilled": 59,
+        "goldSourceWords": 2391,
+        "goldSourceUnseen": 300,
+        "targetUnseen": 695,
+        "targetKnown": 562,
+        "missedPartial": 57,
+        "phraseEdge": 48,
+        "frequentTarget": 223,
+        "unseenSource_frequent": 27,
+        "neverAligned_frequent": 11,
+        "pairUnknown_frequent": 104,
+        "belowCutoff_frequent": 41,
+        "lostOther_frequent": 40
+      }
+    },
+    "bn_glt_NT": {
+      "testBook": "eph",
+      "testVerses": 150,
+      "goldLinks": 3581,
+      "correct": 951,
+      "wrong": 196,
+      "missed": 2630,
+      "matchScorePct": 21.1,
+      "missedPct": {
+        "unseenSource": 13.2,
+        "neverAligned": 3.3,
+        "pairUnknown": 56.7,
+        "belowCutoff": 11.7,
+        "lostOther": 14.9
+      },
+      "wrongPct": {
+        "sourceUnaligned": 0,
+        "extraWord": 24,
+        "nearby": 36.2,
+        "far": 39.8
+      },
+      "precisionByKind": {
+        "confident": {
+          "links": 291,
+          "precision": 89
+        },
+        "weak": {
+          "links": 771,
+          "precision": 85.1
+        },
+        "gapFilled": {
+          "links": 85,
+          "precision": 42.4
+        }
+      },
+      "goldSourceUnseenPct": 7.7,
+      "pairUnknownTargetUnseenPct": 20.8,
+      "missedPartialPct": 10.9,
+      "phraseEdgePct": 7,
+      "frequentTargetPct": 12.8,
+      "frequentWithinKindPct": {
+        "unseenSource": 10.3,
+        "neverAligned": 5.7,
+        "pairUnknown": 10,
+        "belowCutoff": 12.9,
+        "lostOther": 27
+      },
+      "raw": {
+        "goldLinks": 3581,
+        "correct": 951,
+        "predLinks": 1147,
+        "wrong": 196,
+        "unseenSource": 348,
+        "neverAligned": 88,
+        "pairUnknown": 1492,
+        "belowCutoff": 309,
+        "lostOther": 393,
+        "sourceUnaligned": 0,
+        "extraWord": 47,
+        "nearby": 71,
+        "far": 78,
+        "wrong_confident": 32,
+        "wrong_weak": 115,
+        "wrong_gapFilled": 49,
+        "correct_confident": 259,
+        "correct_weak": 656,
+        "correct_gapFilled": 36,
+        "goldSourceWords": 2353,
+        "goldSourceUnseen": 181,
+        "targetUnseen": 311,
+        "targetKnown": 1181,
+        "missedPartial": 286,
+        "phraseEdge": 183,
+        "frequentTarget": 336,
+        "unseenSource_frequent": 36,
+        "neverAligned_frequent": 5,
+        "pairUnknown_frequent": 149,
+        "belowCutoff_frequent": 40,
+        "lostOther_frequent": 106
+      }
+    },
+    "en_ult_NT": {
+      "testBook": "gal",
+      "testVerses": 144,
+      "goldLinks": 3234,
+      "correct": 2023,
+      "wrong": 309,
+      "missed": 1211,
+      "matchScorePct": 53,
+      "missedPct": {
+        "unseenSource": 28.6,
+        "neverAligned": 1,
+        "pairUnknown": 36.1,
+        "belowCutoff": 6.4,
+        "lostOther": 27.9
+      },
+      "wrongPct": {
+        "sourceUnaligned": 0.6,
+        "extraWord": 33,
+        "nearby": 21.4,
+        "far": 45
+      },
+      "precisionByKind": {
+        "confident": {
+          "links": 1426,
+          "precision": 90.1
+        },
+        "weak": {
+          "links": 642,
+          "precision": 86
+        },
+        "gapFilled": {
+          "links": 264,
+          "precision": 70.5
+        }
+      },
+      "goldSourceUnseenPct": 10,
+      "pairUnknownTargetUnseenPct": 16.9,
+      "missedPartialPct": 25.5,
+      "phraseEdgePct": 16.1,
+      "frequentTargetPct": 40.7,
+      "frequentWithinKindPct": {
+        "unseenSource": 36.1,
+        "neverAligned": 33.3,
+        "pairUnknown": 33.4,
+        "belowCutoff": 20.5,
+        "lostOther": 59.8
+      },
+      "raw": {
+        "goldLinks": 3234,
+        "correct": 2023,
+        "predLinks": 2332,
+        "wrong": 309,
+        "unseenSource": 346,
+        "neverAligned": 12,
+        "pairUnknown": 437,
+        "belowCutoff": 78,
+        "lostOther": 338,
+        "sourceUnaligned": 2,
+        "extraWord": 102,
+        "nearby": 66,
+        "far": 139,
+        "wrong_confident": 141,
+        "wrong_weak": 90,
+        "wrong_gapFilled": 78,
+        "correct_confident": 1285,
+        "correct_weak": 552,
+        "correct_gapFilled": 186,
+        "goldSourceWords": 2153,
+        "goldSourceUnseen": 215,
+        "targetUnseen": 74,
+        "targetKnown": 363,
+        "missedPartial": 309,
+        "phraseEdge": 195,
+        "frequentTarget": 493,
+        "unseenSource_frequent": 125,
+        "neverAligned_frequent": 4,
+        "pairUnknown_frequent": 146,
+        "belowCutoff_frequent": 16,
+        "lostOther_frequent": 202
+      }
+    },
+    "en_ult_OT": {
+      "testBook": "jos",
+      "testVerses": 150,
+      "goldLinks": 4642,
+      "correct": 2212,
+      "wrong": 714,
+      "missed": 2430,
+      "matchScorePct": 32.3,
+      "missedPct": {
+        "unseenSource": 25.2,
+        "neverAligned": 0,
+        "pairUnknown": 34.1,
+        "belowCutoff": 2.9,
+        "lostOther": 37.8
+      },
+      "wrongPct": {
+        "sourceUnaligned": 0,
+        "extraWord": 44,
+        "nearby": 11.8,
+        "far": 44.3
+      },
+      "precisionByKind": {
+        "confident": {
+          "links": 971,
+          "precision": 82.9
+        },
+        "weak": {
+          "links": 1678,
+          "precision": 72.1
+        },
+        "gapFilled": {
+          "links": 277,
+          "precision": 71.1
+        }
+      },
+      "goldSourceUnseenPct": 17.2,
+      "pairUnknownTargetUnseenPct": 18,
+      "missedPartialPct": 31.9,
+      "phraseEdgePct": 20.7,
+      "frequentTargetPct": 44.5,
+      "frequentWithinKindPct": {
+        "unseenSource": 35.3,
+        "neverAligned": 0,
+        "pairUnknown": 32.7,
+        "belowCutoff": 40.8,
+        "lostOther": 61.6
+      },
+      "raw": {
+        "goldLinks": 4642,
+        "correct": 2212,
+        "predLinks": 2926,
+        "wrong": 714,
+        "unseenSource": 612,
+        "neverAligned": 0,
+        "pairUnknown": 828,
+        "belowCutoff": 71,
+        "lostOther": 919,
+        "sourceUnaligned": 0,
+        "extraWord": 314,
+        "nearby": 84,
+        "far": 316,
+        "wrong_confident": 166,
+        "wrong_weak": 468,
+        "wrong_gapFilled": 80,
+        "correct_confident": 805,
+        "correct_weak": 1210,
+        "correct_gapFilled": 197,
+        "goldSourceWords": 2264,
+        "goldSourceUnseen": 389,
+        "targetUnseen": 149,
+        "targetKnown": 679,
+        "missedPartial": 774,
+        "phraseEdge": 502,
+        "frequentTarget": 1082,
+        "unseenSource_frequent": 216,
+        "neverAligned_frequent": 0,
+        "pairUnknown_frequent": 271,
+        "belowCutoff_frequent": 29,
+        "lostOther_frequent": 566
+      }
+    },
+    "en_ust_OT": {
+      "testBook": "jdg",
+      "testVerses": 150,
+      "goldLinks": 7115,
+      "correct": 1738,
+      "wrong": 1095,
+      "missed": 5377,
+      "matchScorePct": 9,
+      "missedPct": {
+        "unseenSource": 14,
+        "neverAligned": 1.7,
+        "pairUnknown": 40.9,
+        "belowCutoff": 3.7,
+        "lostOther": 39.8
+      },
+      "wrongPct": {
+        "sourceUnaligned": 5.8,
+        "extraWord": 26.7,
+        "nearby": 10.7,
+        "far": 56.9
+      },
+      "precisionByKind": {
+        "confident": {
+          "links": 697,
+          "precision": 77
+        },
+        "weak": {
+          "links": 1937,
+          "precision": 56.8
+        },
+        "gapFilled": {
+          "links": 199,
+          "precision": 50.3
+        }
+      },
+      "goldSourceUnseenPct": 9.9,
+      "pairUnknownTargetUnseenPct": 8.1,
+      "missedPartialPct": 24.7,
+      "phraseEdgePct": 8.8,
+      "frequentTargetPct": 38.1,
+      "frequentWithinKindPct": {
+        "unseenSource": 33.2,
+        "neverAligned": 40,
+        "pairUnknown": 22.3,
+        "belowCutoff": 46,
+        "lostOther": 55.3
+      },
+      "raw": {
+        "goldLinks": 7115,
+        "correct": 1738,
+        "predLinks": 2833,
+        "wrong": 1095,
+        "unseenSource": 751,
+        "neverAligned": 90,
+        "pairUnknown": 2200,
+        "belowCutoff": 198,
+        "lostOther": 2138,
+        "sourceUnaligned": 63,
+        "extraWord": 292,
+        "nearby": 117,
+        "far": 623,
+        "wrong_confident": 160,
+        "wrong_weak": 836,
+        "wrong_gapFilled": 99,
+        "correct_confident": 537,
+        "correct_weak": 1101,
+        "correct_gapFilled": 100,
+        "goldSourceWords": 2290,
+        "goldSourceUnseen": 227,
+        "targetUnseen": 178,
+        "targetKnown": 2022,
+        "missedPartial": 1327,
+        "phraseEdge": 471,
+        "frequentTarget": 2048,
+        "unseenSource_frequent": 249,
+        "neverAligned_frequent": 36,
+        "pairUnknown_frequent": 490,
+        "belowCutoff_frequent": 91,
+        "lostOther_frequent": 1182
+      }
+    },
+    "fa_glt_NT": {
+      "testBook": "jas",
+      "testVerses": 107,
+      "goldLinks": 2809,
+      "correct": 992,
+      "wrong": 219,
+      "missed": 1817,
+      "matchScorePct": 27.5,
+      "missedPct": {
+        "unseenSource": 26.7,
+        "neverAligned": 2.8,
+        "pairUnknown": 46.6,
+        "belowCutoff": 8.4,
+        "lostOther": 15.6
+      },
+      "wrongPct": {
+        "sourceUnaligned": 0,
+        "extraWord": 38.8,
+        "nearby": 21.9,
+        "far": 39.3
+      },
+      "precisionByKind": {
+        "confident": {
+          "links": 528,
+          "precision": 87.9
+        },
+        "weak": {
+          "links": 524,
+          "precision": 80.3
+        },
+        "gapFilled": {
+          "links": 159,
+          "precision": 67.3
+        }
+      },
+      "goldSourceUnseenPct": 17.2,
+      "pairUnknownTargetUnseenPct": 16.4,
+      "missedPartialPct": 13.4,
+      "phraseEdgePct": 7.5,
+      "frequentTargetPct": 29.7,
+      "frequentWithinKindPct": {
+        "unseenSource": 23.9,
+        "neverAligned": 18,
+        "pairUnknown": 22.7,
+        "belowCutoff": 39.9,
+        "lostOther": 57.2
+      },
+      "raw": {
+        "goldLinks": 2809,
+        "correct": 992,
+        "predLinks": 1211,
+        "wrong": 219,
+        "unseenSource": 485,
+        "neverAligned": 50,
+        "pairUnknown": 846,
+        "belowCutoff": 153,
+        "lostOther": 283,
+        "sourceUnaligned": 0,
+        "extraWord": 85,
+        "nearby": 48,
+        "far": 86,
+        "wrong_confident": 64,
+        "wrong_weak": 103,
+        "wrong_gapFilled": 52,
+        "correct_confident": 464,
+        "correct_weak": 421,
+        "correct_gapFilled": 107,
+        "goldSourceWords": 1725,
+        "goldSourceUnseen": 297,
+        "targetUnseen": 139,
+        "targetKnown": 707,
+        "missedPartial": 243,
+        "phraseEdge": 136,
+        "frequentTarget": 540,
+        "unseenSource_frequent": 116,
+        "neverAligned_frequent": 9,
+        "pairUnknown_frequent": 192,
+        "belowCutoff_frequent": 61,
+        "lostOther_frequent": 162
+      }
+    },
+    "gu_glt_NT": {
+      "testBook": "1co",
+      "testVerses": 150,
+      "goldLinks": 4037,
+      "correct": 974,
+      "wrong": 282,
+      "missed": 3063,
+      "matchScorePct": 17.1,
+      "missedPct": {
+        "unseenSource": 14.7,
+        "neverAligned": 5.1,
+        "pairUnknown": 57.7,
+        "belowCutoff": 7.6,
+        "lostOther": 14.9
+      },
+      "wrongPct": {
+        "sourceUnaligned": 0,
+        "extraWord": 20.9,
+        "nearby": 23.8,
+        "far": 55.3
+      },
+      "precisionByKind": {
+        "confident": {
+          "links": 438,
+          "precision": 86.5
+        },
+        "weak": {
+          "links": 666,
+          "precision": 79.6
+        },
+        "gapFilled": {
+          "links": 152,
+          "precision": 42.8
+        }
+      },
+      "goldSourceUnseenPct": 10.1,
+      "pairUnknownTargetUnseenPct": 24.3,
+      "missedPartialPct": 12.7,
+      "phraseEdgePct": 6,
+      "frequentTargetPct": 18.4,
+      "frequentWithinKindPct": {
+        "unseenSource": 14.4,
+        "neverAligned": 11.6,
+        "pairUnknown": 14.8,
+        "belowCutoff": 16.2,
+        "lostOther": 39.6
+      },
+      "raw": {
+        "goldLinks": 4037,
+        "correct": 974,
+        "predLinks": 1256,
+        "wrong": 282,
+        "unseenSource": 450,
+        "neverAligned": 155,
+        "pairUnknown": 1767,
+        "belowCutoff": 234,
+        "lostOther": 457,
+        "sourceUnaligned": 0,
+        "extraWord": 59,
+        "nearby": 67,
+        "far": 156,
+        "wrong_confident": 59,
+        "wrong_weak": 136,
+        "wrong_gapFilled": 87,
+        "correct_confident": 379,
+        "correct_weak": 530,
+        "correct_gapFilled": 65,
+        "goldSourceWords": 2283,
+        "goldSourceUnseen": 230,
+        "targetUnseen": 430,
+        "targetKnown": 1337,
+        "missedPartial": 388,
+        "phraseEdge": 183,
+        "frequentTarget": 563,
+        "unseenSource_frequent": 65,
+        "neverAligned_frequent": 18,
+        "pairUnknown_frequent": 261,
+        "belowCutoff_frequent": 38,
+        "lostOther_frequent": 181
+      }
+    },
+    "hi_glt_NT": {
+      "testBook": "heb",
+      "testVerses": 150,
+      "goldLinks": 5475,
+      "correct": 1679,
+      "wrong": 580,
+      "missed": 3796,
+      "matchScorePct": 20.1,
+      "missedPct": {
+        "unseenSource": 15.8,
+        "neverAligned": 0.6,
+        "pairUnknown": 50.3,
+        "belowCutoff": 4.2,
+        "lostOther": 29.1
+      },
+      "wrongPct": {
+        "sourceUnaligned": 0,
+        "extraWord": 22.9,
+        "nearby": 17.2,
+        "far": 59.8
+      },
+      "precisionByKind": {
+        "confident": {
+          "links": 951,
+          "precision": 87.9
+        },
+        "weak": {
+          "links": 1053,
+          "precision": 70.8
+        },
+        "gapFilled": {
+          "links": 255,
+          "precision": 38
+        }
+      },
+      "goldSourceUnseenPct": 10.4,
+      "pairUnknownTargetUnseenPct": 7.2,
+      "missedPartialPct": 32.1,
+      "phraseEdgePct": 17.4,
+      "frequentTargetPct": 34,
+      "frequentWithinKindPct": {
+        "unseenSource": 28.5,
+        "neverAligned": 41.7,
+        "pairUnknown": 24.5,
+        "belowCutoff": 35,
+        "lostOther": 53.1
+      },
+      "raw": {
+        "goldLinks": 5475,
+        "correct": 1679,
+        "predLinks": 2259,
+        "wrong": 580,
+        "unseenSource": 601,
+        "neverAligned": 24,
+        "pairUnknown": 1908,
+        "belowCutoff": 160,
+        "lostOther": 1103,
+        "sourceUnaligned": 0,
+        "extraWord": 133,
+        "nearby": 100,
+        "far": 347,
+        "wrong_confident": 115,
+        "wrong_weak": 307,
+        "wrong_gapFilled": 158,
+        "correct_confident": 836,
+        "correct_weak": 746,
+        "correct_gapFilled": 97,
+        "goldSourceWords": 2421,
+        "goldSourceUnseen": 252,
+        "targetUnseen": 137,
+        "targetKnown": 1771,
+        "missedPartial": 1219,
+        "phraseEdge": 659,
+        "frequentTarget": 1290,
+        "unseenSource_frequent": 171,
+        "neverAligned_frequent": 10,
+        "pairUnknown_frequent": 467,
+        "belowCutoff_frequent": 56,
+        "lostOther_frequent": 586
+      }
+    },
+    "ne_glt_NT": {
+      "testBook": "1jn",
+      "testVerses": 105,
+      "goldLinks": 2636,
+      "correct": 793,
+      "wrong": 392,
+      "missed": 1843,
+      "matchScorePct": 15.2,
+      "missedPct": {
+        "unseenSource": 7.4,
+        "neverAligned": 1,
+        "pairUnknown": 63.9,
+        "belowCutoff": 9.1,
+        "lostOther": 18.6
+      },
+      "wrongPct": {
+        "sourceUnaligned": 0.5,
+        "extraWord": 15.3,
+        "nearby": 31.1,
+        "far": 53.1
+      },
+      "precisionByKind": {
+        "confident": {
+          "links": 420,
+          "precision": 76.9
+        },
+        "weak": {
+          "links": 620,
+          "precision": 68.4
+        },
+        "gapFilled": {
+          "links": 145,
+          "precision": 31.7
+        }
+      },
+      "goldSourceUnseenPct": 4.1,
+      "pairUnknownTargetUnseenPct": 16.4,
+      "missedPartialPct": 6,
+      "phraseEdgePct": 4.5,
+      "frequentTargetPct": 16.5,
+      "frequentWithinKindPct": {
+        "unseenSource": 9.5,
+        "neverAligned": 5.3,
+        "pairUnknown": 16.5,
+        "belowCutoff": 15,
+        "lostOther": 21
+      },
+      "raw": {
+        "goldLinks": 2636,
+        "correct": 793,
+        "predLinks": 1185,
+        "wrong": 392,
+        "unseenSource": 137,
+        "neverAligned": 19,
+        "pairUnknown": 1177,
+        "belowCutoff": 167,
+        "lostOther": 343,
+        "sourceUnaligned": 2,
+        "extraWord": 60,
+        "nearby": 122,
+        "far": 208,
+        "wrong_confident": 97,
+        "wrong_weak": 196,
+        "wrong_gapFilled": 99,
+        "correct_confident": 323,
+        "correct_weak": 424,
+        "correct_gapFilled": 46,
+        "goldSourceWords": 2135,
+        "goldSourceUnseen": 88,
+        "targetUnseen": 193,
+        "targetKnown": 984,
+        "missedPartial": 110,
+        "phraseEdge": 83,
+        "frequentTarget": 305,
+        "unseenSource_frequent": 13,
+        "neverAligned_frequent": 1,
+        "pairUnknown_frequent": 194,
+        "belowCutoff_frequent": 25,
+        "lostOther_frequent": 72
+      }
+    },
+    "or_glt_NT": {
+      "testBook": "eph",
+      "testVerses": 150,
+      "goldLinks": 3064,
+      "correct": 857,
+      "wrong": 337,
+      "missed": 2207,
+      "matchScorePct": 17,
+      "missedPct": {
+        "unseenSource": 14.6,
+        "neverAligned": 1.9,
+        "pairUnknown": 55.6,
+        "belowCutoff": 10,
+        "lostOther": 18
+      },
+      "wrongPct": {
+        "sourceUnaligned": 0,
+        "extraWord": 16.3,
+        "nearby": 25.2,
+        "far": 58.5
+      },
+      "precisionByKind": {
+        "confident": {
+          "links": 402,
+          "precision": 86.6
+        },
+        "weak": {
+          "links": 662,
+          "precision": 72.5
+        },
+        "gapFilled": {
+          "links": 130,
+          "precision": 22.3
+        }
+      },
+      "goldSourceUnseenPct": 8.2,
+      "pairUnknownTargetUnseenPct": 21.3,
+      "missedPartialPct": 6.3,
+      "phraseEdgePct": 3.9,
+      "frequentTargetPct": 10.1,
+      "frequentWithinKindPct": {
+        "unseenSource": 10.2,
+        "neverAligned": 4.9,
+        "pairUnknown": 6.2,
+        "belowCutoff": 10,
+        "lostOther": 22.7
+      },
+      "raw": {
+        "goldLinks": 3064,
+        "correct": 857,
+        "predLinks": 1194,
+        "wrong": 337,
+        "unseenSource": 322,
+        "neverAligned": 41,
+        "pairUnknown": 1226,
+        "belowCutoff": 221,
+        "lostOther": 397,
+        "sourceUnaligned": 0,
+        "extraWord": 55,
+        "nearby": 85,
+        "far": 197,
+        "wrong_confident": 54,
+        "wrong_weak": 182,
+        "wrong_gapFilled": 101,
+        "correct_confident": 348,
+        "correct_weak": 480,
+        "correct_gapFilled": 29,
+        "goldSourceWords": 2317,
+        "goldSourceUnseen": 189,
+        "targetUnseen": 261,
+        "targetKnown": 965,
+        "missedPartial": 140,
+        "phraseEdge": 85,
+        "frequentTarget": 223,
+        "unseenSource_frequent": 33,
+        "neverAligned_frequent": 2,
+        "pairUnknown_frequent": 76,
+        "belowCutoff_frequent": 22,
+        "lostOther_frequent": 90
+      }
+    },
+    "ta_irv_NT": {
+      "testBook": "jhn",
+      "testVerses": 119,
+      "goldLinks": 1597,
+      "correct": 349,
+      "wrong": 112,
+      "missed": 1248,
+      "matchScorePct": 14.8,
+      "missedPct": {
+        "unseenSource": 3.3,
+        "neverAligned": 1.2,
+        "pairUnknown": 45.4,
+        "belowCutoff": 26.5,
+        "lostOther": 23.6
+      },
+      "wrongPct": {
+        "sourceUnaligned": 39.3,
+        "extraWord": 15.2,
+        "nearby": 18.8,
+        "far": 26.8
+      },
+      "precisionByKind": {
+        "confident": {
+          "links": 96,
+          "precision": 91.7
+        },
+        "weak": {
+          "links": 318,
+          "precision": 78.6
+        },
+        "gapFilled": {
+          "links": 47,
+          "precision": 23.4
+        }
+      },
+      "goldSourceUnseenPct": 2.4,
+      "pairUnknownTargetUnseenPct": 46.9,
+      "missedPartialPct": 2.7,
+      "phraseEdgePct": 0.7,
+      "frequentTargetPct": 10.4,
+      "frequentWithinKindPct": {
+        "unseenSource": 2.4,
+        "neverAligned": 0,
+        "pairUnknown": 2.6,
+        "belowCutoff": 15.1,
+        "lostOther": 21.8
+      },
+      "raw": {
+        "goldLinks": 1597,
+        "correct": 349,
+        "predLinks": 461,
+        "wrong": 112,
+        "unseenSource": 41,
+        "neverAligned": 15,
+        "pairUnknown": 567,
+        "belowCutoff": 331,
+        "lostOther": 294,
+        "sourceUnaligned": 44,
+        "extraWord": 17,
+        "nearby": 21,
+        "far": 30,
+        "wrong_confident": 8,
+        "wrong_weak": 68,
+        "wrong_gapFilled": 36,
+        "correct_confident": 88,
+        "correct_weak": 250,
+        "correct_gapFilled": 11,
+        "goldSourceWords": 1465,
+        "goldSourceUnseen": 35,
+        "targetUnseen": 266,
+        "targetKnown": 301,
+        "missedPartial": 34,
+        "phraseEdge": 9,
+        "frequentTarget": 130,
+        "unseenSource_frequent": 1,
+        "neverAligned_frequent": 0,
+        "pairUnknown_frequent": 15,
+        "belowCutoff_frequent": 50,
+        "lostOther_frequent": 64
+      }
+    },
+    "te_glt_NT": {
+      "testBook": "1co",
+      "testVerses": 150,
+      "goldLinks": 3137,
+      "correct": 880,
+      "wrong": 291,
+      "missed": 2257,
+      "matchScorePct": 18.8,
+      "missedPct": {
+        "unseenSource": 15.5,
+        "neverAligned": 1.8,
+        "pairUnknown": 54.4,
+        "belowCutoff": 11.2,
+        "lostOther": 17.1
+      },
+      "wrongPct": {
+        "sourceUnaligned": 0.3,
+        "extraWord": 20.3,
+        "nearby": 24.4,
+        "far": 55
+      },
+      "precisionByKind": {
+        "confident": {
+          "links": 459,
+          "precision": 90.8
+        },
+        "weak": {
+          "links": 534,
+          "precision": 72.3
+        },
+        "gapFilled": {
+          "links": 178,
+          "precision": 43.3
+        }
+      },
+      "goldSourceUnseenPct": 10.2,
+      "pairUnknownTargetUnseenPct": 36.8,
+      "missedPartialPct": 5.2,
+      "phraseEdgePct": 4.1,
+      "frequentTargetPct": 17.2,
+      "frequentWithinKindPct": {
+        "unseenSource": 9.1,
+        "neverAligned": 7.5,
+        "pairUnknown": 14.5,
+        "belowCutoff": 17.8,
+        "lostOther": 33.9
+      },
+      "raw": {
+        "goldLinks": 3137,
+        "correct": 880,
+        "predLinks": 1171,
+        "wrong": 291,
+        "unseenSource": 350,
+        "neverAligned": 40,
+        "pairUnknown": 1227,
+        "belowCutoff": 253,
+        "lostOther": 387,
+        "sourceUnaligned": 1,
+        "extraWord": 59,
+        "nearby": 71,
+        "far": 160,
+        "wrong_confident": 42,
+        "wrong_weak": 148,
+        "wrong_gapFilled": 101,
+        "correct_confident": 417,
+        "correct_weak": 386,
+        "correct_gapFilled": 77,
+        "goldSourceWords": 2386,
+        "goldSourceUnseen": 244,
+        "targetUnseen": 452,
+        "targetKnown": 775,
+        "missedPartial": 117,
+        "phraseEdge": 92,
+        "frequentTarget": 389,
+        "unseenSource_frequent": 32,
+        "neverAligned_frequent": 3,
+        "pairUnknown_frequent": 178,
+        "belowCutoff_frequent": 45,
+        "lostOther_frequent": 131
+      }
+    },
+    "vi_glt_NT": {
+      "testBook": "heb",
+      "testVerses": 150,
+      "goldLinks": 4602,
+      "correct": 2331,
+      "wrong": 390,
+      "missed": 2271,
+      "matchScorePct": 42.2,
+      "missedPct": {
+        "unseenSource": 31.8,
+        "neverAligned": 0,
+        "pairUnknown": 38.2,
+        "belowCutoff": 8.3,
+        "lostOther": 21.7
+      },
+      "wrongPct": {
+        "sourceUnaligned": 10.5,
+        "extraWord": 39.7,
+        "nearby": 7.7,
+        "far": 42.1
+      },
+      "precisionByKind": {
+        "confident": {
+          "links": 1459,
+          "precision": 91.8
+        },
+        "weak": {
+          "links": 1057,
+          "precision": 84.1
+        },
+        "gapFilled": {
+          "links": 205,
+          "precision": 50.2
+        }
+      },
+      "goldSourceUnseenPct": 12.1,
+      "pairUnknownTargetUnseenPct": 2.1,
+      "missedPartialPct": 25.6,
+      "phraseEdgePct": 14,
+      "frequentTargetPct": 26.3,
+      "frequentWithinKindPct": {
+        "unseenSource": 17.2,
+        "neverAligned": 0,
+        "pairUnknown": 20.2,
+        "belowCutoff": 39.4,
+        "lostOther": 45.5
+      },
+      "raw": {
+        "goldLinks": 4602,
+        "correct": 2331,
+        "predLinks": 2721,
+        "wrong": 390,
+        "unseenSource": 723,
+        "neverAligned": 0,
+        "pairUnknown": 868,
+        "belowCutoff": 188,
+        "lostOther": 492,
+        "sourceUnaligned": 41,
+        "extraWord": 155,
+        "nearby": 30,
+        "far": 164,
+        "wrong_confident": 120,
+        "wrong_weak": 168,
+        "wrong_gapFilled": 102,
+        "correct_confident": 1339,
+        "correct_weak": 889,
+        "correct_gapFilled": 103,
+        "goldSourceWords": 2041,
+        "goldSourceUnseen": 246,
+        "targetUnseen": 18,
+        "targetKnown": 850,
+        "missedPartial": 582,
+        "phraseEdge": 319,
+        "frequentTarget": 597,
+        "unseenSource_frequent": 124,
+        "neverAligned_frequent": 0,
+        "pairUnknown_frequent": 175,
+        "belowCutoff_frequent": 74,
+        "lostOther_frequent": 224
+      }
+    }
+  },
+  "totals": {
+    "total": {
+      "goldLinks": 48747,
+      "correct": 16475,
+      "wrong": 4988,
+      "missed": 32272,
+      "matchScorePct": 23.6,
+      "missedPct": {
+        "unseenSource": 17.1,
+        "neverAligned": 2,
+        "pairUnknown": 49,
+        "belowCutoff": 8.1,
+        "lostOther": 23.9
+      },
+      "wrongPct": {
+        "sourceUnaligned": 3.1,
+        "extraWord": 28,
+        "nearby": 18.2,
+        "far": 50.7
+      },
+      "precisionByKind": {
+        "confident": {
+          "links": 8396,
+          "precision": 87.3
+        },
+        "weak": {
+          "links": 10879,
+          "precision": 73.8
+        },
+        "gapFilled": {
+          "links": 2188,
+          "precision": 50.9
+        }
+      },
+      "goldSourceUnseenPct": 10.3,
+      "pairUnknownTargetUnseenPct": 20.9,
+      "missedPartialPct": 17.3,
+      "phraseEdgePct": 9.2,
+      "frequentTargetPct": 25.5,
+      "frequentWithinKindPct": {
+        "unseenSource": 21.8,
+        "neverAligned": 15.3,
+        "pairUnknown": 17.2,
+        "belowCutoff": 22.6,
+        "lostOther": 46.8
+      },
+      "raw": {
+        "goldLinks": 48747,
+        "correct": 16475,
+        "predLinks": 21463,
+        "wrong": 4988,
+        "unseenSource": 5529,
+        "neverAligned": 645,
+        "pairUnknown": 15800,
+        "belowCutoff": 2599,
+        "lostOther": 7699,
+        "sourceUnaligned": 153,
+        "extraWord": 1397,
+        "nearby": 908,
+        "far": 2530,
+        "wrong_confident": 1068,
+        "wrong_weak": 2845,
+        "wrong_gapFilled": 1075,
+        "correct_confident": 7328,
+        "correct_weak": 8034,
+        "correct_gapFilled": 1113,
+        "goldSourceWords": 28224,
+        "goldSourceUnseen": 2893,
+        "targetUnseen": 3303,
+        "targetKnown": 12497,
+        "missedPartial": 5586,
+        "phraseEdge": 2965,
+        "frequentTarget": 8219,
+        "unseenSource_frequent": 1208,
+        "neverAligned_frequent": 99,
+        "pairUnknown_frequent": 2718,
+        "belowCutoff_frequent": 588,
+        "lostOther_frequent": 3606
+      }
+    }
+  }
+}

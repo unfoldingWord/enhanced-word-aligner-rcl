@@ -29,6 +29,12 @@ describe('normalizeTarget', () => {
         expect(normalizeTarget('“Paul')).toBe('paul');
     });
 
+    test('drops Arabic vowel marks and tatweel, and writes alef wasla as alef', () => {
+        expect(normalizeTarget('ٱلْكَلِمَةَ')).toBe('الكلمة');
+        expect(normalizeTarget('كَلِمَةُ')).toBe(normalizeTarget('كلمة'));
+        expect(normalizeTarget('كـلمة')).toBe('كلمة');
+    });
+
     test('joins Devanagari vowel signs typed in two parts', () => {
         expect(normalizeTarget('माेआबकाे')).toBe(normalizeTarget('मोआबको'));
     });
@@ -54,6 +60,21 @@ describe('stem', () => {
 });
 
 describe('LookupSuggester', () => {
+    test('span bonus changes the order, not the reported confidence', () => {
+        const plain = new LookupSuggester({ spanBonus: 0 });
+        const bonus = new LookupSuggester({ spanBonus: 0.6 });
+        for (let n = 0; n < 5; n++) {
+            plain.addVerse(verse1);
+            bonus.addVerse(verse1);
+        }
+        const target = tgt('Paul a servant of God');
+        const bySource = (x: { source: number[] }, y: { source: number[] }) => x.source[0] - y.source[0];
+        const a = plain.suggest(verse1.source, target).sort(bySource);
+        const b = bonus.suggest(verse1.source, target).sort(bySource);
+        expect(b).toEqual(a); // nothing competes here, so the same suggestions and confidences, in another order
+        b.forEach(x => expect(x.confidence).toBeLessThanOrEqual(1));
+    });
+
     test('suggests what it learned, in a new verse', () => {
         const s = new LookupSuggester();
         s.addVerse(verse1);

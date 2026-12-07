@@ -24,6 +24,9 @@ export interface TRefVerse {
     verse: TAlignedVerse;
 }
 
+/** the 6 projects lookup's settings were tuned on; leave them out when judging a change */
+export const TUNING_PROJECTS = ['en_ult_gal_book', 'hi_glt_heb_book', 'ta_irv_heb_book', 'es-419_glt_est_book', 'ne_glt_rut_book', 'fa_glt_jas_book'];
+
 export function listProjects(): string[] {
     return fs.readdirSync(TRAINING_DATA_DIR)
         .filter(f => f.endsWith('.json') && f !== 'index.json')
@@ -106,6 +109,40 @@ export function alignedVerses(project: string): TRefVerse[] {
     return Object.entries(data.verses)
         .filter(([, verse]) => verse.alignments.length)
         .map(([ref, verse]) => ({ project, bookId: data.bookId, ref, verse }));
+}
+
+/** sort key for a chapter:verse reference; "front" comes first, a range sorts by its first verse */
+export function refOrder(ref: string): [number, number] {
+    const [chapter, verse] = ref.split(':');
+    const v = verse === 'front' ? 0 : parseInt(verse, 10);
+    return [parseInt(chapter, 10) || 0, Number.isNaN(v) ? 0 : v];
+}
+
+/** every verse of a project in book order, aligned or not, as a user would meet them */
+export function versesInOrder(project: string): TRefVerse[] {
+    const data = loadProject(project);
+    return Object.entries(data.verses)
+        .map(([ref, verse]) => ({ project, bookId: data.bookId, ref, verse }))
+        .sort((a, b) => {
+            const [ca, va] = refOrder(a.ref);
+            const [cb, vb] = refOrder(b.ref);
+            return ca - cb || va - vb;
+        });
+}
+
+/** a verse usable as an answer key: complete, with reliable word order */
+export function isUsableTestVerse(verse: TAlignedVerse): boolean {
+    return isComplete(verse) && hasReliableOrder(verse);
+}
+
+/**
+ * How many of the book's verses the user has aligned before this one, grouped, so results show how
+ * suggestions improve as the user works through a book.
+ */
+export const STAGES = [[0, 9], [10, 49], [50, 99], [100, 249], [250, Infinity]] as const;
+export function stageLabel(alignedBefore: number): string {
+    const [lo, hi] = STAGES.find(([l, h]) => alignedBefore >= l && alignedBefore <= h)!;
+    return hi === Infinity ? `${lo}+` : `${lo}-${hi}`;
 }
 
 /** test verses usable as an answer key: complete, with reliable word order */

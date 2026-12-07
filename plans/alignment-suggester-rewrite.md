@@ -276,8 +276,186 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
   - try it in the browser (suggestions, train button, page reload, memory use);
   - then drop `getModelMetaData`, `maxComplexity` and `lowMemoryWarning` once WordMap is removed (decision 1).
 
-### Phase 5: Option B as a fallback
-- Add IBM Model 1 in the worker for words the table doesn't have, and measure again.
+### Phase 5: Improve on lookup without making it slow or heavy
+**Goal (decided 2026-12-07):** lookup is now the baseline to beat, not WordMap. Raise its match score without slowing it much or using much more memory, since it has to run in a browser on older computers.
+
+- **Step 1: Find where lookup loses points.** Before building anything, use the book holdout run to sort each missed or wrong link into one of four kinds:
+  - the source word was never seen in the alignment history;
+  - it was seen, but never with this target word;
+  - the right candidate was there but fell below the cutoff or lost in greedy assignment;
+  - a wrong link that was suggested.
+
+  The biggest kind decides what to build. A fallback for unseen words (B or C) only pays off if the first kind is large.
+- **Step 2: If unseen words are the main loss, try option C (co-occurrence, Dice) before option B (IBM Model 1).**
+  - Co-occurrence counts can be added and subtracted per book, so they fit the Phase 3 store. IBM Model 1 can't: its table comes from repeated passes over all the verse text, which the hook no longer keeps.
+  - Option C can learn from verses that aren't aligned yet, including the rest of the current book.
+  - Only suggest a fallback link when its confidence is high enough. Under the match score, a link has to be right more than half the time to help.
+  - Use option B only if C falls short, and then train it in the worker on what the host app has loaded.
+- **Limits for older computers.** These are proposed and not yet agreed. Measure each one with the eval harness, and in Chrome with the CPU slowed 4x:
+  - suggesting takes at most 20 ms per verse (lookup takes about 1 ms now);
+  - building one book's tables takes at most 2 s, and stays off the main thread if it takes longer;
+  - the saved tables grow by no more than 50% (the largest is 14 MB now), and the in-memory heap by no more than 50%;
+  - keep only the top few target words per source word if the co-occurrence table gets too big.
+- **Accept a change** only if it raises the match score on held-out projects (not the 6 tuning projects), stays within these limits, and doesn't lower the score in most language groups.
+
+**Step 1 done 2026-12-07.** Script: `eval/diagnoseLookup.test.ts`. Results: `eval/results/diagnose-lookup-bookHoldout.json`. It uses the book holdout split (13 groups, 1,825 verses) and lookup's current default settings: match score 23.6, 16,475 right links, 4,988 wrong, 32,272 missed. It runs in about 8 seconds.
+- **Missing links cost far more than wrong ones:** 32,272 missed against 4,988 wrong. A new link raises the score if it is right more than half the time.
+- **Why the 32,272 links were missed:**
+
+  | Kind | Share | What it means |
+  |---|---|---|
+  | Source word never seen | 17.1% | No key for it in the history (10.3% of aligned source words) |
+  | Source word never aligned | 2.0% | Seen, but only ever left unaligned |
+  | Pair never seen | 49.0% | Source word aligned before, never to this target word. Of these, 21% of the target words are new to the history, and 79% are known with other source words |
+  | Below the cutoff | 8.1% | Appears when `minConfidence` is 0 |
+  | Lost | 23.9% | Pair known, but still missing with `minConfidence` 0. It lost in greedy assignment or wasn't matched |
+
+  - 25.5% of missed links are to one of the 30 most common target words (English "of", "the", "to"; Hindi के, को, से, में). This varies by language: 34–45% for English and Hindi, 10–13% for Arabic, Odia, Tamil and Bengali. Within the "lost" kind it is 46.8%.
+  - 9.2% of missed links are right next to a correct suggestion for the same source word. Lookup found "the law" or परमेश्वर but not "of the law" or परमेश्वर के द्वारा.
+- **The 4,988 wrong links:** 50.7% are far from the right target, 28.0% are an extra word added to a right suggestion, 18.2% are within 2 words of the right target, and 3.1% are for a source word the answer leaves unaligned.
+- **Precision by kind of suggestion:** confident (≥ 0.2) 87.3%, weak 73.8%, gap-filled 50.9%. Gap filling adds 1,113 right and 1,075 wrong links, a net gain of only 38.
+- **What this means for the next step (inferred from the counts above, not yet tested):**
+  - Unseen source words are not the biggest loss. A fallback for them (option C or B) can win back at most 17% of the missed links. If every one of those links were found with no errors, the score would rise about 11 points; a real fallback will get much less.
+  - 32% of missed links (below the cutoff, or lost) are pairs the history already has. Fixing scoring, assignment and phrase extension needs no new data and little extra memory, so try that first.
+  - "Pair never seen" is the biggest kind. The examples show multi-word target phrases, inflected forms, and context-specific translations. It's not yet clear whether co-occurrence counts would help with these.
+- **Caveat:** these results are for the new-book case. In the app, the current book's aligned verses are in the history too, which probably leaves fewer unseen source words. That hasn't been measured.
+
+**Verse-by-verse test (decided 2026-12-07): the main test for Phase 5 from now on.** It follows how users work: start at the beginning of a book and align one verse at a time.
+- **Method:** go through each book in order. Suggest each verse from the history the user has at that point, score it if it can serve as an answer key (complete, reliable word order), then add its alignments to the history. Two scenarios:
+  - **alone:** the history is only the book's earlier verses (all 59 books);
+  - **with other books:** the group's other books, plus the book's earlier verses (the 54 books whose group has other books).
+
+  Results are also split by how many of the book's verses were aligned before the scored verse. Totals are also given without the 6 tuning projects. Lookup only: WordMap would have to retrain after every verse.
+- **Run:**
+  - `EVAL_SUGGESTERS=1 EVAL_MODE=sequential node --expose-gc node_modules/.bin/jest eval/evalSuggesters.test.ts --coverage=false` (scores, about 1 minute; `eval/results/sequential-lookup.json`);
+  - `EVAL_SUGGESTERS=1 EVAL_MODE=sequential node node_modules/.bin/jest eval/diagnoseLookup.test.ts --coverage=false` (kinds of missed links; `eval/results/diagnose-lookup-sequential.json`).
+- **Baseline (current defaults).** All 54 books with other books, 19,803 scored verses:
+
+  | Verses aligned before | Verses | Alone: score | With other books: score | Alone: unseen source share of misses | With other books: unseen source share |
+  |---|---|---|---|---|---|
+  | 0–9 | 460 | 10.6 | 25.8 | 70.2% | 26.3% |
+  | 10–49 | 1,741 | 21.7 | 29.1 | 45.6% | 18.3% |
+  | 50–99 | 1,713 | 25.6 | 28.8 | | |
+  | 100–249 | 4,045 | 26.0 | 28.0 | | |
+  | 250+ | 11,844 | 36.1 | 36.3 | 17.6% | 11.5% |
+  | **All** | 19,803 | **31.0** | **32.8** | 26.3% | 13.6% |
+
+  - Alone, all 59 books (25,204 verses): 34.7. Without the tuning projects: alone 35.0, with other books 32.8.
+  - With other books scores higher on 46 of 54 books. Other books help most at the start of a book, and the two scenarios are about equal after 250 verses.
+  - Each stage mixes different books: short books never reach 250+. So the stage rows aren't a learning curve for a single book.
+  - **Speed and size:** suggesting takes at most 4.4 ms per verse, adding a verse at most 0.27 ms, and the largest saved table is 8 MB. All are within the Phase 5 limits.
+- **Kinds of missed links:**
+
+  | Kind | Alone | With other books |
+  |---|---|---|
+  | Source word never seen | 26.3% | 13.6% |
+  | Source word never aligned | 3.4% | 1.9% |
+  | Pair never seen | 45.8% | 45.1% |
+  | Below the cutoff | 5.6% | 9.2% |
+  | Lost | 18.9% | 30.2% |
+
+  - With other books: links that are wrong cost 54,295, missed links 285,947. Precision by kind: confident 88.8%, weak 77.5%, gap-filled 56.4%. 33% of wrong links are an extra word added to a right suggestion.
+- **What this means (inferred, not yet tested):**
+  - **With other books:** 39% of missed links are pairs the history already has (below the cutoff, or lost). This is the biggest thing that can be fixed without new data.
+  - **Alone, early in a book:** most misses are source words never seen (70% in the first 10 verses). This is where a co-occurrence fallback could help most. In the app, the host has the whole book's text loaded, including verses not yet aligned, so co-occurrence counts could come from the book's text, not just its alignments. The eval can do the same by counting the test book's source and target text without its alignments.
+
+**Step 2a (2026-12-07): known-pair misses.**
+- **Diagnostic:** `LookupSuggester.getCandidates()` returns every candidate `suggest()` weighs, before assignment. Candidate building moved into a private `collectCandidates`; `suggest()` gave exactly the same match scores before and after that change. `eval/diagnoseLookup.test.ts` now splits the "lost" kind by cause. With other books, as shares of all missed links:
+  - 13.9%: a candidate had the link, but the source word got other target words. In 42% of these the source word got part of its answer, but a shorter phrase: "them" for "of them", "seek" for "do seek", समान for के समान, "con" for "các con". In 63% of those partial cases the missing word went to another source word, often a nearby article. Only 7% were left unused next to the suggestion, where `attachLeftovers` could have added them. So the cause is greedy order, not the attach step;
+  - 6.2%: known at the key level used, but too rare there to start or extend a candidate (below `minWordProb`);
+  - 4.4%: a candidate had the link, but another source word took the target word;
+  - 2.9%: a candidate had it, but neither word was used (overlaps);
+  - 2.8%: known only at a key level the lookup doesn't use for that word (it stops at the most specific level with history).
+- **Tried on the 6 tuning books, verse by verse:**
+
+  | Setting | Alone | With other books |
+  |---|---|---|
+  | current defaults | 27.9 | 33.9 |
+  | `spanBonus` 0.2 | 28.3 | 34.4 |
+  | `spanBonus` 0.6 | 28.4 | 34.9 |
+  | `spanBonus` 1.0 | 28.4 | 35.0 |
+  | a lower threshold for words that only extend a candidate (0.03 or 0.05) | 27.9 | 33.9 |
+
+  - `spanBonus` multiplies a candidate's score by 1 + bonus × (extra target words, up to 3) when ordering candidates.
+  - The lower extend threshold changed nothing, likely because a longer candidate with rare words gets a lower average score and loses to the single word. It was removed.
+- **Check on the 53 books not used for tuning (`spanBonus` 0.6):**
+  - Alone: 35.0 → 35.6. With other books: 32.8 → 33.8.
+  - Recall is up about 1 point, precision is unchanged, and speed is unchanged (at most 4.3 ms per verse).
+  - Better on 40 books, worse on 4 alone and 3 with other books. The biggest drop is Spanish 3 John (-3.6, with other books).
+  - By language group: 18 of 21 better alone, 16 of 17 better with other books.
+  - Book holdout (new-book case): 23.6 → 24.4.
+- **Adopted:** `spanBonus: 0.6` is the default in `DEFAULT_LOOKUP_OPTIONS`. The bonus affects only the order of candidates and the `minConfidence` cutoff; the reported `confidence` stays the plain score (0..1). Results: `eval/results/sequential-lookup-spanBonus.json`.
+- **Still open in the known-pair misses:** source words that get a wholly wrong target, the too-rare kind, and the key level the lookup stops at. The gain so far is about 1 point, a small share of the 39% of missed links that are known pairs.
+
+**Step 2b (2026-12-07): assignment. Tried and not kept.** Settings were tried on the 6 tuning books and checked on the 53 others, verse by verse, against the `spanBonus` 0.6 default (held-out: alone 35.6, with other books 33.8).
+- **Swap improvement after greedy:** an unchosen candidate replaces the chosen ones it overlaps when it is worth more than they are together.
+  - Worth = ranked score: no effect. Greedy already chose every conflicting candidate because it ranked higher, so the sum can't improve.
+  - Worth = ranked score × number of links, with `spanBonus` 0.3: tuning books +0.3 alone and +0.8 with other books. Held-out: +0.2 and +0.2; 27 books better and 19 worse alone, 28 and 16 with other books; language groups 11 better and 8 worse alone, 11 and 6 with other books. Book holdout +0.2. Too small and too mixed to keep.
+- **Where the losses are, by source word** (`bySource` in the diagnostic output, with other books): the Greek article G3588 alone accounts for 11.3% of all missed and wrong links. Lookup finds 22% of its answer links (9,150 right, 31,671 missed). The next source words are far behind: G846 2.9%, G2532 1.9%, G1510 1.7%, H853 1.3%.
+  - 28.2% of all answer links in the data come from alignments with 2 or more source words.
+  - How often the article is grouped with other words in the answers: Arabic 95%, Nepali 94%, Russian 94%, Gujarati 88%, Bengali 82%, Persian 82%, Indonesian 76%, Telugu 74%, Hindi 55%, Odia 54%, English 50%, Tamil 46%, Spanish 26%, Vietnamese 0.2% (Vietnamese leaves 82% unaligned, Tamil 44%).
+  - Lookup only suggests a source group whose exact key it has seen before (for example article + θεός), so it can't apply "the article goes with its noun" to a new noun.
+- **Joining a source word to its neighbor:** this needs counts, per source key, of how often the word is grouped with the word right before or after it.
+  - **Join:** a word with no suggestion joins its neighbor's suggestion.
+  - **Merge:** a word with its own suggestion is merged into its neighbor's.
+  - Join 0.5 on the tuning books: +0.1 alone, +0.5 with other books. Held-out: -0.1 alone, -0.5 with other books; precision down 2 points; 13 of 17 language groups worse with other books, including Arabic (-2.1) and Tamil (-2.4). Book holdout -0.4.
+  - Merge lowered the tuning score at every threshold tried.
+  - Allowing joins only into a neighbor suggestion with confidence ≥ 0.2–0.4: held-out within ±0.1, with more language groups worse than better.
+  - Likely reason (inferred, not checked): joining copies the neighbor's target words to the article, so every wrong neighbor suggestion gains more wrong links.
+- **Removed from the code:** swap, join and merge. Join would also have added two counts to every saved table. `assign()` stays as a plain greedy method. Scores after removal equal the `spanBonus` 0.6 results exactly.
+- **Not yet known:** why lookup misses so many links in grouped answers. A diagnostic should compare recall on links from single-word and multi-word source groups, and show what lookup suggests for each member of an article + noun group.
+
+**Step 2c (2026-12-07): grouped-word check.** This is the group check in `eval/diagnoseLookup.test.ts` (verse by verse; results under `groupTotals`). Figures are with other books, on books not used for tuning; alone is similar.
+- **Links found:**
+  - single-word answers 53.4%, grouped answers 23.7% (2 words 28.4%, 3 or more 13.0%);
+  - grouped answers are 29% of answer links;
+  - lookup had seen the exact group (at any key level) for 56% of grouped answers. It found 40.8% of the links when it had, and 11.0% when it hadn't.
+- **What lookup did with a grouped answer:**
+
+  | Outcome | Share | Links found |
+  |---|---|---|
+  | One suggestion with exactly the group's source words | 17.2% | 88.9% |
+  | All members suggested, but split across suggestions | 12.1% | 31.9% |
+  | Some members suggested, some not | 30.9% | 21.2% |
+  | No member suggested | 39.8% | 0% |
+
+  - Even when the group was in the history: exact 30.4%, split 12.4%, some 30.0%, none 27.1%.
+- **Article + one other word (17,667 pairs):** 36.1% of links found. The article had no suggestion of its own 58.5% of the time, a suggestion inside the answer's target words 27.2%, and one partly outside 14.3%. Its partner had a suggestion inside the answer's target words 55.9% of the time.
+- **Examples (Arabic Luke, Hindi Luke, Russian Titus)** show many groups that were in the history where even the noun got nothing:
+  - Arabic τὸν λόγον → ٱلْكَلِمَةَ, τοῦ Θεοῦ → لِلهِ;
+  - Russian τοῖς ἔργοις → делами, τῇ διδασκαλίᾳ → учительстве.
+
+  In these cases the target word's form is the obstacle, not the grouping. Arabic vowel marks change with grammatical case, and the stem (the first 60% of the letters) misses prefixes such as ٱل, لِ, وَ.
+- **Experiment, not kept in the code:** in `normalizeTarget`, remove the Arabic vowel marks (U+064B–U+065F, U+0670) and tatweel (U+0640), and turn alef wasla (U+0671) into alef.
+  - Arabic, verse by verse: alone 44.9 → 48.6 (5,282 verses), with other books 31.1 → 34.3 (1,455 verses). Every Arabic book improved, and precision didn't change (94.9 → 95.0 alone, 92.6 → 92.3 with other books).
+  - Persian, the other target language in Arabic script (605 of 17,804 target words have these marks): alone 29.4 → 29.6, with other books 33.9 → 34.1.
+  - Arabic wasn't a tuning language. Adopting this means changing `LOOKUP_STORE_VERSION`, because saved tables are keyed by the normalized target words.
+- **What this means (inferred):** a large part of the grouped-word loss, and probably of "pair never seen" (45% of misses), is target words in a form the history has not seen. Better matching of word forms could help every language, not only Arabic. The next measurement: for missed links whose target word is unknown for the source, how often does a known target word for that source share a long common part with it, ignoring prefixes and suffixes?
+
+**Step 2d (2026-12-07): Arabic marks folded; word-form matching measured.**
+- **Adopted:** `normalizeTarget` drops Arabic vowel marks (U+064B–U+065F, U+0670) and tatweel, and writes alef wasla as alef. `LOOKUP_STORE_VERSION` is now 2, so saved tables are rebuilt once from the books the host app loads. Test: `drops Arabic vowel marks...` in `LookupSuggester.test.ts`.
+  - Verse by verse, all books: alone 35.3 → 35.8, with other books 33.9 → 34.0. Without the tuning books: alone 35.6 → 36.1, with other books 33.8 → 34.0.
+  - Only Arabic and Persian books changed, all for the better: Arabic +0.4 to +5.1, Persian +0.1 to +0.4.
+  - Results: `eval/results/sequential-lookup-arabicFold.json`.
+- **Word-form check** (`EVAL_FORMS=1` in `eval/diagnoseLookup.test.ts`; about 4 minutes). Method:
+  - for each source word with history, take each target word in the verse the source was never aligned to, by word or by stem;
+  - find the most similar of the source's 30 most common target words, by the longest run of letters they share (lcs) and lcs over the longer word's length (ratio);
+  - count how often such a pair is an answer link (precision).
+- **Results, books not used for tuning:**
+
+  | Rule | Alone: pairs | Alone: right | Alone: precision | With other books: pairs | With other books: right | With other books: precision |
+  |---|---|---|---|---|---|---|
+  | lcs ≥ 3, ratio ≥ 0.5 | 150,490 | 21,247 | 14.1% | 186,852 | 17,545 | 9.4% |
+  | lcs ≥ 4, ratio ≥ 0.5 | 61,544 | 14,427 | 23.4% | 76,768 | 11,897 | 15.5% |
+  | lcs ≥ 4, ratio ≥ 0.7 | 16,911 | 6,327 | 37.4% | 17,749 | 4,558 | 25.7% |
+  | lcs ≥ 5, ratio ≥ 0.7 | 12,974 | 5,457 | 42.1% | 13,464 | 4,062 | 30.2% |
+  | lcs ≥ 6, ratio ≥ 0.7 | 6,524 | 2,729 | 41.8% | 6,849 | 2,278 | 33.3% |
+
+  - Most answer links of this kind are to target words with no similar known form (lcs < 3).
+  - Even the strictest rules are right less than half the time. A link has to be right more than half the time to raise the score, so these matches can't be suggested on their own.
+  - The "right" links under the strictest rules are 1.5–1.8% of all missed links (4,062 of 265,382 with other books; 5,457 of 307,668 alone). So even perfect use of them would add little.
+  - These precisions are for every (source, target) pair. A real suggester would give each target word to one source word, using position too, so its precision would be somewhat higher. It still has to go far above these figures to help.
+- **What this means:** apart from the Arabic marks, matching similar word forms is not a big lever. The "pair never seen" misses are mostly words that don't resemble the source's known translations: function words and different word choices. Inferred from these counts, not tested by building it.
 
 ### Phase 6: Cleanup
 - Remove `uw-wordmapbooster`, the complexity logic and the model serialization.
@@ -290,4 +468,5 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
 2. **Stored history:** Is it okay to stop storing full USFM history, keeping only the counts? It saves the most memory, but you lose the ability to retrain a different model from the stored data later.
   - answer (2026-11-28): yes, keep only the counts (option 1). Keep them per book, with a format version number. When the format changes, throw the table away and rebuild it from the books the host app loads next; the host app holds the real USFM, so the hook's copy is only a cache.
 3. **Accuracy vs. stability:** What's the minimum accuracy, or how much drop from WordMap is acceptable, in exchange for no crashes?
+  - answer (2026-12-07): lookup is an overall improvement over WordMap, so WordMap is no longer the bar. Improve on lookup instead (Phase 5), without making it slower or heavier on older computers running in a browser.
   - answer: skip this, we will evaluate later

@@ -60,6 +60,12 @@ export interface TLookupSuggesterOptions {
     fillGaps: boolean;
     /** confidence given to gap-filled suggestions */
     gapConfidence: number;
+    /**
+     * bonus per extra target word in a candidate (up to 3) when ordering candidates, so a whole phrase
+     * ("of them") can win over a shorter one ("them") whose missing word another source word would then
+     * take. It changes the order and the minConfidence cutoff, not the reported confidence (0 turns it off)
+     */
+    spanBonus: number;
 }
 
 export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions = {
@@ -78,6 +84,7 @@ export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions = {
     minAttachProb: 0.02,
     fillGaps: true,
     gapConfidence: 0.05,
+    spanBonus: 0.6,
 };
 
 const LEVELS = 4;
@@ -92,6 +99,10 @@ export function normalizeTarget(text: string): string {
         .replace(/\u093e\u0947/g, '\u094b')
         .replace(/\u093e\u0948/g, '\u094c')
         .replace(/\u0905\u093e/g, '\u0906')
+        // Arabic script: vowel marks change with grammatical case (كَلِمَةَ, كَلِمَةُ), so drop them and the
+        // tatweel, and write alef wasla as plain alef
+        .replace(/[\u064b-\u065f\u0670\u0640]/g, '')
+        .replace(/\u0671/g, '\u0627')
         .replace(/^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, '');
 }
 
@@ -120,6 +131,8 @@ interface TCandidate {
     source: number[];
     target: number[];
     score: number;
+    /** score used to order candidates and for the minConfidence cutoff: score with the span bonus */
+    rank?: number;
     /** source key the candidate was made from */
     key: string;
 }
@@ -271,6 +284,54 @@ export class LookupSuggester implements ISuggesterEngine {
         const usedSource = new Set(manual.flatMap(a => a[0]));
         const usedTarget = new Set(manual.flatMap(a => a[1]));
         const normTarget = target.map(t => normalizeTarget(t.text));
+        const candidates = this.collectCandidates(source, normTarget, usedSource, usedTarget);
+
+        const chosen = this.assign(candidates, usedSource, usedTarget);
+        if (o.minAttachProb > 0) this.attachLeftovers(chosen, source, normTarget, usedTarget);
+        if (o.fillGaps) this.fillGaps(chosen, source.length, normTarget.length, usedSource, usedTarget);
+        return chosen.map(c => ({
+            source: c.source,
+            target: [...c.target].sort((a, b) => a - b),
+            confidence: c.score,
+        }));
+    }
+
+    /**
+     * Picks candidates so no word is used twice: greedy, best first. (Improving on this by swaps was tried
+     * and not kept; see plans/alignment-suggester-rewrite.md, Phase 5 step 2b.)
+     * @param usedSource - source words already taken (manual alignments); chosen words are added
+     * @param usedTarget - target words already taken (manual alignments); chosen words are added
+     */
+    private assign(candidates: TCandidate[], usedSource: Set<number>, usedTarget: Set<number>): TCandidate[] {
+        const o = this.options;
+        const chosen: TCandidate[] = [];
+        for (const c of candidates) {
+            if ((c.rank ?? c.score) < o.minConfidence) break;
+            if (c.source.some(i => usedSource.has(i)) || c.target.some(i => usedTarget.has(i))) continue;
+            c.source.forEach(i => usedSource.add(i));
+            c.target.forEach(i => usedTarget.add(i));
+            chosen.push({ ...c, target: [...c.target] });
+        }
+        return chosen;
+    }
+
+    /**
+     * every candidate suggest() would weigh for a verse, best first, before assignment (for diagnostics)
+     * @returns candidates with the key level they were made from (0 strong .. 3 surface)
+     */
+    getCandidates(source: TSourceToken[], target: TTargetToken[], manual: TIndexAlignment[] = [])
+        : (TScoredAlignment & { level: number })[] {
+        const usedSource = new Set(manual.flatMap(a => a[0]));
+        const usedTarget = new Set(manual.flatMap(a => a[1]));
+        return this.collectCandidates(source, target.map(t => normalizeTarget(t.text)), usedSource, usedTarget)
+            .map(c => ({ source: c.source, target: c.target, confidence: c.score, level: parseInt(c.key, 10) }));
+    }
+
+    /** looks up every source word and group, and returns the scored candidates, best first */
+    private collectCandidates(
+        source: TSourceToken[], normTarget: string[], usedSource: Set<number>, usedTarget: Set<number>,
+    ): TCandidate[] {
+        const o = this.options;
         const candidates: TCandidate[] = [];
 
         // source groups to look up: single words, and nearby words seen grouped in the history
@@ -315,7 +376,7 @@ export class LookupSuggester implements ISuggesterEngine {
                     if (!matches.length) continue;
                     const prob = Math.min(1, count / denom) * o.levelWeights[level];
                     matches.forEach((match, ordinal) => {
-                        let score = prob * this.positionScore(group, match, source.length, target.length);
+                        let score = prob * this.positionScore(group, match, source.length, normTarget.length);
                         // when the word and the phrase occur equally often, pair them in order
                         if (matches.length > 1 && matches.length === first.occurrences && ordinal + 1 !== first.occurrence) {
                             score *= o.occurrenceMismatch;
@@ -328,23 +389,10 @@ export class LookupSuggester implements ISuggesterEngine {
             }
         }
 
-        // greedy assignment, best first, no word reused
-        candidates.sort((a, b) => b.score - a.score || b.source.length - a.source.length);
-        const chosen: TCandidate[] = [];
-        for (const c of candidates) {
-            if (c.score < o.minConfidence) break;
-            if (c.source.some(i => usedSource.has(i)) || c.target.some(i => usedTarget.has(i))) continue;
-            c.source.forEach(i => usedSource.add(i));
-            c.target.forEach(i => usedTarget.add(i));
-            chosen.push({ ...c, target: [...c.target] });
-        }
-        if (o.minAttachProb > 0) this.attachLeftovers(chosen, source, normTarget, usedTarget);
-        if (o.fillGaps) this.fillGaps(chosen, source.length, normTarget.length, usedSource, usedTarget);
-        return chosen.map(c => ({
-            source: c.source,
-            target: [...c.target].sort((a, b) => a - b),
-            confidence: c.score,
-        }));
+        // the bonus orders candidates; the reported confidence stays the plain score (0..1)
+        for (const c of candidates) c.rank = c.score * (1 + o.spanBonus * Math.min(3, c.target.length - 1));
+        candidates.sort((a, b) => b.rank! - a.rank! || b.source.length - a.source.length);
+        return candidates;
     }
 
     /** probability that the target word goes with this source group, from its words or its morphology */

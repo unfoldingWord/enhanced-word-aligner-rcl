@@ -18,12 +18,13 @@ import fs from 'fs';
 import path from 'path';
 import { DEFAULT_LOOKUP_OPTIONS, LookupSuggester } from '../src/suggester/LookupSuggester';
 import { TIndexAlignment } from '../src/suggester/types';
-import { addScores, emptyScore, otherProjectsVerses, scoreVerse, splitProject, summarize, TRefVerse, TScore } from './evalUtils';
+import {
+    addScores, emptyScore, otherProjectsVerses, scoreVerse, splitProject, summarize, TRefVerse, TScore, TUNING_PROJECTS,
+} from './evalUtils';
 
 const env = process.env;
 const run = env.EVAL_TUNE ? describe : describe.skip;
 
-export const TUNING_PROJECTS = ['en_ult_gal_book', 'hi_glt_heb_book', 'ta_irv_heb_book', 'es-419_glt_est_book', 'ne_glt_rut_book', 'fa_glt_jas_book'];
 
 /** every combination of the listed values */
 function grid(axes: { [k: string]: any[] }): any[] {
