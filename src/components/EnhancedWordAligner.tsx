@@ -403,17 +403,36 @@ export const EnhancedWordAligner: React.FC<EnhancedWordAlignerProps> = (
      * 
      * Here the translation memory is in raw form per book - aligned USFM for
      * target language and USFM for source language. `loadTranslationMemory`
-     * will extract source and target language text pairs that are used for
-     * training the alignment model.
-     * 
-     * When addTranslationMemory changes, it's loaded into the alignment system.
-     * 
+     * saves new counts for the books whose aligned USFM changed.
+     *
+     * When addTranslationMemory changes, it's loaded only if suggestions aren't
+     * disabled and doAutoLoadCachedTraining or doAutoTraining is on (the hook's
+     * saved settings and host config, read with getLatestSetting).
+     *
      * @effect Loads translation memory data when it changes
      */
     useEffect(() => {
-        if (addTranslationMemory) {
-            loadTranslationMemory(addTranslationMemory)
+        if (!addTranslationMemory) {
+            return;
         }
+        let cancelled = false;
+        // same gate as the hook's startup: don't count alignments when suggestions are off or auto-loading isn't enabled
+        getLatestSetting().then(settings => {
+            const config = settings?.config;
+            const autoLoad = !config?.disableSuggestions && (config?.doAutoTraining || config?.doAutoLoadCachedTraining);
+            if (cancelled) {
+                return;
+            }
+            if (autoLoad) {
+                return loadTranslationMemory(addTranslationMemory);
+            }
+            console.log(`EnhancedWordAligner - translation memory changed, not loaded: ${config?.disableSuggestions ? 'suggestions disabled' : 'auto-load off'}`);
+        }).catch(error => {
+            console.error('EnhancedWordAligner - Error loading translation memory:', error);
+        });
+        return () => {
+            cancelled = true;
+        };
     },[addTranslationMemory]);
 
     const suggester_ = getSuggester(); // TRICKY: hack for race condition when suggester has not yet been updated, always get the recent suggester
