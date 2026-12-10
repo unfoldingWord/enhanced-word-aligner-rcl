@@ -25,6 +25,11 @@ yarn pack-next       # bump prerelease version, compile, and yarn pack for local
 Things to know about the tooling (checked against the config files):
 - Unit tests are in `src/**/__tests__/` (`src/__tests__/fixtures/` holds fixture data: alignments, full-book translation memories, bibles, lexicons). `jest.config.js` maps the `@/` alias. `src/shared/__tests__` uses `fake-indexeddb`.
 - `eval/` holds the evaluation harness (skipped by `yarn test` unless its env var is set, see each file's header). It scores suggesters on `trainingData/`.
+  - The main test is verse by verse: `EVAL_SUGGESTERS=1 EVAL_MODE=sequential EVAL_COOC=1 node --expose-gc node_modules/.bin/jest eval/evalSuggesters.test.ts --coverage=false` (about 1 minute). `EVAL_MANUAL=0.5` gives half of each verse's answer alignments to the suggester as the user's own, closer to how the app is tested. `eval/diagnoseLookup.test.ts` sorts missed and wrong links by cause.
+  - The current baseline is named in `plans/alignment-suggester-rewrite.md`. Before a change, run the eval at the unchanged code first and compare. Don't stash or edit `src` while eval runs are starting: ts-jest compiles at startup, so a run can pick up the wrong code.
+  - A verse is a test verse only if it is complete and has reliable word order (`isComplete`, `isUsableTestVerse` in `eval/evalUtils.ts`). Punctuation tokens may stay unaligned: Bengali texts write the danda as ৷ (U+09F7), which the lexer keeps as a word.
+  - Don't change `trainingData/` to fix test verses. It records what translationCore showed; unaligned words in it are real gaps left by translators.
+- `spreadsheets/training-data.xlsx` (books by language and testament, groups, the book holdout split) is built by `python scripts/training_data_sheet.py`, which needs `openpyxl`. It repeats `pickTestBook`, `groupKey`, `TUNING_PROJECTS` and the test-verse rule from `eval/`; change it when they change.
 - `eslint.config.js` is a flat config that imports `eslint-plugin-react-refresh` and `typescript-eslint`. `package.json` has `typescript-eslint` but pins `eslint` to `^7` and does not list `eslint-plugin-react-refresh`. Expect `yarn lint` to need fixing before it runs.
 - `vite.config.ts` and `src/pages/*` (Next-style pages that import a missing `components/App`) are leftovers. They are not part of the build or publish path.
 - Publishing uses babel (`babel.config.js`), not tsc or vite. `tsconfig.json` has `strict: false` and `noImplicitAny: false`.
@@ -51,6 +56,7 @@ How the pieces fit:
    - saves settings per group; only `disableSuggestions` and `lookupOptions` are saved (`makeConfig`), the rest come from the host config.
    - on first load of a group, migrates 1.x alignment history (`memory_<group>`) to counts, then deletes the 1.x data (`memory_<group>`, `Tmodel_<group>_*`).
 3. **Types** shared across the library are in `src/common/types.ts` and `src/common/classes.ts`.
+4. **Locale strings:** components call the host app's `translate` prop. `src/common/locales.json` is the library's English list, but host apps keep their own copy: gateway-edit's is `src/common/translation.json` (a flat key list). When you add or rename a key here, add it there too, or the app logs `Translation missing for key: ...`. `ModelInfoDialog` falls back to English text for newer keys, but the warning still shows.
 
 Components in `src/components/`: `EnhancedWordAligner` (the aligner plus suggestions), `EnhancedWordAlignerPane`, `EnhancedWordAlignmentTool` / `EnhancedWordAlignmentToolSub` (the full tool used in the demo), `ModelInfoDialog` (books used for suggestions, verse counts, settings).
 
