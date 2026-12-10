@@ -268,6 +268,10 @@ export const EnhancedWordAligner: React.FC<EnhancedWordAlignerProps> = (
     } = alignmentSuggestionsManage;
 
     useEffect(() => {
+        // on close the host clears contextId, so the suggester is gone before trainingComplete is reset
+        if (!showDialog || !contextId) {
+            return;
+        }
         if (trainingComplete) {
             if (!suggester) {
                 console.log(`EnhancedWordAligner - Training complete but suggester is missing`);
