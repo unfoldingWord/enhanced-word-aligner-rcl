@@ -112,6 +112,24 @@ describe('LookupSuggester', () => {
         expect(copy.suggest(verse1.source, verse1.target)).toEqual(s.suggest(verse1.source, verse1.target));
     });
 
+    test('gap filling stops at the user\'s alignments and skips stray words elsewhere', () => {
+        // 1 Samuel 1:1 ending: "the son of Zuph an Ephraimite"; the user aligned "son of" and "Zuph" but
+        // left "the" unaligned. The last word should get "an Ephraimite", not "the ... an Ephraimite".
+        const son = src('בֶן', 'H1121a', 'בֵּן');
+        const zuph = src('צוּף', 'H6689', 'צוּף');
+        const ephraimite = src('אֶפְרָתִי', 'H0673', 'אֶפְרָתִי');
+        const result = new LookupSuggester().suggest([son, zuph, ephraimite], tgt('the son of Zuph an Ephraimite'),
+            [[[0], [1, 2]], [[1], [3]]]);
+        expect(result).toEqual([{ source: [2], target: [4, 5], confidence: 0.05 }]);
+    });
+
+    test('gap filling takes only target words next to each other', () => {
+        // the user's alignments cross: the gap for source word 1 is target words 1-4, and 2 is taken
+        const words = ['a', 'b', 'c', 'd'].map((w, i) => src(w, `H000${i}`, w));
+        const result = new LookupSuggester().suggest(words, tgt('w x y z v u'), [[[0], [0]], [[3], [2]], [[2], [5]]]);
+        expect(result).toEqual([]);
+    });
+
     test('returns nothing without history', () => {
         expect(new LookupSuggester().suggest(verse1.source, verse1.target)).toEqual([]);
     });

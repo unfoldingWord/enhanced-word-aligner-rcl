@@ -54,8 +54,9 @@ export interface TLookupSuggesterOptions {
      */
     minAttachProb: number;
     /**
-     * after attaching leftovers, a single unaligned source word between two suggestions is aligned to
-     * the 1-3 unaligned target words between their targets, when the order agrees (false turns it off)
+     * after attaching leftovers, a single unaligned source word between two alignments (suggested or the
+     * user's) is aligned to the 1-3 unaligned target words between their targets, when the order agrees
+     * and those words are next to each other (false turns it off)
      */
     fillGaps: boolean;
     /** confidence given to gap-filled suggestions */
@@ -288,7 +289,7 @@ export class LookupSuggester implements ISuggesterEngine {
 
         const chosen = this.assign(candidates, usedSource, usedTarget);
         if (o.minAttachProb > 0) this.attachLeftovers(chosen, source, normTarget, usedTarget);
-        if (o.fillGaps) this.fillGaps(chosen, source.length, normTarget.length, usedSource, usedTarget);
+        if (o.fillGaps) this.fillGaps(chosen, manual, source.length, normTarget.length, usedSource, usedTarget);
         return chosen.map(c => ({
             source: c.source,
             target: [...c.target].sort((a, b) => a - b),
@@ -421,10 +422,15 @@ export class LookupSuggester implements ISuggesterEngine {
 
     /**
      * aligns a single unaligned source word to the unaligned target words in the matching gap between
-     * two neighboring suggestions (or a verse edge), when source and target order agree
+     * two neighboring alignments (or a verse edge), when source and target order agree and those target
+     * words are next to each other. The user's own alignments bound gaps as suggestions do, so a gap
+     * can't reach past them to stray words elsewhere in the verse (e.g. a "the" left out of "the son of").
      */
-    private fillGaps(chosen: TCandidate[], nSource: number, nTarget: number, usedSource: Set<number>, usedTarget: Set<number>) {
-        const anchors = [...chosen].sort((a, b) => Math.min(...a.source) - Math.min(...b.source));
+    private fillGaps(chosen: TCandidate[], manual: TIndexAlignment[], nSource: number, nTarget: number,
+        usedSource: Set<number>, usedTarget: Set<number>) {
+        const anchors = [...chosen.map(c => ({ source: c.source, target: c.target })),
+            ...manual.filter(([s, t]) => s.length && t.length).map(([s, t]) => ({ source: s, target: t }))]
+            .sort((a, b) => Math.min(...a.source) - Math.min(...b.source));
         const bounds = [
             { srcEnd: -1, tgtEnd: -1 },
             ...anchors.map(a => ({ srcStart: Math.min(...a.source), srcEnd: Math.max(...a.source),
@@ -440,6 +446,7 @@ export class LookupSuggester implements ISuggesterEngine {
             const tgt: number[] = [];
             for (let j = left.tgtEnd + 1; j < right.tgtStart; j++) if (!usedTarget.has(j)) tgt.push(j);
             if (src.length !== 1 || !tgt.length || tgt.length > 3) continue;
+            if (tgt[tgt.length - 1] - tgt[0] + 1 !== tgt.length) continue; // only words next to each other
             src.forEach(i => usedSource.add(i));
             tgt.forEach(j => usedTarget.add(j));
             chosen.push({ source: src, target: tgt, score: this.options.gapConfidence, key: '' });

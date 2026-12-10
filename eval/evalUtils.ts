@@ -42,11 +42,22 @@ export function loadProject(project: string): TProjectData {
     return cache[project];
 }
 
-/** every target word is aligned, so the verse is a reliable answer key */
+/**
+ * a target token with no letter and no decimal digit. The aligner's lexer keeps some punctuation as
+ * words, such as ৷ (U+09F7), which Bengali texts use as the danda; translators leave it unaligned.
+ */
+export function isPunctuationToken(text: string): boolean {
+    return !/[\p{L}\p{Nd}]/u.test(text);
+}
+
+/**
+ * every target word is aligned, so the verse is a reliable answer key. Punctuation tokens
+ * (isPunctuationToken) may stay unaligned: they're not words the translator had to align.
+ */
 export function isComplete(verse: TAlignedVerse): boolean {
     if (!verse.alignments.length) return false;
     const used = new Set(verse.alignments.flatMap(a => a[1]));
-    return used.size === verse.target.length;
+    return verse.target.every((word, i) => used.has(i) || isPunctuationToken(word.text));
 }
 
 /** word order was found from the bible and the verse text, not guessed from file order */

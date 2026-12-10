@@ -16,6 +16,8 @@
  *   EVAL_TEST_FRACTION  verses mode: share of a project's complete verses held out (default 0.1)
  *   EVAL_MIN_TEST_VERSES  bookHoldout mode: usable verses a test book needs (default 100)
  *   EVAL_OPTIONS    JSON of LookupSuggester options to override
+ *   EVAL_MANUAL     sequential mode: share (0..1) of each verse's answer alignments given to the suggester as
+ *                   the user's own, picked by a hash of the reference; only the rest are scored (default 0)
  *   EVAL_COOC       sequential mode: add the co-occurrence fallback over the book's text; JSON of
  *                   CooccurrenceIndex options to override, or 1 for the defaults
  *   EVAL_OUT        results file (default eval/results/<mode>-<engines>-<time>.json)
@@ -103,6 +105,26 @@ async function runEngine(engine: string, trainSet: TRefVerse[], test: TRefVerse[
     return { info, score };
 }
 
+const manualShare = parseFloat(env.EVAL_MANUAL || '0');
+
+/** EVAL_MANUAL: the answer alignments given as the user's own (by a hash of reference and index), and the rest */
+function splitManual(ref: string, alignments: TIndexAlignment[]): { manual: TIndexAlignment[]; rest: TIndexAlignment[] } {
+    if (manualShare <= 0) return { manual: [], rest: alignments };
+    const manual: TIndexAlignment[] = [];
+    const rest: TIndexAlignment[] = [];
+    alignments.forEach((a, k) => (fnv(`${ref}|${k}`) / 0x100000000 < manualShare ? manual : rest).push(a));
+    return { manual, rest };
+}
+
+function fnv(s: string): number {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+    }
+    return h >>> 0;
+}
+
 /**
  * sequential mode: walks a book in order with the lookup engine
  * @param others - verses of the group's other books, learned first ([] for none)
@@ -133,13 +155,15 @@ function walkBook(project: string, others: TRefVerse[]) {
     for (const v of versesInOrder(project)) {
         if (isUsableTestVerse(v.verse)) {
             start = Date.now();
-            let suggestions = engine.suggest(v.verse.source, v.verse.target);
-            if (cooc) suggestions = cooc.extend(v.verse.source, v.verse.target, suggestions, [], t => !engine.hasHistory(t));
+            const { manual, rest } = splitManual(v.ref, v.verse.alignments);
+            let suggestions = engine.suggest(v.verse.source, v.verse.target, manual);
+            if (cooc) suggestions = cooc.extend(v.verse.source, v.verse.target, suggestions, manual, t => !engine.hasHistory(t));
             const predicted = suggestions.map(a => [a.source, a.target] as TIndexAlignment);
             suggestMs += Date.now() - start;
-            scoreVerse(score, v.verse, predicted);
+            const answer = manual.length ? { ...v.verse, alignments: rest } : v.verse;
+            scoreVerse(score, answer, predicted);
             const stage = stageLabel(alignedBefore);
-            scoreVerse(stages[stage] = stages[stage] || emptyScore(), v.verse, predicted);
+            scoreVerse(stages[stage] = stages[stage] || emptyScore(), answer, predicted);
         }
         if (v.verse.alignments.length) {
             start = Date.now();
@@ -220,7 +244,7 @@ run('evaluate alignment suggesters', () => {
         } else if (mode === 'sequential') {
             if (engines.some(e => e !== 'lookup')) throw new Error('sequential mode runs the lookup engine only');
             const seqScenarios = env.EVAL_SCENARIOS ? scenarios : ['alone', 'withOthers'];
-            Object.assign(results, { scenarios: seqScenarios, tuningProjects: TUNING_PROJECTS, coocOptions, projects: {} });
+            Object.assign(results, { scenarios: seqScenarios, manualShare, tuningProjects: TUNING_PROJECTS, coocOptions, projects: {} });
             const projects = env.EVAL_PROJECTS ? env.EVAL_PROJECTS.split(/\s+/).filter(Boolean) : listProjects();
             const add = (key: string, score: TScore) => { totals[key] = addScores(totals[key] || emptyScore(), score); };
             for (const project of projects) {

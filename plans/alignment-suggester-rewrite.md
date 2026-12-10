@@ -539,6 +539,102 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
     - the dialog showed `maxSourceGroup` 2, and closing it saved the settings in the new form;
     - there were no page errors.
 
+**Version 2.0.1 (2026-12-08, `d160e61`; released 2026-12-09):**
+- **Change:** `EnhancedWordAligner` now loads `addTranslationMemory` only when suggestions aren't disabled and `doAutoTraining` or `doAutoLoadCachedTraining` is on. It reads the settings with `getLatestSetting()`, the same gate the hook uses at startup.
+- **Before:** every change to `addTranslationMemory` made counts, even with suggestions turned off.
+- **When the gate is closed:** the effect logs why and does nothing. If the effect is cancelled while the settings are still being read, nothing is loaded.
+
+## Status and next steps (2026-12-10)
+
+**Done:** the goal of this plan. WordMap and its worker are gone. Suggestions come from per-book count tables, plus the co-occurrence fallback for words with no history. Released as 2.0.1.
+- Best build reported by the user: `2266ef3` (2026-12-07, the co-occurrence fallback), checked in the demo and in the host app. The report was qualitative; no metric was given.
+- Use that commit as the regression baseline for any further change to the suggester.
+
+**Training data overview:** `spreadsheets/training-data.xlsx`, built by `scripts/training_data_sheet.py` (needs `openpyxl`). It lists the 59 books by target language and testament, the 22 groups, and the book holdout split (13 test books).
+- Totals: 32,106 aligned verses, 25,356 usable as test verses (25,204 before the punctuation fix below), 383,205 alignments. These match `trainingData/index.json`.
+- The script's test books and scored verse counts match `eval/results/bookHoldout-wordmap+lookup.json` for all 22 groups.
+- The script repeats the rules of `pickTestBook`, `groupKey` and `TUNING_PROJECTS`. When one of them changes, change the script too.
+
+**Not done:**
+1. **The Phase 5 limits were never agreed or measured in a browser.**
+   - The eval measured suggesting at most 4.4 ms per verse and saved tables up to 8 MB; in memory they take 10–37 MB.
+   - The slowed-CPU check in Chrome (4x) was not run. The slower-computer check before 2.0.0 was by hand, with no measurements.
+2. **Known-pair misses are still the biggest loss that needs no new data.**
+   - With other books, 39% of missed links are pairs the history already has.
+   - `spanBonus` won back about 1 point. Swap, join and merge were tried and removed (Step 2b).
+   - The Greek article G3588 alone accounts for 11.3% of missed and wrong links.
+3. **Gap filling is close to break-even.** It added 1,113 right links and 1,075 wrong ones in the Step 1 run (net +38). Partly addressed by the gap filling fix below (precision 56–65% → 59–68%); turning it off has not been re-measured.
+4. **The in-app case is not measured.** The Step 1 caveat still applies: the eval has no run where the current book's aligned verses are already in the history when a verse is suggested.
+5. **Some books have few test verses.** Usable test verses after the punctuation fix (below):
+
+   | Book | Aligned verses | Usable test verses |
+   |---|---|---|
+   | ta_irv_act | 1,003 | 52 |
+   | ta_irv_luk | 1,148 | 67 |
+   | ta_irv_jhn (a book holdout test book) | 876 | 119 |
+   | bn_glt_luk | 1,146 | 228 (170 before) |
+   | hi_glt_luk | 1,149 | 459 |
+
+   - **Cause:** in these five books every aligned verse has reliable word order. The verses fail the "complete" test, because some target words are left unaligned. The median is 2 unaligned words per incomplete verse in Tamil, 3 in Hindi Luke and 7 in Bengali Luke.
+   - **Most common unaligned words:** in Tamil Luke, "said" and quotation words (என்றார், என்று, என்றான்), across 2,105 different words. In Bengali Luke, "and" (এবং, 564 times), the danda ৷ (257 times), and other function words.
+   - **Inferred, not checked:** apart from the danda, these look like real gaps left by the translators. Aligning them for the eval would mean inventing an answer key, so these books stay as they are.
+
+**Punctuation fix (2026-12-10): done.**
+- **What the danda is:** the Bengali texts write the danda as ৷ (U+09F7, BENGALI CURRENCY NUMERATOR FOUR), not । (U+0964). Unicode counts U+09F7 as a number, so `wordmap-lexer` keeps it as a word. The aligner's word bank shows it to translators, and they leave it unaligned: 368 of 371 times, all in the three Bengali books.
+- **The data was right.** `trainingData/` records what translationCore showed, so it was not extracted again. It was the only target token with no letter or decimal digit that translators leave unaligned. Numbers such as "12" or "000" are almost always aligned.
+- **Change:** `isComplete` in `eval/evalUtils.ts` no longer needs punctuation tokens (`isPunctuationToken`: no letter and no decimal digit) to be aligned. A suggested link to one still counts as wrong, since the answer leaves it unaligned. `scripts/training_data_sheet.py` uses the same rule.
+- **Effect** (same code before and after; the "before" run reproduced `sequential-lookup-cooc.json` exactly):
+  - usable test verses 25,204 → 25,356, all Bengali: 2 Corinthians 168 → 256, Luke 170 → 228, Titus 17 → 23;
+  - Bengali scores, verse by verse: 2 Corinthians alone 18.8 → 19.6 and with other books 21.7 → 22.6; Luke 22.7 → 23.9 and 22.6 → 23.9; Titus 14.2 → 14.8 and 16.2 → 17.4. No other book changed;
+  - totals: alone 36.9 → 36.8, with other books 34.4 → 34.4; without the tuning books 37.2 → 37.1 and 34.4 → 34.3. The small drop is the extra Bengali verses, which score below average. Precision is unchanged;
+  - book holdout: unchanged (24.6, 1,825 verses). Bengali's test book is still Ephesians.
+- **New verse-by-verse baseline:** `eval/results/sequential-lookup-cooc-punct.json` (run with `EVAL_COOC=1`). Compare later changes with it, not with `sequential-lookup-cooc.json`.
+
+**Wrong occurrence of a repeated target word (2026-12-10): checked; a neighbor rule was tried and not kept.**
+- **Report from testing in the app:** when a target word occurs more than once in a verse, the suggestion sometimes takes the first occurrence, not the one near the words already aligned.
+- **The app path is not the cause.** On Refresh, SuggestingWordAligner passes every target word of the verse (aligned ones too, at their verse positions) and the user's alignments. It puts each suggested word on the exact occurrence the engine chose. The engine picks an occurrence only by the source word's relative position in the verse (`positionScore`) and by pairing occurrences in order when the counts match. It does not look at where neighboring words are aligned.
+- **Diagnostic** (`eval/diagnoseLookup.test.ts`, `wrongOccurrence`; verse by verse):
+  - 10% of wrong links are the right word at the wrong occurrence (5,416 alone, 5,637 with other books);
+  - the wrong one is the earlier occurrence only 40–41% of the time, so there's no first-occurrence bias overall;
+  - with the answer's alignments of the nearest source neighbor on each side (as if the user had aligned them), the mean of their target indexes is nearer the right occurrence 55–57% of the time and nearer the wrong one 40–42%;
+  - this depends on the language: right 55–73% for English, Spanish, Persian, Vietnamese, Russian and Arabic; wrong 48–60% for Hindi, Bengali, Gujarati, Odia, Nepali and Telugu, whose word order differs from Greek;
+  - the nearest single neighbor target, not the mean, was worse (many ties).
+- **Tried:** after assignment, move a one-word suggestion to the free occurrence nearest that neighbor mean.
+  - Verse by verse: alone 36.8 → 36.8, with other books 34.4 → 34.3; 22 books worse and 8 better alone. English 32.2 → 32.1.
+  - With half of each verse's alignments given as the user's own (`EVAL_MANUAL=0.5`): 38.3 → 38.3 and 36.2 → 36.1.
+  - It moves right links as often as it fixes wrong ones; the diagnostic counted only the wrong ones. Removed.
+- **Kept:** the diagnostic counts, and `EVAL_MANUAL` in `eval/evalSuggesters.test.ts` (sequential mode). It gives a share of each verse's answer alignments to the suggester as the user's own and scores only the rest, which is closer to how the app is tested. Baseline with `EVAL_MANUAL=0.5` and `EVAL_COOC=1`: alone 38.3, with other books 36.2.
+- **The reported case turned out to be gap filling**, not occurrence choice; see the gap filling fix below.
+
+**Gap filling fix (2026-12-10): adopted.**
+- **Report:** in 1 Samuel 1:1 (en ULT), the last word אֶפְרָתִֽי (H0673, no alignment history) was suggested with "the" (1st) and "of" (2nd), far apart, not "an Ephraimite".
+- **Cause, reproduced** with the en_ult OT history (Joshua, Psalms), the co-occurrence index over 1 Samuel, and 3,000 random partial alignments of the verse (some with a "the", "of", "a" or "an" left out of the user's alignment):
+  - the co-occurrence fallback gives one target word per source word, so a two-word suggestion here comes from `fillGaps`, at its confidence of 0.05;
+  - `fillGaps` bounded gaps only by the engine's own suggestions, not the user's alignments. With most of the verse aligned by hand, the last word's gap was the whole verse, and it took any 1–3 unaligned target words in it, however far apart. The search produced, for example, "of" (from "the son of Jeroham") + "an Ephraimite", and "the" (from "the hill country") + "an Ephraimite".
+  - the exact pair in the report (without "an Ephraimite") also needs "an Ephraimite" to have been taken; that state wasn't recreated.
+- **Change:** the user's alignments bound gaps too, and a gap's target words must be next to each other. After it, the search gives only "an Ephraimite", nothing, or "Zuph an Ephraimite" (when צוּף had a wrong suggestion).
+- **Tried first:** the user's alignments as bounds alone. Totals unchanged (within 0.1), more books worse than better, because the eval's user alignments are complete answers with no stray words. Not kept alone.
+- **Effect** (verse by verse with `EVAL_COOC=1`; same code before):
+
+  | User's alignments (`EVAL_MANUAL`) | Alone | With other books | Precision | Books better / worse |
+  |---|---|---|---|---|
+  | none | 36.8 → 37.0 | 34.4 → 34.6 | +0.5 | 39/5 alone, 40/3 with other books |
+  | 0.5 | 38.3 → 38.5 | 36.2 → 36.3 | +0.5–0.6 | 36/14, 28/16 |
+  | 0.8 | 40.3 → 40.4 | 37.9 → 37.9 | +0.6 | 24/20, 20/20 |
+
+  - Without the tuning books: alone 37.1 → 37.3, with other books 34.3 → 34.6.
+  - Language groups: all equal or better except Spanish (-0.1 alone, -0.2 with other books). Largest book drop -0.2 (Persian 1 Timothy), largest gain +0.8.
+  - Book holdout: 24.6 → 24.8.
+  - Gap-filled links, books not used for tuning: precision 64.9% → 68.2% alone, 56.0% → 59.3% with other books; about 3,000 fewer gap-filled links.
+- **Tests:** two new unit tests in `LookupSuggester.test.ts` (both fail on the old code). 56 unit tests pass.
+- **New verse-by-verse baseline:** `eval/results/sequential-lookup-gapfix.json`.
+
+**Recommended order:**
+1. ~~Check the danda~~: done, see the punctuation fix above.
+2. **Re-measure gap filling with the current defaults** (verse by verse and book holdout). Turn it off or raise its threshold if it no longer gains. Its precision is now 59–68% after the gap filling fix, so it likely still gains; check before changing it.
+3. **Look again at article and grouped-word misses** (item 2), with a new approach. Joining copies wrong neighbor suggestions (Step 2b), so the next attempt has to avoid that.
+4. **Agree the Phase 5 limits and run the slowed-CPU check in Chrome** before releasing any change that adds work per verse.
+
 ## Open decisions
 
 1. **Public API:** Must the hook's return API stay backward compatible? It matters if host apps use `maxComplexity`, `startTraining` or `getModelMetaData`.

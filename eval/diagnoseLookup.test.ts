@@ -77,6 +77,18 @@ const maxExamples = parseInt(env.EVAL_EXAMPLES || '0', 10);
 const MISS_KINDS = ['unseenSource', 'neverAligned', 'pairUnknown', 'belowCutoff', 'lostOther'] as const;
 const WRONG_KINDS = ['sourceUnaligned', 'extraWord', 'nearby', 'far'] as const;
 const CONF_KINDS = ['confident', 'weak', 'gapFilled'] as const;
+/**
+ * wrong links to the wrong occurrence of a right target word (wrongOccurrence), split by whether the
+ * neighbor anchor (the mean target index the nearest suggested source neighbors got) is nearer the
+ * right occurrence (occAnchorRight), nearer the suggested one (occAnchorWrong), equally near
+ * (occAnchorTie), or missing because no neighbor within 3 source words got a target (occNoAnchor).
+ * occGoldAnchor*: the same, with the answer's alignments of the neighbors, as if the user had aligned
+ * them by hand. occGoldNear*: the same neighbors, but by the distance to the nearest of their target
+ * words, not to their mean. occEarlier: the suggested occurrence comes before the right one.
+ */
+const OCC_KINDS = ['wrongOccurrence', 'occAnchorRight', 'occAnchorWrong', 'occAnchorTie', 'occNoAnchor',
+    'occGoldAnchorRight', 'occGoldAnchorWrong', 'occGoldAnchorTie', 'occGoldNoAnchor', 'occEarlier',
+    'occGoldNearRight', 'occGoldNearWrong', 'occGoldNearTie'] as const;
 const LOST_KINDS = ['lost_levelSkipped', 'lost_lowProb', 'lost_noCandidate', 'lost_sourceTaken',
     'lost_targetTaken', 'lost_candidateOther'] as const;
 
@@ -85,6 +97,7 @@ const newTally = (): TTally => Object.fromEntries(
     ['goldLinks', 'correct', 'predLinks', 'wrong', ...MISS_KINDS, ...WRONG_KINDS,
         ...CONF_KINDS.map(k => `wrong_${k}`), ...CONF_KINDS.map(k => `correct_${k}`),
         'goldSourceWords', 'goldSourceUnseen', 'sourceTakenPartial', 'partialLeftover', 'partialLeftoverAdjacent', ...LOST_KINDS, 'targetUnseen', 'targetKnown', 'missedPartial', 'phraseEdge', 'frequentTarget',
+        ...OCC_KINDS,
         ...MISS_KINDS.map(k => `${k}_frequent`)].map(k => [k, 0]));
 
 /** level keys of one source word, as LookupSuggester builds them */
@@ -237,7 +250,82 @@ function diagnoseVerse(engine: LookupSuggester, loose: LookupSuggester, known: K
         else if (right.some(jj => predLinks.has(`${i}-${jj}`))) t.extraWord++;
         else if (right.some(jj => Math.abs(jj - j) <= 2)) t.nearby++;
         else t.far++;
+        // the same target word is right at another place in the verse
+        const sameWord = (right || []).filter(jj => jj !== j && norm[jj] === norm[j] && !predLinks.has(`${i}-${jj}`));
+        if (sameWord.length) {
+            t.wrongOccurrence++;
+            if (j < Math.min(...sameWord)) t.occEarlier++;
+            const ex = examples.wrongOccurrence = examples.wrongOccurrence || [];
+            if (ex.length < maxExamples) {
+                const mark = (k: number) => (k === j ? `[${norm[k]}]` : sameWord.includes(k) ? `{${norm[k]}}` : norm[k]);
+                ex.push(`${source[i].text} (${source[i].strong}) conf ${a.confidence.toFixed(2)} src ${i}/${source.length}`
+                    + ` suggested [${j}] right {${sameWord.join(',')}}: ${norm.map((_, k) => mark(k)).join(' ')}`);
+            }
+            const goldLinks = new Map<string, TScoredAlignment>();
+            const goldGroupOfI = goldGroupOf.get(i) || [i];
+            for (const [s, tg] of alignments) {
+                if (s.some(k => goldGroupOfI.includes(k))) continue;
+                const ga = { source: s, target: tg, confidence: 1 } as TScoredAlignment;
+                for (const k of s) for (const jj of tg) goldLinks.set(`${k}-${jj}`, ga);
+            }
+            const goldAnchor = neighborAnchor(i, goldLinks, a);
+            const near = neighborTargets(i, goldLinks, a);
+            if (near.length) {
+                const dist = (x: number) => Math.min(...near.map(k => Math.abs(k - x)));
+                const dRight = Math.min(...sameWord.map(dist));
+                const dWrong = dist(j);
+                if (dRight < dWrong) t.occGoldNearRight++;
+                else if (dRight > dWrong) t.occGoldNearWrong++;
+                else t.occGoldNearTie++;
+            }
+            if (goldAnchor === undefined) t.occGoldNoAnchor++;
+            else {
+                const dRight = Math.min(...sameWord.map(jj => Math.abs(jj - goldAnchor)));
+                const dWrong = Math.abs(j - goldAnchor);
+                if (dRight < dWrong) t.occGoldAnchorRight++;
+                else if (dRight > dWrong) t.occGoldAnchorWrong++;
+                else t.occGoldAnchorTie++;
+            }
+            const anchor = neighborAnchor(i, predLinks, a);
+            if (anchor === undefined) t.occNoAnchor++;
+            else {
+                const dRight = Math.min(...sameWord.map(jj => Math.abs(jj - anchor)));
+                const dWrong = Math.abs(j - anchor);
+                if (dRight < dWrong) t.occAnchorRight++;
+                else if (dRight > dWrong) t.occAnchorWrong++;
+                else t.occAnchorTie++;
+            }
+        }
     }
+}
+
+/**
+ * mean target index of the suggestions for the nearest source words on each side of source word i
+ * (within 3 words), leaving out the suggestion that holds i; undefined when there are none
+ */
+function neighborAnchor(i: number, predLinks: Map<string, TScoredAlignment>, own: TScoredAlignment): number | undefined {
+    const found = neighborTargets(i, predLinks, own);
+    return found.length ? found.reduce((x, y) => x + y, 0) / found.length : undefined;
+}
+
+/** target indexes of the suggestions for the nearest source words on each side of i (within 3 words) */
+function neighborTargets(i: number, predLinks: Map<string, TScoredAlignment>, own: TScoredAlignment): number[] {
+    const targetsOf = new Map<number, number[]>();
+    for (const [link, a] of predLinks) {
+        if (a === own) continue;
+        const [s, tg] = link.split('-').map(Number);
+        targetsOf.set(s, [...(targetsOf.get(s) || []), tg]);
+    }
+    const found: number[] = [];
+    for (const dir of [-1, 1]) {
+        for (let k = i + dir; Math.abs(k - i) <= 3; k += dir) {
+            if (targetsOf.has(k)) {
+                found.push(...targetsOf.get(k)!);
+                break;
+            }
+        }
+    }
+    return found;
 }
 
 /** why a known pair was neither suggested nor found with no confidence cutoff */
@@ -464,6 +552,9 @@ function summary(t: TTally) {
         missedPct: Object.fromEntries(MISS_KINDS.map(k => [k, pct(t[k], missed)])),
         // shares of the wrong links
         wrongPct: Object.fromEntries(WRONG_KINDS.map(k => [k, pct(t[k], t.wrong)])),
+        // wrong links to the wrong occurrence of a right word, and whether the neighbor anchor would fix them
+        wrongOccurrence: { links: t.wrongOccurrence, pctOfWrong: pct(t.wrongOccurrence, t.wrong),
+            ...Object.fromEntries(OCC_KINDS.slice(1).map(k => [k, pct(t[k], t.wrongOccurrence)])) },
         // precision of each kind of suggested link
         precisionByKind: Object.fromEntries(CONF_KINDS.map(k => [k,
             { links: t[`correct_${k}`] + t[`wrong_${k}`], precision: pct(t[`correct_${k}`], t[`correct_${k}`] + t[`wrong_${k}`]) }])),

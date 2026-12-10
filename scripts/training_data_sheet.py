@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from collections import defaultdict
 
 from openpyxl import Workbook
@@ -68,6 +69,11 @@ BOLD = Font(bold=True)
 NUM = '#,##0'
 
 
+def is_punctuation(text):
+    """eval/evalUtils.ts isPunctuationToken: no letter and no decimal digit"""
+    return not any(unicodedata.category(ch).startswith('L') or unicodedata.category(ch) == 'Nd' for ch in text)
+
+
 def load_projects():
     projects = {}
     for f in sorted(os.listdir(DATA_DIR)):
@@ -78,9 +84,10 @@ def load_projects():
         verses = d['verses'].values()
         aligned = [v for v in verses if v['alignments']]
 
-        def complete(v):
+        def complete(v):  # eval/evalUtils.ts isComplete: punctuation tokens may stay unaligned
             used = {i for a in v['alignments'] for i in a[1]}
-            return bool(v['alignments']) and len(used) == len(v['target'])
+            return bool(v['alignments']) and all(i in used or is_punctuation(t['text'])
+                                                 for i, t in enumerate(v['target']))
 
         usable = [v for v in verses
                   if complete(v) and v.get('sourceOrder') == 'bible' and v.get('targetOrder') == 'text']
@@ -290,7 +297,7 @@ def main():
     lines = [
         'Data: trainingData/<project>.json, extracted from translationCore projects by scripts/extractTrainingData.js. '
         'A verse holds its original-language (source) words, target words and the alignments between them.',
-        'Aligned verses have at least one alignment. Usable test verses are complete (every target word aligned) '
+        'Aligned verses have at least one alignment. Usable test verses are complete (every target word aligned, except punctuation tokens such as the Bengali danda ৷) '
         'with reliable word order (source order from the original-language bible, target order from the verse '
         'text); only these are scored. Source and target words count every verse, as in index.json.',
         'Testament: Old Testament books align to the Hebrew (UHB) and New Testament books to the Greek (UGNT).',
