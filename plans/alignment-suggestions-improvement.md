@@ -158,6 +158,50 @@ This is item 2 of the rewrite plan's recommended order.
   - putting co-occurrence on the same scale as the other kinds, since its confidence understates it.
 - A cutoff per kind, from calibration, may let lower phrase and word links through without letting in the weak attached and gap links that hurt UST.
 
+**Step 2 results (2026-12-13): a lower cutoff for phrase lookups. Not adopted yet; the user decides.**
+- **Why the tuning books showed no gain from `minConfidence` 0.02:** the gain is concentrated in languages with many word forms. By language group, alone: Tamil NT +4.3, Arabic NT +3.1, Russian NT +2.8, Arabic OT (avt) +2.6, Telugu +2.4, Arabic OT (avd) +2.4, Odia +2.0, Gujarati +1.8, Bengali +1.5. English and Spanish are flat or slightly down (Spanish OT −0.5, English OT −0.2).
+  - Three of the six tuning books are English or Spanish, and all six are small (24–301 test verses). Tamil Hebrews, the one tuning book in a gaining language, has 24.
+  - So the tuning set can't show this setting's effect. Inferred from the per-group results; not otherwise tested.
+- **Where the gain comes from** (cutoff 0.02 for every kind; totals without tuning books, with other books): phrase lookups +4,991 net right links (88.9% → 87.7% right), word-level +1,417 (78.2% → 75.4%), attached +824, gap −289, co-occurrence −36.
+- **New option:** `kindCutoffs` replaces `minConfidence` for `phrase` or `word` candidates. It is empty by default, so suggestions are unchanged; a run at the defaults equals the baseline exactly. Nothing saved changes, so `LOOKUP_STORE_VERSION` stays.
+- **Verse by verse** (literal books not used for tuning / tuning books / UST; books and groups counted on the held-out literal books):
+
+  | `kindCutoffs` | Alone | Literal books better/worse | With other books | Literal books better/worse |
+  |---|---|---|---|---|
+  | none (baseline) | 42.0 / 30.4 / 10.1 | | 39.1 / 35.6 / 12.4 | |
+  | phrase 0.03 | 42.5 / 30.4 / 10.0 | 35/8, groups 16/2 | 39.8 / 35.9 / 12.3 | 39/2, groups 13/1 |
+  | **phrase 0.02** | 42.9 / 30.4 / 10.0 | 37/8, groups 15/3 | 40.7 / 35.6 / 12.2 | 43/3, groups 14/2 |
+  | **phrase 0.01** | 43.3 / 30.4 / 9.7 | 34/11, groups 15/4 | 41.4 / 35.7 / 12.0 | 40/4, groups 13/3 |
+  | phrase 0 | 42.9 / 30.1 / 9.4 | 31/15 | 40.8 / 35.6 / 11.3 | 33/13 |
+  | phrase 0.02, word 0.03 | 43.2 / 30.4 / 9.6 | 39/7 | 40.8 / 35.7 / 11.9 | 41/4 |
+  | phrase 0.01, word 0.03 | 43.5 / 30.4 / 9.4 | 37/10 | 41.5 / 35.8 / 11.6 | 39/5 |
+  | phrase 0.02, word 0.05 | 42.6 / 30.2 / 10.2 | 33/15 | 40.4 / 35.3 / 12.5 | 39/7 |
+  | word 0.05 | 41.6 / 30.1 / 10.4 | 4/41 | 38.7 / 35.2 / 12.6 | 4/37 |
+  | (earlier) every kind 0.02 | 43.3 / 30.3 / 9.2 | 36/9 | 41.0 / 35.7 / 11.4 | 40/4 |
+
+  - Lowering only the phrase cutoff gives about the same gain as lowering every cutoff, at a third to a half of the UST cost.
+  - Lowering the word cutoff as well adds little and costs UST more. Raising it helps UST slightly but hurts nearly every literal book.
+- **The two best settings, checked further:**
+
+  | Run | Literal: baseline → phrase 0.02 → phrase 0.01 | UST: baseline → 0.02 → 0.01 | Tuning books: baseline → 0.02 → 0.01 |
+  |---|---|---|---|
+  | `EVAL_MANUAL=0.5`, alone | 43.3 → 44.3 → 44.8 | 12.5 → 12.5 → 12.4 | 31.7 → 32.0 → 32.0 |
+  | `EVAL_MANUAL=0.5`, with other books | 40.7 → 42.4 → 43.2 | 14.3 → 14.4 → 14.3 | 37.0 → 37.1 → 37.3 |
+  | Book holdout | 27.1 → 28.0 → 28.6 | 11.5 → 11.4 → 11.2 | |
+
+  - With `EVAL_MANUAL=0.5`, 35–43 literal books are better and 3–9 worse; language groups 14–17 better and 1–2 worse.
+  - **Worst single books:** at most −0.7 (phrase 0.02) or −1.5 (phrase 0.01), all in books of 15–46 verses, except Hindi Hebrews (a tuning book, 301 verses), at −0.3 to −0.6 (phrase 0.02) and −0.6 to −1.0 (phrase 0.01). **Best:** Tamil Luke, +5.4 to +7.9 (0.02) and +8.6 to +13.7 (0.01).
+  - **Speed:** at most 5.0 ms per verse, against 4.4 before. The proposed limit is 20 ms.
+- **Against this plan's rules:**
+  - Gains on held-out literal books: yes, 0.9–2.5 points in every run.
+  - Most language groups better: yes.
+  - Within the limits: yes.
+  - **Picked on the tuning books: no.** They are flat (−0.3 to +0.3). This needs the user's decision: accept held-out evidence for a one-number change, or first replace the tuning set with one that covers more languages and decide on that.
+  - **UST not worse:**
+    - phrase 0.02 stays within 0.2, which is noise;
+    - phrase 0.01 loses 0.3–0.4 without user alignments and 0.0–0.1 with `EVAL_MANUAL=0.5`; book holdout −0.3.
+- Results: `eval/results/*-cutoff-*.json`.
+
 ## Step 3: Word-order model learned per language group
 
 **Problem:** `positionScore` compares only the relative position of the source and target words in the verse, with one `positionSigma` (0.25) for all languages. The "lost" kind is 30% of misses, and 10% of wrong links are the right word at the wrong occurrence.
@@ -252,7 +296,52 @@ This is item 4 of the rewrite plan's recommended order, and item 1 of its "not d
 
 ## Later: Suggestions for meaning-based texts such as UST
 
-Asked for 2026-12-13, to explore after the steps above. Nothing here has been tried.
+Asked for 2026-12-13, to explore after the steps above. The first part, a switch with its own settings, is built (below); the rest has not been tried.
+
+**Meaning-based switch (built 2026-12-13; not committed yet).**
+- **What the user asked for:** a switch in the settings dialog that marks a Bible as a meaning-based translation, for all its books. Bible ids ending in `ult`, `glt`, `rlob` or `avd` are literal by default; all others are meaning-based.
+  - **The user's notes:** `avt` (`ar_avt_psa`) is a mistyped `avd`. `irv` is a revised version, so not literal.
+- **The rule:**
+  - `LITERAL_RESOURCE_IDS`, `resourceIdOf` and `isMeaningBasedBible` are in `src/suggester/LookupSuggester.ts`. The resource id is the last part of the Bible id, after the last `/` or `_`.
+  - The app and the eval use the same rule. The eval reads `avt` as `avd`; `trainingData/` is unchanged.
+  - Under this rule the meaning-based books are the 3 English UST and the 5 Tamil `irv` books.
+- **The switch:**
+  - `config.meaningBasedTranslation`, in `ModelInfoDialog`. Locale keys `suggestions.meaning_based_label` and `suggestions.meaning_based_hint` (gateway-edit's `translation.json` needs them too).
+  - It is saved under `bible_settings_<bibleId>`, for both testaments, and only when it differs from the Bible id's default. So the default can change later without old saved values getting in the way.
+  - When on, suggestions use `MEANING_BASED_LOOKUP_OPTIONS`:
+    - `minAttachProb: 0`: no leftover words attached; these were right 42–47% of the time on UST;
+    - `kindCutoffs: { word: 0.08 }`.
+  - The hook now sets the engine's options from the defaults each time, so turning the switch off removes them.
+- **How the settings were chosen** (UST books only, verse by verse, with and without `EVAL_MANUAL=0.5`; alone / with other books):
+
+  | Settings | UST score | UST precision |
+  |---|---|---|
+  | baseline | 10.1 / 12.4 | 63.5 / 64.7 |
+  | attachment off | 10.9 / 12.7 | 66.8 / 68.4 |
+  | word cutoff 0.05 | 10.4 / 12.6 | |
+  | word cutoff 0.08 | 10.6 / 12.6 | |
+  | attachment off, word 0.05 | 11.3 / 13.1 | |
+  | **attachment off, word 0.08** | **11.7 / 13.5** | **71.2 / 72.8** |
+  | attachment off, word 0.10 or 0.12 | 11.6–11.7 / 13.3–13.4 | up to 73.7 / 74.9 |
+  | attachment off, word 0.08, phrase 0.06 | 11.7 / 13.3 | |
+  | attachment off, word 0.05, gap filling off | 11.3 / 13.1 | |
+
+  - With `EVAL_MANUAL=0.5`: 12.5 / 14.3 → 13.4 / 14.9.
+  - All 3 UST books gain or stay level in every run.
+  - **Caution:** chosen and checked on the same 3 books; there is no other meaning-based data that is ready to use.
+- **Effect with the switch on for every meaning-based Bible** (`EVAL_MEANING_PRESET=1`; results `eval/results/*-meaningPreset.json`; alone / with other books):
+
+  | Run | Meaning-based total | UST | Tamil `irv` |
+  |---|---|---|---|
+  | Verse by verse | 10.5 / 12.6 → 11.9 / 13.7 | 10.1 / 12.4 → 11.7 / 13.5 | 18.4 / 17.5 → 17.9 / 17.2 |
+  | `EVAL_MANUAL=0.5` | 12.8 / 14.5 → 13.6 / 15.1 | 12.5 / 14.3 → 13.4 / 14.9 | 19.1 / 19.0 → 18.4 / 18.3 |
+  | Book holdout | 12.2 → 13.5 | | |
+
+  - Literal Bibles are unchanged (the same raw counts).
+  - **Tamil `irv` loses 0.3–0.7.** Its alignments behave more like a literal Bible's than UST's: it scores 17–19, against 10–14 for UST. That is inferred from the scores; how the text was translated hasn't been checked. The user decided `irv` stays meaning-based.
+  - **Before `avd` was made literal,** the switch cost Arabic 0.4–5.0 points per book. That is why the user moved `avd` to the literal list.
+- **Baseline files** (`*-v2.0.2-baseline.json`) were rewritten with the new classification. Their totals are now `(literal)`, `(literal, not tuning)` and `(meaning)`, and their raw counts are unchanged. Earlier tables in this plan that say "UST" covered only `ust`.
+- **Not checked:** clicking the switch in a browser (Playwright isn't installed). The demo's Bible id was changed from `unfoldingWord/en_target` (meaning-based under the rule) to `unfoldingWord/en_ult` (user, 2026-12-13).
 
 **Where it stands** (Step 0 runs, 2026-12-13):
 

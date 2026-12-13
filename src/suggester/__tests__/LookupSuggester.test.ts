@@ -1,4 +1,6 @@
-import { LookupSuggester, normalizeTarget, sourceKeys, stem } from '../LookupSuggester';
+import {
+    isMeaningBasedBible, LookupSuggester, MEANING_BASED_LOOKUP_OPTIONS, normalizeTarget, resourceIdOf, sourceKeys, stem,
+} from '../LookupSuggester';
 import { TAlignedVerse, TSourceToken, TTargetToken } from '../types';
 
 const src = (text: string, strong: string, lemma: string, morph = '', occurrence = 1, occurrences = 1): TSourceToken =>
@@ -132,5 +134,69 @@ describe('LookupSuggester', () => {
 
     test('returns nothing without history', () => {
         expect(new LookupSuggester().suggest(verse1.source, verse1.target)).toEqual([]);
+    });
+});
+
+describe('kindCutoffs', () => {
+    // "servant" alone was never a phrase in the history, so it comes from word-level counts; "Paul" is a phrase
+    const trained = (options = {}) => {
+        const s = new LookupSuggester(options);
+        s.addVerse(verse1);
+        s.addVerse(verse1);
+        return s;
+    };
+    const target = tgt('Paul the servant of God');
+
+    test('the test verse gets both phrase and word suggestions by default', () => {
+        const kinds = trained().suggest(verse1.source, target).map(a => a.kind);
+        expect(kinds).toContain('phrase');
+        expect(kinds).toContain('word');
+    });
+
+    test('a cutoff for one kind drops only that kind', () => {
+        const all = trained().suggest(verse1.source, target);
+        const noWord = trained({ kindCutoffs: { word: 1.1 } }).suggest(verse1.source, target);
+        expect(noWord.some(a => a.kind === 'word')).toBe(false);
+        expect(noWord.filter(a => a.kind === 'phrase')).toEqual(all.filter(a => a.kind === 'phrase'));
+        const noPhrase = trained({ kindCutoffs: { phrase: 1.1 } }).suggest(verse1.source, target);
+        expect(noPhrase.some(a => a.kind === 'phrase')).toBe(false);
+    });
+
+    test('a lower cutoff for one kind lets it below minConfidence', () => {
+        const strict = trained({ minConfidence: 1.1 }).suggest(verse1.source, target);
+        expect(strict.filter(a => a.kind === 'phrase')).toEqual([]);
+        const phraseOnly = trained({ minConfidence: 1.1, kindCutoffs: { phrase: 0 } }).suggest(verse1.source, target);
+        expect(phraseOnly.some(a => a.kind === 'phrase')).toBe(true);
+        expect(phraseOnly.some(a => a.kind === 'word')).toBe(false);
+    });
+});
+
+describe('MEANING_BASED_LOOKUP_OPTIONS', () => {
+    test('attaches no leftover words and raises the word cutoff', () => {
+        expect(MEANING_BASED_LOOKUP_OPTIONS.minAttachProb).toBe(0);
+        const s = new LookupSuggester(MEANING_BASED_LOOKUP_OPTIONS);
+        s.addVerse(verse1);
+        const out = s.suggest(verse1.source, tgt('Paul the servant of God'));
+        expect(out.every(a => !a.attached)).toBe(true);
+        expect(out.filter(a => a.kind === 'word').every(a => a.confidence >= 0.08)).toBe(true);
+    });
+});
+
+describe('isMeaningBasedBible', () => {
+    test('reads the resource id at the end of the Bible id', () => {
+        expect(resourceIdOf('unfoldingWord/en/ult')).toBe('ult');
+        expect(resourceIdOf('unfoldingWord/en_UST')).toBe('ust');
+        expect(resourceIdOf('es-419_glt')).toBe('glt');
+        expect(resourceIdOf('rlob')).toBe('rlob');
+    });
+
+    test('ult, glt, rlob and avd are literal; others are meaning-based; no id is literal', () => {
+        expect(isMeaningBasedBible('unfoldingWord/en/ult')).toBe(false);
+        expect(isMeaningBasedBible('unfoldingWord/hi_GLT')).toBe(false);
+        expect(isMeaningBasedBible('ru_rlob')).toBe(false);
+        expect(isMeaningBasedBible('unfoldingWord/en/ust')).toBe(true);
+        expect(isMeaningBasedBible('ar_avd')).toBe(false);
+        expect(isMeaningBasedBible('ta_irv')).toBe(true);
+        expect(isMeaningBasedBible('')).toBe(false);
     });
 });

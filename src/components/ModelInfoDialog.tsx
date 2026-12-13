@@ -425,6 +425,16 @@ export const ModelInfoDialog: React.FC<{
                     description: translate('suggestions.disable_suggestions_hint')
                 })}
 
+                {/* saved for the whole Bible, both testaments */}
+                {createToggleSwitch({
+                    id: "meaningBasedTranslationToggle",
+                    label: t('suggestions.meaning_based_label', 'Meaning-Based Translation'),
+                    variable: "meaningBasedTranslation",
+                    description: t('suggestions.meaning_based_hint',
+                        `On for a translation that follows the meaning more than the wording, such as UST. Applies to every book of ${bibleId_}. Suggestions are fewer but more often right. Set from the Bible id unless changed here: ult, glt, rlob and avd are literal, all others meaning-based.`,
+                        { bibleId: bibleId_ }),
+                })}
+
                 <IntegerInput
                     id="maxSourceGroup"
                     label={`${t('training.max_source_group_label', 'Source Word Group Length')} (1-5)`}

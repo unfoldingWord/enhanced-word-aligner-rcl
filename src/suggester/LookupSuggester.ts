@@ -33,6 +33,11 @@ export interface TLookupSuggesterOptions {
     occurrenceMismatch: number;
     /** suggestions below this confidence are dropped */
     minConfidence: number;
+    /**
+     * cutoffs for some kinds of candidate in place of minConfidence: phrase (a phrase seen in the
+     * history) or word (built from word-level counts). Empty uses minConfidence for every kind.
+     */
+    kindCutoffs: Partial<Record<'phrase' | 'word', number>>;
     /** longest source group looked up */
     maxSourceGroup: number;
     /** largest gap (in words) allowed inside a non-contiguous target phrase */
@@ -79,6 +84,7 @@ export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions = {
     positionFloor: 0.4,
     occurrenceMismatch: 0.3,
     minConfidence: 0.04,
+    kindCutoffs: {},
     maxSourceGroup: 3,
     maxTargetGap: 3,
     wordModelWeight: 0.3,
@@ -91,6 +97,39 @@ export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions = {
     gapConfidence: 0.05,
     spanBonus: 0.6,
 };
+
+/**
+ * Options for meaning-based translations such as UST, used in place of the defaults when the settings
+ * dialog's "meaning-based translation" switch is on for a Bible. Their alignments group words far more
+ * freely, so suggestions there are surer when fewer are made: no leftover words attached to a
+ * suggestion (right 42-47% of the time on UST), and a higher cutoff for word-level candidates.
+ * Chosen on the 3 English UST books in trainingData/ (plans/alignment-suggestions-improvement.md).
+ */
+export const MEANING_BASED_LOOKUP_OPTIONS: Partial<TLookupSuggesterOptions> = {
+    minAttachProb: 0,
+    kindCutoffs: { word: 0.08 },
+};
+
+/** resource ids of literal Bibles; every other Bible is taken as meaning-based unless its setting says otherwise */
+export const LITERAL_RESOURCE_IDS = ['ult', 'glt', 'rlob', 'avd'];
+
+/**
+ * the resource id at the end of a Bible id, lowercased: 'unfoldingWord/en/ult', 'unfoldingWord/en_ult'
+ * and 'ult' all give 'ult'
+ */
+export function resourceIdOf(bibleId: string): string {
+    const last = (bibleId || '').split('/').pop() || '';
+    return (last.split('_').pop() || '').toLowerCase();
+}
+
+/**
+ * true when a Bible is taken as meaning-based by default: its resource id is not one of
+ * LITERAL_RESOURCE_IDS. A Bible id without a resource id is taken as literal.
+ */
+export function isMeaningBasedBible(bibleId: string): boolean {
+    const resourceId = resourceIdOf(bibleId);
+    return !!resourceId && !LITERAL_RESOURCE_IDS.includes(resourceId);
+}
 
 const LEVELS = 4;
 const nfc = (s: string) => (s || '').normalize('NFC');
@@ -315,8 +354,13 @@ export class LookupSuggester implements ISuggesterEngine {
     private assign(candidates: TCandidate[], usedSource: Set<number>, usedTarget: Set<number>): TCandidate[] {
         const o = this.options;
         const chosen: TCandidate[] = [];
+        const cutoff = (kind: TSuggestionKind) => o.kindCutoffs?.[kind as 'phrase' | 'word'] ?? o.minConfidence;
+        // candidates are sorted by rank, so none after the lowest cutoff can pass
+        const lowest = Math.min(o.minConfidence, ...Object.values(o.kindCutoffs || {}));
         for (const c of candidates) {
-            if ((c.rank ?? c.score) < o.minConfidence) break;
+            const rank = c.rank ?? c.score;
+            if (rank < lowest) break;
+            if (rank < cutoff(c.kind)) continue;
             if (c.source.some(i => usedSource.has(i)) || c.target.some(i => usedTarget.has(i))) continue;
             c.source.forEach(i => usedSource.add(i));
             c.target.forEach(i => usedTarget.add(i));

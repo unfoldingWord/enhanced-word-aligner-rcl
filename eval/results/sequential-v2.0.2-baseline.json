@@ -1,11 +1,12 @@
 {
-  "started": "2026-12-13T12:09:09.612Z",
+  "started": "2026-12-13T13:01:56.561Z",
   "mode": "sequential",
   "engines": [
     "lookup"
   ],
   "maxTest": 150,
   "lookupOptions": {},
+  "meaningPreset": false,
   "totals": {
     "alone": {
       "verses": 25356,
@@ -140,135 +141,135 @@
       "suggestedCorrect": 70.6
     },
     "alone (literal)": {
-      "verses": 23690,
-      "matchScore": 210656,
-      "matchScorePct": 41.4,
-      "precision": 85.9,
-      "recall": 49.5,
-      "f1": 62.8,
-      "wordExact": 47.1,
-      "coverage": 64.2,
+      "verses": 23381,
+      "matchScore": 209938,
+      "matchScorePct": 41.6,
+      "precision": 86,
+      "recall": 49.7,
+      "f1": 63,
+      "wordExact": 47.2,
+      "coverage": 64.8,
       "suggestedCorrect": 70.8
     },
     "alone (literal) @0-9": {
-      "verses": 479,
-      "matchScore": 2233,
-      "matchScorePct": 19.9,
-      "precision": 80.5,
-      "recall": 26.2,
-      "f1": 39.5,
-      "wordExact": 27.5,
-      "coverage": 44.5,
+      "verses": 474,
+      "matchScore": 2229,
+      "matchScorePct": 20,
+      "precision": 80.6,
+      "recall": 26.3,
+      "f1": 39.7,
+      "wordExact": 27.4,
+      "coverage": 44.7,
       "suggestedCorrect": 58.9
     },
     "alone (literal) @10-49": {
-      "verses": 1799,
-      "matchScore": 12247,
+      "verses": 1788,
+      "matchScore": 12231,
       "matchScorePct": 28.7,
-      "precision": 83.4,
-      "recall": 35.8,
-      "f1": 50.1,
+      "precision": 83.3,
+      "recall": 35.9,
+      "f1": 50.2,
       "wordExact": 35,
-      "coverage": 52.9,
+      "coverage": 53.1,
       "suggestedCorrect": 63.8
     },
     "alone (literal) @50-99": {
-      "verses": 1764,
-      "matchScore": 13417,
-      "matchScorePct": 32.5,
-      "precision": 83.8,
-      "recall": 40.2,
-      "f1": 54.3,
+      "verses": 1744,
+      "matchScore": 13388,
+      "matchScorePct": 32.6,
+      "precision": 83.9,
+      "recall": 40.3,
+      "f1": 54.4,
       "wordExact": 39.4,
-      "coverage": 56.9,
+      "coverage": 57.3,
       "suggestedCorrect": 66.6
     },
     "alone (literal) @100-249": {
-      "verses": 4125,
-      "matchScore": 34445,
-      "matchScorePct": 34.2,
+      "verses": 4056,
+      "matchScore": 34288,
+      "matchScorePct": 34.4,
       "precision": 83.7,
-      "recall": 42.5,
-      "f1": 56.4,
+      "recall": 42.7,
+      "f1": 56.6,
       "wordExact": 41.3,
-      "coverage": 58.8,
+      "coverage": 59.4,
       "suggestedCorrect": 67
     },
     "alone (literal) @250+": {
-      "verses": 15523,
-      "matchScore": 148314,
-      "matchScorePct": 47.4,
-      "precision": 87,
-      "recall": 55.7,
-      "f1": 67.9,
-      "wordExact": 52.1,
-      "coverage": 69,
+      "verses": 15319,
+      "matchScore": 147802,
+      "matchScorePct": 47.6,
+      "precision": 87.1,
+      "recall": 55.9,
+      "f1": 68.1,
+      "wordExact": 52.3,
+      "coverage": 69.6,
       "suggestedCorrect": 73.1
     },
     "alone (literal, not tuning)": {
-      "verses": 22904,
-      "matchScore": 202873,
-      "matchScorePct": 42,
-      "precision": 86,
-      "recall": 50.1,
-      "f1": 63.3,
-      "wordExact": 47.6,
-      "coverage": 64.3,
+      "verses": 22619,
+      "matchScore": 202201,
+      "matchScorePct": 42.1,
+      "precision": 86.1,
+      "recall": 50.3,
+      "f1": 63.5,
+      "wordExact": 47.7,
+      "coverage": 64.8,
       "suggestedCorrect": 71.3
     },
     "alone (literal, not tuning) @0-9": {
-      "verses": 436,
-      "matchScore": 1964,
+      "verses": 433,
+      "matchScore": 1960,
       "matchScorePct": 19.7,
       "precision": 80.3,
-      "recall": 26,
-      "f1": 39.3,
+      "recall": 26.1,
+      "f1": 39.4,
       "wordExact": 27.5,
-      "coverage": 43.5,
-      "suggestedCorrect": 60.3
+      "coverage": 43.7,
+      "suggestedCorrect": 60.2
     },
     "alone (literal, not tuning) @10-49": {
-      "verses": 1610,
-      "matchScore": 10532,
+      "verses": 1600,
+      "matchScore": 10517,
       "matchScorePct": 28.7,
       "precision": 83.3,
       "recall": 35.9,
       "f1": 50.2,
       "wordExact": 35.2,
-      "coverage": 52,
+      "coverage": 52.2,
       "suggestedCorrect": 65
     },
     "alone (literal, not tuning) @50-99": {
-      "verses": 1547,
-      "matchScore": 11213,
-      "matchScorePct": 32.5,
+      "verses": 1529,
+      "matchScore": 11186,
+      "matchScorePct": 32.6,
       "precision": 84.1,
-      "recall": 40.1,
-      "f1": 54.3,
+      "recall": 40.2,
+      "f1": 54.4,
       "wordExact": 39.5,
-      "coverage": 55.7,
+      "coverage": 56,
       "suggestedCorrect": 67.9
     },
     "alone (literal, not tuning) @100-249": {
-      "verses": 3847,
-      "matchScore": 31260,
-      "matchScorePct": 34.4,
-      "precision": 83.6,
-      "recall": 42.7,
-      "f1": 56.5,
-      "wordExact": 41.6,
-      "coverage": 58.5,
+      "verses": 3791,
+      "matchScore": 31126,
+      "matchScorePct": 34.5,
+      "precision": 83.7,
+      "recall": 42.9,
+      "f1": 56.7,
+      "wordExact": 41.7,
+      "coverage": 58.9,
       "suggestedCorrect": 67.9
     },
     "alone (literal, not tuning) @250+": {
-      "verses": 15464,
-      "matchScore": 147904,
-      "matchScorePct": 47.5,
+      "verses": 15266,
+      "matchScore": 147412,
+      "matchScorePct": 47.7,
       "precision": 87.1,
-      "recall": 55.8,
-      "f1": 68,
-      "wordExact": 52.2,
-      "coverage": 69.1,
+      "recall": 56.1,
+      "f1": 68.2,
+      "wordExact": 52.4,
+      "coverage": 69.7,
       "suggestedCorrect": 73.2
     },
     "alone (books with other books)": {
@@ -470,268 +471,268 @@
       "suggestedCorrect": 64.2
     },
     "withOthers (literal)": {
-      "verses": 18289,
-      "matchScore": 166627,
-      "matchScorePct": 38.9,
+      "verses": 17980,
+      "matchScore": 165944,
+      "matchScorePct": 39.1,
       "precision": 83.3,
-      "recall": 48.6,
-      "f1": 61.4,
-      "wordExact": 44.6,
-      "coverage": 64.6,
+      "recall": 48.8,
+      "f1": 61.5,
+      "wordExact": 44.7,
+      "coverage": 65.3,
       "suggestedCorrect": 66
     },
     "withOthers (literal) @0-9": {
-      "verses": 439,
-      "matchScore": 3104,
-      "matchScorePct": 29.5,
-      "precision": 81.3,
-      "recall": 38.3,
-      "f1": 52.1,
-      "wordExact": 36.8,
-      "coverage": 55.5,
+      "verses": 434,
+      "matchScore": 3098,
+      "matchScorePct": 29.6,
+      "precision": 81.4,
+      "recall": 38.4,
+      "f1": 52.2,
+      "wordExact": 36.9,
+      "coverage": 56,
       "suggestedCorrect": 63.9
     },
     "withOthers (literal) @10-49": {
-      "verses": 1644,
-      "matchScore": 13504,
-      "matchScorePct": 33.9,
+      "verses": 1633,
+      "matchScore": 13481,
+      "matchScorePct": 34,
       "precision": 82.2,
-      "recall": 43.2,
-      "f1": 56.6,
+      "recall": 43.3,
+      "f1": 56.7,
       "wordExact": 39.9,
-      "coverage": 60.8,
+      "coverage": 61,
       "suggestedCorrect": 63.6
     },
     "withOthers (literal) @50-99": {
-      "verses": 1596,
-      "matchScore": 13319,
-      "matchScorePct": 34.6,
+      "verses": 1576,
+      "matchScore": 13291,
+      "matchScorePct": 34.7,
       "precision": 82.7,
-      "recall": 43.8,
-      "f1": 57.3,
-      "wordExact": 41.1,
-      "coverage": 60.8,
-      "suggestedCorrect": 65.1
+      "recall": 43.9,
+      "f1": 57.4,
+      "wordExact": 41.2,
+      "coverage": 61.3,
+      "suggestedCorrect": 65
     },
     "withOthers (literal) @100-249": {
-      "verses": 3682,
-      "matchScore": 32480,
-      "matchScorePct": 34.6,
+      "verses": 3613,
+      "matchScore": 32349,
+      "matchScorePct": 34.7,
       "precision": 82.6,
-      "recall": 43.8,
-      "f1": 57.2,
+      "recall": 44,
+      "f1": 57.4,
       "wordExact": 40.9,
-      "coverage": 60.5,
-      "suggestedCorrect": 64.3
+      "coverage": 61.2,
+      "suggestedCorrect": 64.2
     },
     "withOthers (literal) @250+": {
-      "verses": 10928,
-      "matchScore": 104220,
-      "matchScorePct": 42.4,
+      "verses": 10724,
+      "matchScore": 103725,
+      "matchScorePct": 42.6,
       "precision": 83.8,
-      "recall": 52.5,
-      "f1": 64.6,
-      "wordExact": 47.6,
-      "coverage": 67.7,
+      "recall": 52.8,
+      "f1": 64.8,
+      "wordExact": 47.7,
+      "coverage": 68.5,
       "suggestedCorrect": 67.1
     },
     "withOthers (literal, not tuning)": {
-      "verses": 17557,
-      "matchScore": 158023,
-      "matchScorePct": 39.1,
+      "verses": 17272,
+      "matchScore": 157380,
+      "matchScorePct": 39.3,
       "precision": 83.3,
-      "recall": 48.9,
-      "f1": 61.6,
-      "wordExact": 44.8,
-      "coverage": 64.2,
+      "recall": 49.1,
+      "f1": 61.8,
+      "wordExact": 44.9,
+      "coverage": 64.9,
       "suggestedCorrect": 66.6
     },
     "withOthers (literal, not tuning) @0-9": {
-      "verses": 397,
-      "matchScore": 2709,
+      "verses": 394,
+      "matchScore": 2704,
       "matchScorePct": 29.1,
-      "precision": 81.2,
-      "recall": 37.8,
-      "f1": 51.6,
-      "wordExact": 36.4,
-      "coverage": 54.2,
+      "precision": 81.3,
+      "recall": 37.9,
+      "f1": 51.7,
+      "wordExact": 36.5,
+      "coverage": 54.4,
       "suggestedCorrect": 64.8
     },
     "withOthers (literal, not tuning) @10-49": {
-      "verses": 1486,
-      "matchScore": 11587,
+      "verses": 1476,
+      "matchScore": 11563,
       "matchScorePct": 33.4,
       "precision": 82,
       "recall": 42.8,
       "f1": 56.2,
-      "wordExact": 39.6,
-      "coverage": 59.2,
+      "wordExact": 39.7,
+      "coverage": 59.4,
       "suggestedCorrect": 64.6
     },
     "withOthers (literal, not tuning) @50-99": {
-      "verses": 1401,
-      "matchScore": 10988,
-      "matchScorePct": 34.2,
+      "verses": 1383,
+      "matchScore": 10960,
+      "matchScorePct": 34.3,
       "precision": 82.6,
-      "recall": 43.3,
-      "f1": 56.8,
+      "recall": 43.4,
+      "f1": 56.9,
       "wordExact": 40.8,
-      "coverage": 58.9,
-      "suggestedCorrect": 66.4
+      "coverage": 59.4,
+      "suggestedCorrect": 66.3
     },
     "withOthers (literal, not tuning) @100-249": {
-      "verses": 3404,
-      "matchScore": 28974,
-      "matchScorePct": 34.3,
-      "precision": 82.4,
-      "recall": 43.6,
-      "f1": 57,
-      "wordExact": 41,
-      "coverage": 59.5,
+      "verses": 3348,
+      "matchScore": 28864,
+      "matchScorePct": 34.5,
+      "precision": 82.5,
+      "recall": 43.8,
+      "f1": 57.2,
+      "wordExact": 41.1,
+      "coverage": 60.1,
       "suggestedCorrect": 65.5
     },
     "withOthers (literal, not tuning) @250+": {
-      "verses": 10869,
-      "matchScore": 103765,
-      "matchScorePct": 42.5,
-      "precision": 83.8,
-      "recall": 52.7,
-      "f1": 64.7,
-      "wordExact": 47.7,
-      "coverage": 67.7,
-      "suggestedCorrect": 67.3
+      "verses": 10671,
+      "matchScore": 103289,
+      "matchScorePct": 42.8,
+      "precision": 83.9,
+      "recall": 53,
+      "f1": 65,
+      "wordExact": 47.8,
+      "coverage": 68.5,
+      "suggestedCorrect": 67.2
     },
-    "alone (UST)": {
-      "verses": 1666,
-      "matchScore": 8321,
-      "matchScorePct": 10.1,
-      "precision": 63.5,
+    "alone (meaning)": {
+      "verses": 1975,
+      "matchScore": 9039,
+      "matchScorePct": 10.5,
+      "precision": 64.1,
       "recall": 23.8,
-      "f1": 34.6,
-      "wordExact": 20.7,
-      "coverage": 66.2,
+      "f1": 34.7,
+      "wordExact": 23.6,
+      "coverage": 60,
+      "suggestedCorrect": 32.7
+    },
+    "alone (meaning) @0-9": {
+      "verses": 34,
+      "matchScore": 134,
+      "matchScorePct": 8.7,
+      "precision": 68,
+      "recall": 16.4,
+      "f1": 26.4,
+      "wordExact": 17.4,
+      "coverage": 50.6,
       "suggestedCorrect": 30
     },
-    "alone (UST) @0-9": {
-      "verses": 29,
-      "matchScore": 130,
-      "matchScorePct": 8.8,
-      "precision": 68.4,
-      "recall": 16.3,
-      "f1": 26.3,
-      "wordExact": 15.6,
-      "coverage": 55.2,
-      "suggestedCorrect": 27.9
+    "alone (meaning) @10-49": {
+      "verses": 128,
+      "matchScore": 438,
+      "matchScorePct": 6.7,
+      "precision": 62.3,
+      "recall": 16.9,
+      "f1": 26.6,
+      "wordExact": 17.5,
+      "coverage": 56.3,
+      "suggestedCorrect": 28.3
     },
-    "alone (UST) @10-49": {
-      "verses": 117,
-      "matchScore": 422,
-      "matchScorePct": 6.6,
-      "precision": 62,
-      "recall": 17,
-      "f1": 26.7,
-      "wordExact": 16.5,
-      "coverage": 59.9,
-      "suggestedCorrect": 27.5
+    "alone (meaning) @50-99": {
+      "verses": 163,
+      "matchScore": 697,
+      "matchScorePct": 9.2,
+      "precision": 63.3,
+      "recall": 21.7,
+      "f1": 32.3,
+      "wordExact": 21.9,
+      "coverage": 59.1,
+      "suggestedCorrect": 31.8
     },
-    "alone (UST) @50-99": {
-      "verses": 143,
-      "matchScore": 668,
-      "matchScorePct": 9,
-      "precision": 63,
-      "recall": 21.8,
-      "f1": 32.4,
-      "wordExact": 20.1,
-      "coverage": 63.8,
-      "suggestedCorrect": 30.4
+    "alone (meaning) @100-249": {
+      "verses": 504,
+      "matchScore": 2078,
+      "matchScorePct": 8.5,
+      "precision": 62.3,
+      "recall": 21.5,
+      "f1": 32,
+      "wordExact": 21.2,
+      "coverage": 60,
+      "suggestedCorrect": 30.1
     },
-    "alone (UST) @100-249": {
-      "verses": 435,
-      "matchScore": 1921,
-      "matchScorePct": 8.1,
-      "precision": 61.7,
-      "recall": 21.4,
-      "f1": 31.8,
-      "wordExact": 18.6,
-      "coverage": 65.2,
-      "suggestedCorrect": 28
-    },
-    "alone (UST) @250+": {
-      "verses": 942,
-      "matchScore": 5180,
-      "matchScorePct": 12,
-      "precision": 64.5,
-      "recall": 26.6,
-      "f1": 37.7,
-      "wordExact": 22.6,
-      "coverage": 68.3,
-      "suggestedCorrect": 31.2
-    },
-    "withOthers (UST)": {
-      "verses": 1666,
-      "matchScore": 10175,
+    "alone (meaning) @250+": {
+      "verses": 1146,
+      "matchScore": 5692,
       "matchScorePct": 12.4,
-      "precision": 64.7,
-      "recall": 27.2,
-      "f1": 38.3,
-      "wordExact": 22.5,
-      "coverage": 70.6,
-      "suggestedCorrect": 30.8
+      "precision": 65.2,
+      "recall": 26.6,
+      "f1": 37.8,
+      "wordExact": 25.8,
+      "coverage": 60.9,
+      "suggestedCorrect": 34.5
     },
-    "withOthers (UST) @0-9": {
-      "verses": 29,
-      "matchScore": 230,
-      "matchScorePct": 15.5,
-      "precision": 68,
-      "recall": 29.4,
-      "f1": 41.1,
-      "wordExact": 22.2,
-      "coverage": 70.8,
-      "suggestedCorrect": 31.1
-    },
-    "withOthers (UST) @10-49": {
-      "verses": 117,
-      "matchScore": 803,
-      "matchScorePct": 12.5,
-      "precision": 65.1,
+    "withOthers (meaning)": {
+      "verses": 1975,
+      "matchScore": 10858,
+      "matchScorePct": 12.6,
+      "precision": 65.2,
       "recall": 27,
       "f1": 38.2,
-      "wordExact": 21.7,
-      "coverage": 72.4,
-      "suggestedCorrect": 29.9
+      "wordExact": 24.9,
+      "coverage": 63.4,
+      "suggestedCorrect": 33.1
     },
-    "withOthers (UST) @50-99": {
-      "verses": 143,
-      "matchScore": 780,
-      "matchScorePct": 10.5,
-      "precision": 63.3,
-      "recall": 25.1,
-      "f1": 35.9,
-      "wordExact": 22.1,
-      "coverage": 69.2,
-      "suggestedCorrect": 30.9
-    },
-    "withOthers (UST) @100-249": {
-      "verses": 435,
-      "matchScore": 2424,
-      "matchScorePct": 10.3,
-      "precision": 63,
-      "recall": 24.9,
-      "f1": 35.7,
-      "wordExact": 20.8,
-      "coverage": 69.7,
-      "suggestedCorrect": 29.4
-    },
-    "withOthers (UST) @250+": {
-      "verses": 942,
-      "matchScore": 5938,
-      "matchScorePct": 13.7,
-      "precision": 65.6,
+    "withOthers (meaning) @0-9": {
+      "verses": 34,
+      "matchScore": 236,
+      "matchScorePct": 15.3,
+      "precision": 68,
       "recall": 28.8,
+      "f1": 40.5,
+      "wordExact": 22.7,
+      "coverage": 63.1,
+      "suggestedCorrect": 32.1
+    },
+    "withOthers (meaning) @10-49": {
+      "verses": 128,
+      "matchScore": 826,
+      "matchScorePct": 12.6,
+      "precision": 65.2,
+      "recall": 26.9,
+      "f1": 38.1,
+      "wordExact": 22.8,
+      "coverage": 68.8,
+      "suggestedCorrect": 31
+    },
+    "withOthers (meaning) @50-99": {
+      "verses": 163,
+      "matchScore": 808,
+      "matchScorePct": 10.6,
+      "precision": 63.5,
+      "recall": 24.9,
+      "f1": 35.8,
+      "wordExact": 23.7,
+      "coverage": 63.7,
+      "suggestedCorrect": 32.2
+    },
+    "withOthers (meaning) @100-249": {
+      "verses": 504,
+      "matchScore": 2555,
+      "matchScorePct": 10.4,
+      "precision": 63.4,
+      "recall": 24.7,
+      "f1": 35.6,
+      "wordExact": 22.8,
+      "coverage": 63.6,
+      "suggestedCorrect": 31.1
+    },
+    "withOthers (meaning) @250+": {
+      "verses": 1146,
+      "matchScore": 6433,
+      "matchScorePct": 14,
+      "precision": 66.3,
+      "recall": 28.6,
       "f1": 40,
-      "wordExact": 23.6,
-      "coverage": 71,
-      "suggestedCorrect": 31.6
+      "wordExact": 26.4,
+      "coverage": 62.6,
+      "suggestedCorrect": 34.5
     }
   },
   "scenarios": [
@@ -756,12 +757,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.008,
+        "coocSeconds": 0.017,
         "coocHeapMB": 0.8,
         "coocVerses": 301,
         "alignedVerses": 301,
-        "suggestMsPerVerse": 0.6,
-        "addMsPerVerse": 0.1,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.17,
         "serializedMB": 1,
         "verses": 293,
         "matchScore": 1646,
@@ -842,13 +843,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1197,
-        "otherBooksSeconds": 0.133,
-        "coocSeconds": 0.004,
-        "coocHeapMB": 0.5,
+        "otherBooksSeconds": 0.166,
+        "coocSeconds": 0.006,
+        "coocHeapMB": 0.6,
         "coocVerses": 301,
         "alignedVerses": 301,
-        "suggestMsPerVerse": 2.6,
-        "addMsPerVerse": 0.14,
+        "suggestMsPerVerse": 2.9,
+        "addMsPerVerse": 0.17,
         "serializedMB": 3.6,
         "verses": 293,
         "matchScore": 1942,
@@ -935,12 +936,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.028,
+        "coocSeconds": 0.032,
         "coocHeapMB": 2.4,
         "coocVerses": 1365,
         "alignedVerses": 1364,
-        "suggestMsPerVerse": 0.5,
-        "addMsPerVerse": 0.12,
+        "suggestMsPerVerse": 0.6,
+        "addMsPerVerse": 0.16,
         "serializedMB": 3,
         "verses": 1364,
         "matchScore": 14842,
@@ -1030,12 +1031,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.016,
+        "coocSeconds": 0.02,
         "coocHeapMB": 1.9,
         "coocVerses": 1151,
         "alignedVerses": 1151,
-        "suggestMsPerVerse": 1.4,
-        "addMsPerVerse": 0.12,
+        "suggestMsPerVerse": 1.6,
+        "addMsPerVerse": 0.15,
         "serializedMB": 2.8,
         "verses": 1117,
         "matchScore": 7408,
@@ -1116,13 +1117,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 347,
-        "otherBooksSeconds": 0.035,
-        "coocSeconds": 0.016,
-        "coocHeapMB": 1.9,
+        "otherBooksSeconds": 0.044,
+        "coocSeconds": 0.02,
+        "coocHeapMB": 2,
         "coocVerses": 1151,
         "alignedVerses": 1151,
-        "suggestMsPerVerse": 1.9,
-        "addMsPerVerse": 0.13,
+        "suggestMsPerVerse": 2.2,
+        "addMsPerVerse": 0.15,
         "serializedMB": 3.6,
         "verses": 1117,
         "matchScore": 7619,
@@ -1210,11 +1211,11 @@
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
         "coocSeconds": 0.001,
-        "coocHeapMB": 0.1,
+        "coocHeapMB": 0,
         "coocVerses": 46,
         "alignedVerses": 46,
         "suggestMsPerVerse": 0.3,
-        "addMsPerVerse": 0.07,
+        "addMsPerVerse": 0.13,
         "serializedMB": 0.2,
         "verses": 45,
         "matchScore": 130,
@@ -1262,13 +1263,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1452,
-        "otherBooksSeconds": 0.133,
+        "otherBooksSeconds": 0.169,
         "coocSeconds": 0.001,
-        "coocHeapMB": 0.1,
+        "coocHeapMB": 0.2,
         "coocVerses": 46,
         "alignedVerses": 46,
-        "suggestMsPerVerse": 2.6,
-        "addMsPerVerse": 0.15,
+        "suggestMsPerVerse": 2.8,
+        "addMsPerVerse": 0.09,
         "serializedMB": 3.6,
         "verses": 45,
         "matchScore": 218,
@@ -1322,12 +1323,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.024,
+        "coocSeconds": 0.031,
         "coocHeapMB": 2.7,
         "coocVerses": 2526,
         "alignedVerses": 2524,
         "suggestMsPerVerse": 0.1,
-        "addMsPerVerse": 0.06,
+        "addMsPerVerse": 0.07,
         "serializedMB": 3.1,
         "verses": 2463,
         "matchScore": 13387,
@@ -1418,11 +1419,11 @@
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
         "coocSeconds": 0.005,
-        "coocHeapMB": 0.6,
+        "coocHeapMB": 0.5,
         "coocVerses": 256,
         "alignedVerses": 256,
-        "suggestMsPerVerse": 0.6,
-        "addMsPerVerse": 0.11,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.14,
         "serializedMB": 0.9,
         "verses": 256,
         "matchScore": 1473,
@@ -1503,13 +1504,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1347,
-        "otherBooksSeconds": 0.095,
-        "coocSeconds": 0.004,
+        "otherBooksSeconds": 0.121,
+        "coocSeconds": 0.005,
         "coocHeapMB": 0.5,
         "coocVerses": 256,
         "alignedVerses": 256,
-        "suggestMsPerVerse": 2.3,
-        "addMsPerVerse": 0.12,
+        "suggestMsPerVerse": 2.4,
+        "addMsPerVerse": 0.14,
         "serializedMB": 3.9,
         "verses": 256,
         "matchScore": 1692,
@@ -1597,11 +1598,11 @@
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
         "coocSeconds": 0.002,
-        "coocHeapMB": 0.3,
+        "coocHeapMB": 0.2,
         "coocVerses": 155,
         "alignedVerses": 155,
-        "suggestMsPerVerse": 0.4,
-        "addMsPerVerse": 0.13,
+        "suggestMsPerVerse": 0.5,
+        "addMsPerVerse": 0.12,
         "serializedMB": 0.5,
         "verses": 155,
         "matchScore": 819,
@@ -1671,13 +1672,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1448,
-        "otherBooksSeconds": 0.119,
+        "otherBooksSeconds": 0.138,
         "coocSeconds": 0.003,
-        "coocHeapMB": 0.3,
+        "coocHeapMB": 0.2,
         "coocVerses": 155,
         "alignedVerses": 155,
-        "suggestMsPerVerse": 2.3,
-        "addMsPerVerse": 0.1,
+        "suggestMsPerVerse": 2.4,
+        "addMsPerVerse": 0.16,
         "serializedMB": 3.9,
         "verses": 155,
         "matchScore": 916,
@@ -1753,12 +1754,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.023,
+        "coocSeconds": 0.026,
         "coocHeapMB": 1.8,
         "coocVerses": 1151,
         "alignedVerses": 1146,
         "suggestMsPerVerse": 0.7,
-        "addMsPerVerse": 0.07,
+        "addMsPerVerse": 0.09,
         "serializedMB": 2.7,
         "verses": 228,
         "matchScore": 1385,
@@ -1839,12 +1840,12 @@
       },
       "withOthers": {
         "otherBooksVerses": 457,
-        "otherBooksSeconds": 0.047,
-        "coocSeconds": 0.024,
-        "coocHeapMB": 1.8,
+        "otherBooksSeconds": 0.056,
+        "coocSeconds": 0.021,
+        "coocHeapMB": 1.7,
         "coocVerses": 1151,
         "alignedVerses": 1146,
-        "suggestMsPerVerse": 1.5,
+        "suggestMsPerVerse": 1.6,
         "addMsPerVerse": 0.09,
         "serializedMB": 3.9,
         "verses": 228,
@@ -1937,7 +1938,7 @@
         "coocVerses": 46,
         "alignedVerses": 46,
         "suggestMsPerVerse": 0.3,
-        "addMsPerVerse": 0.07,
+        "addMsPerVerse": 0.11,
         "serializedMB": 0.2,
         "verses": 23,
         "matchScore": 85,
@@ -1985,12 +1986,12 @@
       },
       "withOthers": {
         "otherBooksVerses": 1557,
-        "otherBooksSeconds": 0.125,
+        "otherBooksSeconds": 0.137,
         "coocSeconds": 0.001,
         "coocHeapMB": 0.1,
         "coocVerses": 46,
         "alignedVerses": 46,
-        "suggestMsPerVerse": 2.4,
+        "suggestMsPerVerse": 2.7,
         "addMsPerVerse": 0.13,
         "serializedMB": 3.9,
         "verses": 23,
@@ -2045,12 +2046,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.002,
-        "coocHeapMB": 0.2,
+        "coocSeconds": 0.003,
+        "coocHeapMB": 0.3,
         "coocVerses": 149,
         "alignedVerses": 149,
-        "suggestMsPerVerse": 0.3,
-        "addMsPerVerse": 0.12,
+        "suggestMsPerVerse": 0.4,
+        "addMsPerVerse": 0.1,
         "serializedMB": 0.4,
         "verses": 144,
         "matchScore": 1526,
@@ -2120,13 +2121,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1197,
-        "otherBooksSeconds": 0.115,
-        "coocSeconds": 0.001,
+        "otherBooksSeconds": 0.134,
+        "coocSeconds": 0.002,
         "coocHeapMB": 0.3,
         "coocVerses": 149,
         "alignedVerses": 149,
-        "suggestMsPerVerse": 0.6,
-        "addMsPerVerse": 0.11,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.13,
         "serializedMB": 2.3,
         "verses": 144,
         "matchScore": 1859,
@@ -2202,12 +2203,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.009,
-        "coocHeapMB": 0.9,
+        "coocSeconds": 0.012,
+        "coocHeapMB": 1,
         "coocVerses": 658,
         "alignedVerses": 658,
         "suggestMsPerVerse": 0.5,
-        "addMsPerVerse": 0.12,
+        "addMsPerVerse": 0.11,
         "serializedMB": 1.7,
         "verses": 638,
         "matchScore": 12764,
@@ -2288,13 +2289,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 2450,
-        "otherBooksSeconds": 0.175,
-        "coocSeconds": 0.01,
-        "coocHeapMB": 1,
+        "otherBooksSeconds": 0.217,
+        "coocSeconds": 0.013,
+        "coocHeapMB": 0.9,
         "coocVerses": 658,
         "alignedVerses": 658,
         "suggestMsPerVerse": 0.7,
-        "addMsPerVerse": 0.12,
+        "addMsPerVerse": 0.17,
         "serializedMB": 5.6,
         "verses": 638,
         "matchScore": 12554,
@@ -2381,12 +2382,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.015,
-        "coocHeapMB": 1.6,
+        "coocSeconds": 0.017,
+        "coocHeapMB": 1.5,
         "coocVerses": 1151,
         "alignedVerses": 1151,
         "suggestMsPerVerse": 0.6,
-        "addMsPerVerse": 0.11,
+        "addMsPerVerse": 0.12,
         "serializedMB": 2,
         "verses": 1150,
         "matchScore": 16381,
@@ -2467,13 +2468,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 195,
-        "otherBooksSeconds": 0.017,
-        "coocSeconds": 0.013,
-        "coocHeapMB": 1.5,
+        "otherBooksSeconds": 0.025,
+        "coocSeconds": 0.019,
+        "coocHeapMB": 1.6,
         "coocVerses": 1151,
         "alignedVerses": 1151,
-        "suggestMsPerVerse": 0.6,
-        "addMsPerVerse": 0.11,
+        "suggestMsPerVerse": 0.8,
+        "addMsPerVerse": 0.15,
         "serializedMB": 2.3,
         "verses": 1150,
         "matchScore": 16636,
@@ -2560,12 +2561,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.022,
+        "coocSeconds": 0.036,
         "coocHeapMB": 2.3,
         "coocVerses": 2578,
         "alignedVerses": 2450,
         "suggestMsPerVerse": 0.2,
-        "addMsPerVerse": 0.07,
+        "addMsPerVerse": 0.09,
         "serializedMB": 4.2,
         "verses": 2389,
         "matchScore": 17290,
@@ -2646,13 +2647,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 658,
-        "otherBooksSeconds": 0.078,
-        "coocSeconds": 0.022,
+        "otherBooksSeconds": 0.114,
+        "coocSeconds": 0.029,
         "coocHeapMB": 2.3,
         "coocVerses": 2578,
         "alignedVerses": 2450,
         "suggestMsPerVerse": 0.2,
-        "addMsPerVerse": 0.07,
+        "addMsPerVerse": 0.09,
         "serializedMB": 5.6,
         "verses": 2389,
         "matchScore": 17631,
@@ -2740,11 +2741,11 @@
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
         "coocSeconds": 0,
-        "coocHeapMB": 0,
+        "coocHeapMB": 0.1,
         "coocVerses": 46,
         "alignedVerses": 46,
-        "suggestMsPerVerse": 0.3,
-        "addMsPerVerse": 0.07,
+        "suggestMsPerVerse": 0.5,
+        "addMsPerVerse": 0.13,
         "serializedMB": 0.2,
         "verses": 46,
         "matchScore": 277,
@@ -2792,12 +2793,12 @@
       },
       "withOthers": {
         "otherBooksVerses": 1300,
-        "otherBooksSeconds": 0.125,
-        "coocSeconds": 0,
+        "otherBooksSeconds": 0.159,
+        "coocSeconds": 0.001,
         "coocHeapMB": 0.1,
         "coocVerses": 46,
         "alignedVerses": 46,
-        "suggestMsPerVerse": 0.6,
+        "suggestMsPerVerse": 0.7,
         "addMsPerVerse": 0.11,
         "serializedMB": 2.3,
         "verses": 46,
@@ -2848,16 +2849,16 @@
     "en_ust_2sa_book": {
       "group": "en_ust_OT",
       "tuning": false,
-      "style": "UST",
+      "style": "meaning",
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.014,
-        "coocHeapMB": 1.3,
+        "coocSeconds": 0.019,
+        "coocHeapMB": 1.4,
         "coocVerses": 700,
         "alignedVerses": 692,
-        "suggestMsPerVerse": 1,
-        "addMsPerVerse": 0.15,
+        "suggestMsPerVerse": 1.2,
+        "addMsPerVerse": 0.18,
         "serializedMB": 3.4,
         "verses": 639,
         "matchScore": 2655,
@@ -2938,13 +2939,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1273,
-        "otherBooksSeconds": 0.157,
-        "coocSeconds": 0.014,
+        "otherBooksSeconds": 0.196,
+        "coocSeconds": 0.017,
         "coocHeapMB": 1.3,
         "coocVerses": 700,
         "alignedVerses": 692,
-        "suggestMsPerVerse": 2.4,
-        "addMsPerVerse": 0.2,
+        "suggestMsPerVerse": 2.7,
+        "addMsPerVerse": 0.21,
         "serializedMB": 7.7,
         "verses": 639,
         "matchScore": 3321,
@@ -3027,16 +3028,16 @@
     "en_ust_jdg_book": {
       "group": "en_ust_OT",
       "tuning": false,
-      "style": "UST",
+      "style": "meaning",
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.012,
-        "coocHeapMB": 1,
+        "coocSeconds": 0.015,
+        "coocHeapMB": 1.1,
         "coocVerses": 616,
         "alignedVerses": 616,
         "suggestMsPerVerse": 0.9,
-        "addMsPerVerse": 0.14,
+        "addMsPerVerse": 0.19,
         "serializedMB": 2.8,
         "verses": 586,
         "matchScore": 2874,
@@ -3117,13 +3118,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1349,
-        "otherBooksSeconds": 0.172,
-        "coocSeconds": 0.011,
+        "otherBooksSeconds": 0.192,
+        "coocSeconds": 0.014,
         "coocHeapMB": 1.1,
         "coocVerses": 616,
         "alignedVerses": 616,
-        "suggestMsPerVerse": 2.7,
-        "addMsPerVerse": 0.18,
+        "suggestMsPerVerse": 2.9,
+        "addMsPerVerse": 0.2,
         "serializedMB": 7.7,
         "verses": 586,
         "matchScore": 3739,
@@ -3206,16 +3207,16 @@
     "en_ust_jos_book": {
       "group": "en_ust_OT",
       "tuning": false,
-      "style": "UST",
+      "style": "meaning",
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.012,
-        "coocHeapMB": 1.1,
+        "coocSeconds": 0.014,
+        "coocHeapMB": 1,
         "coocVerses": 659,
         "alignedVerses": 657,
-        "suggestMsPerVerse": 0.9,
-        "addMsPerVerse": 0.1,
+        "suggestMsPerVerse": 1,
+        "addMsPerVerse": 0.12,
         "serializedMB": 2.4,
         "verses": 441,
         "matchScore": 2792,
@@ -3296,13 +3297,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1308,
-        "otherBooksSeconds": 0.197,
-        "coocSeconds": 0.01,
-        "coocHeapMB": 1.1,
+        "otherBooksSeconds": 0.237,
+        "coocSeconds": 0.014,
+        "coocHeapMB": 1,
         "coocVerses": 659,
         "alignedVerses": 657,
-        "suggestMsPerVerse": 2.6,
-        "addMsPerVerse": 0.14,
+        "suggestMsPerVerse": 2.7,
+        "addMsPerVerse": 0.16,
         "serializedMB": 7.7,
         "verses": 441,
         "matchScore": 3115,
@@ -3389,12 +3390,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0,
-        "coocHeapMB": 0,
+        "coocSeconds": 0.001,
+        "coocHeapMB": -0.1,
         "coocVerses": 15,
         "alignedVerses": 15,
-        "suggestMsPerVerse": 0.3,
-        "addMsPerVerse": 0.13,
+        "suggestMsPerVerse": 0.2,
+        "addMsPerVerse": 0.07,
         "serializedMB": 0.1,
         "verses": 15,
         "matchScore": 53,
@@ -3442,13 +3443,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 46,
-        "otherBooksSeconds": 0.005,
-        "coocSeconds": 0,
-        "coocHeapMB": 0.1,
+        "otherBooksSeconds": 0.007,
+        "coocSeconds": 0.001,
+        "coocHeapMB": 0,
         "coocVerses": 15,
         "alignedVerses": 15,
-        "suggestMsPerVerse": 0.3,
-        "addMsPerVerse": 0.2,
+        "suggestMsPerVerse": 0.4,
+        "addMsPerVerse": 0.07,
         "serializedMB": 0.2,
         "verses": 15,
         "matchScore": 98,
@@ -3503,10 +3504,10 @@
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
         "coocSeconds": 0.003,
-        "coocHeapMB": 0.4,
+        "coocHeapMB": 0.3,
         "coocVerses": 167,
         "alignedVerses": 167,
-        "suggestMsPerVerse": 0.6,
+        "suggestMsPerVerse": 0.7,
         "addMsPerVerse": 0.17,
         "serializedMB": 0.7,
         "verses": 156,
@@ -3577,13 +3578,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 48,
-        "otherBooksSeconds": 0.006,
+        "otherBooksSeconds": 0.007,
         "coocSeconds": 0.003,
         "coocHeapMB": 0.3,
         "coocVerses": 167,
         "alignedVerses": 167,
-        "suggestMsPerVerse": 0.7,
-        "addMsPerVerse": 0.14,
+        "suggestMsPerVerse": 0.8,
+        "addMsPerVerse": 0.15,
         "serializedMB": 0.9,
         "verses": 156,
         "matchScore": 3058,
@@ -3660,11 +3661,11 @@
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
         "coocSeconds": 0.008,
-        "coocHeapMB": 0,
+        "coocHeapMB": 0.1,
         "coocVerses": 48,
         "alignedVerses": 48,
-        "suggestMsPerVerse": 0.5,
-        "addMsPerVerse": 0.08,
+        "suggestMsPerVerse": 0.4,
+        "addMsPerVerse": 0.15,
         "serializedMB": 0.2,
         "verses": 48,
         "matchScore": 412,
@@ -3712,13 +3713,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 167,
-        "otherBooksSeconds": 0.022,
+        "otherBooksSeconds": 0.023,
         "coocSeconds": 0.001,
         "coocHeapMB": 0.1,
         "coocVerses": 48,
         "alignedVerses": 48,
-        "suggestMsPerVerse": 0.5,
-        "addMsPerVerse": 0.19,
+        "suggestMsPerVerse": 0.6,
+        "addMsPerVerse": 0.1,
         "serializedMB": 0.9,
         "verses": 48,
         "matchScore": 488,
@@ -3772,12 +3773,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0,
+        "coocSeconds": 0.001,
         "coocHeapMB": 0.1,
         "coocVerses": 46,
         "alignedVerses": 46,
         "suggestMsPerVerse": 0.3,
-        "addMsPerVerse": 0.11,
+        "addMsPerVerse": 0.2,
         "serializedMB": 0.2,
         "verses": 46,
         "matchScore": 242,
@@ -3825,12 +3826,12 @@
       },
       "withOthers": {
         "otherBooksVerses": 15,
-        "otherBooksSeconds": 0.001,
-        "coocSeconds": 0.001,
+        "otherBooksSeconds": 0.002,
+        "coocSeconds": 0,
         "coocHeapMB": 0.1,
         "coocVerses": 46,
         "alignedVerses": 46,
-        "suggestMsPerVerse": 0.3,
+        "suggestMsPerVerse": 0.4,
         "addMsPerVerse": 0.11,
         "serializedMB": 0.2,
         "verses": 46,
@@ -3886,11 +3887,11 @@
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
         "coocSeconds": 0.001,
-        "coocHeapMB": 0.2,
+        "coocHeapMB": 0.3,
         "coocVerses": 113,
         "alignedVerses": 113,
         "suggestMsPerVerse": 0.3,
-        "addMsPerVerse": 0.12,
+        "addMsPerVerse": 0.19,
         "serializedMB": 0.4,
         "verses": 111,
         "matchScore": 657,
@@ -3960,13 +3961,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 786,
-        "otherBooksSeconds": 0.073,
+        "otherBooksSeconds": 0.088,
         "coocSeconds": 0.001,
         "coocHeapMB": 0.3,
         "coocVerses": 113,
         "alignedVerses": 113,
         "suggestMsPerVerse": 1,
-        "addMsPerVerse": 0.11,
+        "addMsPerVerse": 0.12,
         "serializedMB": 2.1,
         "verses": 111,
         "matchScore": 796,
@@ -4043,11 +4044,11 @@
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
         "coocSeconds": 0.002,
-        "coocHeapMB": 0.3,
+        "coocHeapMB": 0.2,
         "coocVerses": 108,
         "alignedVerses": 108,
         "suggestMsPerVerse": 0.4,
-        "addMsPerVerse": 0.05,
+        "addMsPerVerse": 0.1,
         "serializedMB": 0.4,
         "verses": 107,
         "matchScore": 665,
@@ -4117,13 +4118,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 791,
-        "otherBooksSeconds": 0.069,
+        "otherBooksSeconds": 0.083,
         "coocSeconds": 0.002,
-        "coocHeapMB": 0.3,
+        "coocHeapMB": 0.2,
         "coocVerses": 108,
         "alignedVerses": 108,
-        "suggestMsPerVerse": 1.2,
-        "addMsPerVerse": 0.13,
+        "suggestMsPerVerse": 1.3,
+        "addMsPerVerse": 0.14,
         "serializedMB": 2.1,
         "verses": 107,
         "matchScore": 911,
@@ -4199,12 +4200,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.009,
+        "coocSeconds": 0.012,
         "coocHeapMB": 1.1,
         "coocVerses": 678,
         "alignedVerses": 678,
-        "suggestMsPerVerse": 0.6,
-        "addMsPerVerse": 0.11,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.12,
         "serializedMB": 1.6,
         "verses": 463,
         "matchScore": 3936,
@@ -4285,13 +4286,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 221,
-        "otherBooksSeconds": 0.019,
-        "coocSeconds": 0.009,
+        "otherBooksSeconds": 0.023,
+        "coocSeconds": 0.012,
         "coocHeapMB": 1.1,
         "coocVerses": 678,
         "alignedVerses": 678,
         "suggestMsPerVerse": 0.9,
-        "addMsPerVerse": 0.1,
+        "addMsPerVerse": 0.12,
         "serializedMB": 2.1,
         "verses": 463,
         "matchScore": 4084,
@@ -4379,11 +4380,11 @@
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
         "coocSeconds": 0.006,
-        "coocHeapMB": 0.8,
+        "coocHeapMB": 0.6,
         "coocVerses": 437,
         "alignedVerses": 437,
         "suggestMsPerVerse": 0.7,
-        "addMsPerVerse": 0.11,
+        "addMsPerVerse": 0.12,
         "serializedMB": 1.3,
         "verses": 408,
         "matchScore": 2114,
@@ -4464,12 +4465,12 @@
       },
       "withOthers": {
         "otherBooksVerses": 1151,
-        "otherBooksSeconds": 0.111,
+        "otherBooksSeconds": 0.138,
         "coocSeconds": 0.006,
-        "coocHeapMB": 0.8,
+        "coocHeapMB": 0.7,
         "coocVerses": 437,
         "alignedVerses": 437,
-        "suggestMsPerVerse": 2.3,
+        "suggestMsPerVerse": 2.5,
         "addMsPerVerse": 0.13,
         "serializedMB": 4.1,
         "verses": 408,
@@ -4557,12 +4558,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.022,
-        "coocHeapMB": 1.9,
+        "coocSeconds": 0.021,
+        "coocHeapMB": 1.8,
         "coocVerses": 1151,
         "alignedVerses": 1151,
-        "suggestMsPerVerse": 1.3,
-        "addMsPerVerse": 0.12,
+        "suggestMsPerVerse": 1.4,
+        "addMsPerVerse": 0.14,
         "serializedMB": 3,
         "verses": 1102,
         "matchScore": 8927,
@@ -4643,13 +4644,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 437,
-        "otherBooksSeconds": 0.045,
-        "coocSeconds": 0.017,
-        "coocHeapMB": 1.9,
+        "otherBooksSeconds": 0.049,
+        "coocSeconds": 0.018,
+        "coocHeapMB": 2,
         "coocVerses": 1151,
         "alignedVerses": 1151,
-        "suggestMsPerVerse": 2,
-        "addMsPerVerse": 0.13,
+        "suggestMsPerVerse": 2.1,
+        "addMsPerVerse": 0.16,
         "serializedMB": 4.1,
         "verses": 1102,
         "matchScore": 8777,
@@ -4736,12 +4737,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.009,
+        "coocSeconds": 0.007,
         "coocHeapMB": 0.6,
         "coocVerses": 437,
         "alignedVerses": 437,
         "suggestMsPerVerse": 0.6,
-        "addMsPerVerse": 0.09,
+        "addMsPerVerse": 0.12,
         "serializedMB": 1.1,
         "verses": 436,
         "matchScore": 3896,
@@ -4822,13 +4823,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 2331,
-        "otherBooksSeconds": 0.263,
+        "otherBooksSeconds": 0.314,
         "coocSeconds": 0.007,
-        "coocHeapMB": 0.7,
+        "coocHeapMB": 0.6,
         "coocVerses": 437,
         "alignedVerses": 437,
         "suggestMsPerVerse": 1.7,
-        "addMsPerVerse": 0.14,
+        "addMsPerVerse": 0.15,
         "serializedMB": 4.9,
         "verses": 436,
         "matchScore": 4084,
@@ -4915,12 +4916,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.005,
+        "coocSeconds": 0.006,
         "coocHeapMB": 0.6,
         "coocVerses": 303,
         "alignedVerses": 303,
-        "suggestMsPerVerse": 0.6,
-        "addMsPerVerse": 0.16,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.13,
         "serializedMB": 1.2,
         "verses": 301,
         "matchScore": 2377,
@@ -5001,13 +5002,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 2465,
-        "otherBooksSeconds": 0.293,
-        "coocSeconds": 0.006,
+        "otherBooksSeconds": 0.366,
+        "coocSeconds": 0.005,
         "coocHeapMB": 0.6,
         "coocVerses": 303,
         "alignedVerses": 303,
-        "suggestMsPerVerse": 1.8,
-        "addMsPerVerse": 0.15,
+        "suggestMsPerVerse": 2,
+        "addMsPerVerse": 0.19,
         "serializedMB": 4.9,
         "verses": 301,
         "matchScore": 2736,
@@ -5094,12 +5095,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.015,
+        "coocSeconds": 0.016,
         "coocHeapMB": 1.2,
         "coocVerses": 879,
         "alignedVerses": 879,
         "suggestMsPerVerse": 0.8,
-        "addMsPerVerse": 0.12,
+        "addMsPerVerse": 0.16,
         "serializedMB": 1.5,
         "verses": 868,
         "matchScore": 10180,
@@ -5180,13 +5181,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1889,
-        "otherBooksSeconds": 0.212,
-        "coocSeconds": 0.014,
+        "otherBooksSeconds": 0.273,
+        "coocSeconds": 0.017,
         "coocHeapMB": 1.2,
         "coocVerses": 879,
         "alignedVerses": 879,
-        "suggestMsPerVerse": 1.9,
-        "addMsPerVerse": 0.15,
+        "suggestMsPerVerse": 2.1,
+        "addMsPerVerse": 0.22,
         "serializedMB": 4.9,
         "verses": 868,
         "matchScore": 10206,
@@ -5273,12 +5274,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.019,
-        "coocHeapMB": 1.7,
+        "coocSeconds": 0.022,
+        "coocHeapMB": 1.8,
         "coocVerses": 1151,
         "alignedVerses": 1149,
-        "suggestMsPerVerse": 0.5,
-        "addMsPerVerse": 0.12,
+        "suggestMsPerVerse": 0.6,
+        "addMsPerVerse": 0.13,
         "serializedMB": 2.2,
         "verses": 459,
         "matchScore": 3273,
@@ -5359,13 +5360,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1619,
-        "otherBooksSeconds": 0.196,
-        "coocSeconds": 0.021,
-        "coocHeapMB": 1.8,
+        "otherBooksSeconds": 0.219,
+        "coocSeconds": 0.027,
+        "coocHeapMB": 1.7,
         "coocVerses": 1151,
         "alignedVerses": 1149,
-        "suggestMsPerVerse": 1.3,
-        "addMsPerVerse": 0.14,
+        "suggestMsPerVerse": 1.5,
+        "addMsPerVerse": 0.15,
         "serializedMB": 4.9,
         "verses": 459,
         "matchScore": 3162,
@@ -5453,11 +5454,11 @@
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
         "coocSeconds": 0.001,
-        "coocHeapMB": 0.1,
+        "coocHeapMB": 0.2,
         "coocVerses": 113,
         "alignedVerses": 86,
-        "suggestMsPerVerse": 0.3,
-        "addMsPerVerse": 0.13,
+        "suggestMsPerVerse": 0.4,
+        "addMsPerVerse": 0.12,
         "serializedMB": 0.3,
         "verses": 85,
         "matchScore": 600,
@@ -5516,13 +5517,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 61,
-        "otherBooksSeconds": 0.006,
-        "coocSeconds": 0.001,
-        "coocHeapMB": 0.2,
+        "otherBooksSeconds": 0.007,
+        "coocSeconds": 0.002,
+        "coocHeapMB": 0.3,
         "coocVerses": 113,
         "alignedVerses": 86,
-        "suggestMsPerVerse": 0.4,
-        "addMsPerVerse": 0.09,
+        "suggestMsPerVerse": 0.5,
+        "addMsPerVerse": 0.14,
         "serializedMB": 0.5,
         "verses": 85,
         "matchScore": 729,
@@ -5587,12 +5588,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0,
+        "coocSeconds": 0.001,
         "coocHeapMB": 0,
         "coocVerses": 15,
         "alignedVerses": 15,
         "suggestMsPerVerse": 0.3,
-        "addMsPerVerse": 0.07,
+        "addMsPerVerse": 0.13,
         "serializedMB": 0.1,
         "verses": 12,
         "matchScore": 45,
@@ -5640,12 +5641,12 @@
       },
       "withOthers": {
         "otherBooksVerses": 132,
-        "otherBooksSeconds": 0.013,
+        "otherBooksSeconds": 0.014,
         "coocSeconds": 0,
-        "coocHeapMB": 0,
+        "coocHeapMB": 0.2,
         "coocVerses": 15,
         "alignedVerses": 15,
-        "suggestMsPerVerse": 0.5,
+        "suggestMsPerVerse": 0.8,
         "addMsPerVerse": 0.13,
         "serializedMB": 0.5,
         "verses": 12,
@@ -5704,7 +5705,7 @@
         "coocHeapMB": 0.1,
         "coocVerses": 46,
         "alignedVerses": 46,
-        "suggestMsPerVerse": 0.2,
+        "suggestMsPerVerse": 0.3,
         "addMsPerVerse": 0.11,
         "serializedMB": 0.2,
         "verses": 46,
@@ -5753,13 +5754,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 101,
-        "otherBooksSeconds": 0.009,
-        "coocSeconds": 0.001,
-        "coocHeapMB": 0.1,
+        "otherBooksSeconds": 0.01,
+        "coocSeconds": 0,
+        "coocHeapMB": 0.2,
         "coocVerses": 46,
         "alignedVerses": 46,
         "suggestMsPerVerse": 0.4,
-        "addMsPerVerse": 0.11,
+        "addMsPerVerse": 0.15,
         "serializedMB": 0.5,
         "verses": 46,
         "matchScore": 356,
@@ -5818,7 +5819,7 @@
         "coocVerses": 105,
         "alignedVerses": 105,
         "suggestMsPerVerse": 0.6,
-        "addMsPerVerse": 0.1,
+        "addMsPerVerse": 0.15,
         "serializedMB": 0.3,
         "verses": 105,
         "matchScore": 642,
@@ -5888,13 +5889,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 606,
-        "otherBooksSeconds": 0.063,
+        "otherBooksSeconds": 0.066,
         "coocSeconds": 0.002,
-        "coocHeapMB": 0.2,
+        "coocHeapMB": 0.1,
         "coocVerses": 105,
         "alignedVerses": 105,
-        "suggestMsPerVerse": 1.8,
-        "addMsPerVerse": 0.07,
+        "suggestMsPerVerse": 1.9,
+        "addMsPerVerse": 0.11,
         "serializedMB": 2,
         "verses": 105,
         "matchScore": 573,
@@ -5974,8 +5975,8 @@
         "coocHeapMB": 0.6,
         "coocVerses": 256,
         "alignedVerses": 256,
-        "suggestMsPerVerse": 0.5,
-        "addMsPerVerse": 0.15,
+        "suggestMsPerVerse": 0.6,
+        "addMsPerVerse": 0.18,
         "serializedMB": 0.9,
         "verses": 256,
         "matchScore": 1356,
@@ -6056,13 +6057,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 455,
-        "otherBooksSeconds": 0.041,
+        "otherBooksSeconds": 0.053,
         "coocSeconds": 0.004,
-        "coocHeapMB": 0.6,
+        "coocHeapMB": 0.5,
         "coocVerses": 256,
         "alignedVerses": 256,
-        "suggestMsPerVerse": 1.2,
-        "addMsPerVerse": 0.14,
+        "suggestMsPerVerse": 1.4,
+        "addMsPerVerse": 0.18,
         "serializedMB": 2,
         "verses": 256,
         "matchScore": 1500,
@@ -6154,7 +6155,7 @@
         "coocVerses": 155,
         "alignedVerses": 155,
         "suggestMsPerVerse": 0.4,
-        "addMsPerVerse": 0.11,
+        "addMsPerVerse": 0.14,
         "serializedMB": 0.5,
         "verses": 150,
         "matchScore": 707,
@@ -6224,13 +6225,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 556,
-        "otherBooksSeconds": 0.061,
+        "otherBooksSeconds": 0.063,
         "coocSeconds": 0.002,
         "coocHeapMB": 0.3,
         "coocVerses": 155,
         "alignedVerses": 155,
-        "suggestMsPerVerse": 1.2,
-        "addMsPerVerse": 0.11,
+        "suggestMsPerVerse": 1.3,
+        "addMsPerVerse": 0.12,
         "serializedMB": 2,
         "verses": 150,
         "matchScore": 752,
@@ -6306,12 +6307,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.003,
-        "coocHeapMB": 0.4,
+        "coocSeconds": 0.002,
+        "coocHeapMB": 0.3,
         "coocVerses": 149,
         "alignedVerses": 149,
-        "suggestMsPerVerse": 0.3,
-        "addMsPerVerse": 0.17,
+        "suggestMsPerVerse": 0.5,
+        "addMsPerVerse": 0.1,
         "serializedMB": 0.5,
         "verses": 148,
         "matchScore": 712,
@@ -6381,13 +6382,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 562,
-        "otherBooksSeconds": 0.064,
+        "otherBooksSeconds": 0.071,
         "coocSeconds": 0.002,
-        "coocHeapMB": 0.4,
+        "coocHeapMB": 0.3,
         "coocVerses": 149,
         "alignedVerses": 149,
-        "suggestMsPerVerse": 1.2,
-        "addMsPerVerse": 0.07,
+        "suggestMsPerVerse": 1.3,
+        "addMsPerVerse": 0.11,
         "serializedMB": 2,
         "verses": 148,
         "matchScore": 912,
@@ -6464,11 +6465,11 @@
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
         "coocSeconds": 0.001,
-        "coocHeapMB": 0.1,
+        "coocHeapMB": 0.2,
         "coocVerses": 85,
         "alignedVerses": 79,
         "suggestMsPerVerse": 0.4,
-        "addMsPerVerse": 0.09,
+        "addMsPerVerse": 0.11,
         "serializedMB": 0.3,
         "verses": 54,
         "matchScore": 242,
@@ -6540,8 +6541,8 @@
         "coocHeapMB": 0.1,
         "coocVerses": 46,
         "alignedVerses": 46,
-        "suggestMsPerVerse": 0.2,
-        "addMsPerVerse": 0.15,
+        "suggestMsPerVerse": 0.3,
+        "addMsPerVerse": 0.2,
         "serializedMB": 0.2,
         "verses": 46,
         "matchScore": 117,
@@ -6589,12 +6590,12 @@
       },
       "withOthers": {
         "otherBooksVerses": 665,
-        "otherBooksSeconds": 0.069,
+        "otherBooksSeconds": 0.079,
         "coocSeconds": 0.001,
         "coocHeapMB": 0.1,
         "coocVerses": 46,
         "alignedVerses": 46,
-        "suggestMsPerVerse": 1.3,
+        "suggestMsPerVerse": 1.4,
         "addMsPerVerse": 0.17,
         "serializedMB": 2,
         "verses": 46,
@@ -6653,8 +6654,8 @@
         "coocHeapMB": 0.7,
         "coocVerses": 437,
         "alignedVerses": 437,
-        "suggestMsPerVerse": 0.5,
-        "addMsPerVerse": 0.12,
+        "suggestMsPerVerse": 0.6,
+        "addMsPerVerse": 0.11,
         "serializedMB": 1.2,
         "verses": 431,
         "matchScore": 2937,
@@ -6735,13 +6736,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1712,
-        "otherBooksSeconds": 0.184,
-        "coocSeconds": 0.006,
+        "otherBooksSeconds": 0.214,
+        "coocSeconds": 0.009,
         "coocHeapMB": 0.7,
         "coocVerses": 437,
         "alignedVerses": 437,
-        "suggestMsPerVerse": 1.4,
-        "addMsPerVerse": 0.12,
+        "suggestMsPerVerse": 1.5,
+        "addMsPerVerse": 0.16,
         "serializedMB": 3.8,
         "verses": 431,
         "matchScore": 2945,
@@ -6832,8 +6833,8 @@
         "coocHeapMB": 0.3,
         "coocVerses": 155,
         "alignedVerses": 155,
-        "suggestMsPerVerse": 0.4,
-        "addMsPerVerse": 0.12,
+        "suggestMsPerVerse": 0.5,
+        "addMsPerVerse": 0.08,
         "serializedMB": 0.5,
         "verses": 154,
         "matchScore": 584,
@@ -6903,13 +6904,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1994,
-        "otherBooksSeconds": 0.223,
-        "coocSeconds": 0.002,
-        "coocHeapMB": 0.2,
+        "otherBooksSeconds": 0.276,
+        "coocSeconds": 0.003,
+        "coocHeapMB": 0.3,
         "coocVerses": 155,
         "alignedVerses": 155,
-        "suggestMsPerVerse": 1.8,
-        "addMsPerVerse": 0.12,
+        "suggestMsPerVerse": 2,
+        "addMsPerVerse": 0.14,
         "serializedMB": 3.8,
         "verses": 154,
         "matchScore": 560,
@@ -6985,12 +6986,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.014,
+        "coocSeconds": 0.017,
         "coocHeapMB": 1.3,
         "coocVerses": 879,
         "alignedVerses": 879,
-        "suggestMsPerVerse": 0.6,
-        "addMsPerVerse": 0.11,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.13,
         "serializedMB": 1.4,
         "verses": 842,
         "matchScore": 7505,
@@ -7071,12 +7072,12 @@
       },
       "withOthers": {
         "otherBooksVerses": 1270,
-        "otherBooksSeconds": 0.137,
-        "coocSeconds": 0.015,
+        "otherBooksSeconds": 0.17,
+        "coocSeconds": 0.016,
         "coocHeapMB": 1.3,
         "coocVerses": 879,
         "alignedVerses": 879,
-        "suggestMsPerVerse": 1.4,
+        "suggestMsPerVerse": 1.5,
         "addMsPerVerse": 0.15,
         "serializedMB": 3.8,
         "verses": 842,
@@ -7164,12 +7165,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.012,
+        "coocSeconds": 0.014,
         "coocHeapMB": 1.2,
         "coocVerses": 678,
         "alignedVerses": 678,
-        "suggestMsPerVerse": 0.6,
-        "addMsPerVerse": 0.13,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.14,
         "serializedMB": 1.6,
         "verses": 677,
         "matchScore": 5355,
@@ -7250,13 +7251,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1471,
-        "otherBooksSeconds": 0.149,
-        "coocSeconds": 0.01,
+        "otherBooksSeconds": 0.195,
+        "coocSeconds": 0.011,
         "coocHeapMB": 1.2,
         "coocVerses": 678,
         "alignedVerses": 678,
-        "suggestMsPerVerse": 1.6,
-        "addMsPerVerse": 0.18,
+        "suggestMsPerVerse": 1.8,
+        "addMsPerVerse": 0.2,
         "serializedMB": 3.8,
         "verses": 677,
         "matchScore": 5295,
@@ -7343,12 +7344,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.023,
+        "coocSeconds": 0.026,
         "coocHeapMB": 2.2,
         "coocVerses": 1533,
         "alignedVerses": 1533,
         "suggestMsPerVerse": 0.4,
-        "addMsPerVerse": 0.12,
+        "addMsPerVerse": 0.14,
         "serializedMB": 3.1,
         "verses": 1506,
         "matchScore": 21442,
@@ -7438,12 +7439,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.016,
+        "coocSeconds": 0.024,
         "coocHeapMB": 1.9,
         "coocVerses": 1151,
         "alignedVerses": 1151,
         "suggestMsPerVerse": 0.7,
-        "addMsPerVerse": 0.11,
+        "addMsPerVerse": 0.12,
         "serializedMB": 2.2,
         "verses": 979,
         "matchScore": 10583,
@@ -7524,13 +7525,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 46,
-        "otherBooksSeconds": 0.004,
+        "otherBooksSeconds": 0.003,
         "coocSeconds": 0.016,
-        "coocHeapMB": 2,
+        "coocHeapMB": 1.9,
         "coocVerses": 1151,
         "alignedVerses": 1151,
         "suggestMsPerVerse": 0.7,
-        "addMsPerVerse": 0.11,
+        "addMsPerVerse": 0.13,
         "serializedMB": 2.3,
         "verses": 979,
         "matchScore": 10626,
@@ -7621,8 +7622,8 @@
         "coocHeapMB": 0.1,
         "coocVerses": 46,
         "alignedVerses": 46,
-        "suggestMsPerVerse": 0.2,
-        "addMsPerVerse": 0.09,
+        "suggestMsPerVerse": 0.3,
+        "addMsPerVerse": 0.11,
         "serializedMB": 0.2,
         "verses": 46,
         "matchScore": 252,
@@ -7670,13 +7671,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1151,
-        "otherBooksSeconds": 0.11,
-        "coocSeconds": 0,
+        "otherBooksSeconds": 0.139,
+        "coocSeconds": 0.001,
         "coocHeapMB": 0.1,
         "coocVerses": 46,
         "alignedVerses": 46,
         "suggestMsPerVerse": 0.8,
-        "addMsPerVerse": 0.09,
+        "addMsPerVerse": 0.13,
         "serializedMB": 2.3,
         "verses": 46,
         "matchScore": 336,
@@ -7726,16 +7727,16 @@
     "ta_irv_1co_book": {
       "group": "ta_irv_NT",
       "tuning": false,
-      "style": "literal",
+      "style": "meaning",
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.006,
+        "coocSeconds": 0.007,
         "coocHeapMB": 0.9,
         "coocVerses": 437,
         "alignedVerses": 435,
-        "suggestMsPerVerse": 0.7,
-        "addMsPerVerse": 0.07,
+        "suggestMsPerVerse": 0.6,
+        "addMsPerVerse": 0.08,
         "serializedMB": 1.2,
         "verses": 47,
         "matchScore": 55,
@@ -7805,13 +7806,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 3330,
-        "otherBooksSeconds": 0.267,
-        "coocSeconds": 0.006,
+        "otherBooksSeconds": 0.348,
+        "coocSeconds": 0.008,
         "coocHeapMB": 0.9,
         "coocVerses": 437,
         "alignedVerses": 435,
-        "suggestMsPerVerse": 4.1,
-        "addMsPerVerse": 0.09,
+        "suggestMsPerVerse": 4.9,
+        "addMsPerVerse": 0.12,
         "serializedMB": 8,
         "verses": 47,
         "matchScore": 71,
@@ -7883,16 +7884,16 @@
     "ta_irv_act_book": {
       "group": "ta_irv_NT",
       "tuning": false,
-      "style": "literal",
+      "style": "meaning",
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.016,
+        "coocSeconds": 0.024,
         "coocHeapMB": 2,
         "coocVerses": 1007,
         "alignedVerses": 1003,
-        "suggestMsPerVerse": 1,
-        "addMsPerVerse": 0.09,
+        "suggestMsPerVerse": 1.2,
+        "addMsPerVerse": 0.12,
         "serializedMB": 2.8,
         "verses": 52,
         "matchScore": 128,
@@ -7962,13 +7963,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 2762,
-        "otherBooksSeconds": 0.238,
-        "coocSeconds": 0.016,
+        "otherBooksSeconds": 0.307,
+        "coocSeconds": 0.019,
         "coocHeapMB": 2.1,
         "coocVerses": 1007,
         "alignedVerses": 1003,
-        "suggestMsPerVerse": 3.8,
-        "addMsPerVerse": 0.11,
+        "suggestMsPerVerse": 4.8,
+        "addMsPerVerse": 0.15,
         "serializedMB": 8,
         "verses": 52,
         "matchScore": 126,
@@ -8040,16 +8041,16 @@
     "ta_irv_heb_book": {
       "group": "ta_irv_NT",
       "tuning": true,
-      "style": "literal",
+      "style": "meaning",
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.005,
-        "coocHeapMB": 0.7,
+        "coocSeconds": 0.006,
+        "coocHeapMB": 0.8,
         "coocVerses": 303,
         "alignedVerses": 303,
         "suggestMsPerVerse": 0.6,
-        "addMsPerVerse": 0.07,
+        "addMsPerVerse": 0.11,
         "serializedMB": 0.9,
         "verses": 24,
         "matchScore": 46,
@@ -8130,13 +8131,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 3462,
-        "otherBooksSeconds": 0.296,
-        "coocSeconds": 0.004,
+        "otherBooksSeconds": 0.43,
+        "coocSeconds": 0.005,
         "coocHeapMB": 0.8,
         "coocVerses": 303,
         "alignedVerses": 303,
-        "suggestMsPerVerse": 4.4,
-        "addMsPerVerse": 0.09,
+        "suggestMsPerVerse": 5.1,
+        "addMsPerVerse": 0.14,
         "serializedMB": 8,
         "verses": 24,
         "matchScore": 40,
@@ -8219,16 +8220,16 @@
     "ta_irv_jhn_book": {
       "group": "ta_irv_NT",
       "tuning": false,
-      "style": "literal",
+      "style": "meaning",
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.014,
+        "coocSeconds": 0.017,
         "coocHeapMB": 1.6,
         "coocVerses": 879,
         "alignedVerses": 876,
         "suggestMsPerVerse": 0.8,
-        "addMsPerVerse": 0.08,
+        "addMsPerVerse": 0.1,
         "serializedMB": 1.9,
         "verses": 119,
         "matchScore": 347,
@@ -8309,13 +8310,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 2889,
-        "otherBooksSeconds": 0.239,
-        "coocSeconds": 0.013,
-        "coocHeapMB": 1.5,
+        "otherBooksSeconds": 0.327,
+        "coocSeconds": 0.018,
+        "coocHeapMB": 1.6,
         "coocVerses": 879,
         "alignedVerses": 876,
-        "suggestMsPerVerse": 4.2,
-        "addMsPerVerse": 0.11,
+        "suggestMsPerVerse": 4.7,
+        "addMsPerVerse": 0.12,
         "serializedMB": 8,
         "verses": 119,
         "matchScore": 323,
@@ -8398,16 +8399,16 @@
     "ta_irv_luk_book": {
       "group": "ta_irv_NT",
       "tuning": false,
-      "style": "literal",
+      "style": "meaning",
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.017,
+        "coocSeconds": 0.019,
         "coocHeapMB": 2.2,
         "coocVerses": 1151,
         "alignedVerses": 1148,
-        "suggestMsPerVerse": 1.4,
-        "addMsPerVerse": 0.09,
+        "suggestMsPerVerse": 1.3,
+        "addMsPerVerse": 0.08,
         "serializedMB": 2.7,
         "verses": 67,
         "matchScore": 142,
@@ -8466,12 +8467,12 @@
       },
       "withOthers": {
         "otherBooksVerses": 2617,
-        "otherBooksSeconds": 0.268,
-        "coocSeconds": 0.016,
-        "coocHeapMB": 2.2,
+        "otherBooksSeconds": 0.271,
+        "coocSeconds": 0.02,
+        "coocHeapMB": 2,
         "coocVerses": 1151,
         "alignedVerses": 1148,
-        "suggestMsPerVerse": 4.2,
+        "suggestMsPerVerse": 4.3,
         "addMsPerVerse": 0.11,
         "serializedMB": 8,
         "verses": 67,
@@ -8538,11 +8539,11 @@
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
         "coocSeconds": 0.006,
-        "coocHeapMB": 0.8,
+        "coocHeapMB": 0.9,
         "coocVerses": 437,
         "alignedVerses": 437,
         "suggestMsPerVerse": 0.5,
-        "addMsPerVerse": 0.09,
+        "addMsPerVerse": 0.1,
         "serializedMB": 1.2,
         "verses": 434,
         "matchScore": 2097,
@@ -8623,9 +8624,9 @@
       },
       "withOthers": {
         "otherBooksVerses": 1197,
-        "otherBooksSeconds": 0.115,
+        "otherBooksSeconds": 0.132,
         "coocSeconds": 0.006,
-        "coocHeapMB": 0.8,
+        "coocHeapMB": 0.9,
         "coocVerses": 437,
         "alignedVerses": 437,
         "suggestMsPerVerse": 1.6,
@@ -8716,12 +8717,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.016,
+        "coocSeconds": 0.017,
         "coocHeapMB": 2.1,
         "coocVerses": 1151,
         "alignedVerses": 1151,
         "suggestMsPerVerse": 1,
-        "addMsPerVerse": 0.1,
+        "addMsPerVerse": 0.11,
         "serializedMB": 2.9,
         "verses": 982,
         "matchScore": 5287,
@@ -8802,13 +8803,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 483,
-        "otherBooksSeconds": 0.047,
-        "coocSeconds": 0.017,
+        "otherBooksSeconds": 0.05,
+        "coocSeconds": 0.016,
         "coocHeapMB": 2.1,
         "coocVerses": 1151,
         "alignedVerses": 1151,
         "suggestMsPerVerse": 1.4,
-        "addMsPerVerse": 0.12,
+        "addMsPerVerse": 0.13,
         "serializedMB": 4,
         "verses": 982,
         "matchScore": 5208,
@@ -8895,11 +8896,11 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0,
+        "coocSeconds": 0.001,
         "coocHeapMB": 0.1,
         "coocVerses": 46,
         "alignedVerses": 46,
-        "suggestMsPerVerse": 0.2,
+        "suggestMsPerVerse": 0.3,
         "addMsPerVerse": 0.13,
         "serializedMB": 0.2,
         "verses": 39,
@@ -8948,13 +8949,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1588,
-        "otherBooksSeconds": 0.166,
+        "otherBooksSeconds": 0.191,
         "coocSeconds": 0.001,
-        "coocHeapMB": 0.2,
+        "coocHeapMB": 0.1,
         "coocVerses": 46,
         "alignedVerses": 46,
-        "suggestMsPerVerse": 1.7,
-        "addMsPerVerse": 0.13,
+        "suggestMsPerVerse": 2,
+        "addMsPerVerse": 0.09,
         "serializedMB": 4,
         "verses": 39,
         "matchScore": 127,
@@ -9008,7 +9009,7 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.001,
+        "coocSeconds": 0,
         "coocHeapMB": 0,
         "coocVerses": 15,
         "alignedVerses": 15,
@@ -9070,12 +9071,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.006,
-        "coocHeapMB": 0.3,
+        "coocSeconds": 0.008,
+        "coocHeapMB": 0.1,
         "coocVerses": 437,
         "alignedVerses": 437,
         "suggestMsPerVerse": 0.4,
-        "addMsPerVerse": 0.09,
+        "addMsPerVerse": 0.12,
         "serializedMB": 1,
         "verses": 311,
         "matchScore": 4263,
@@ -9156,13 +9157,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1500,
-        "otherBooksSeconds": 0.152,
-        "coocSeconds": 0.006,
-        "coocHeapMB": 0.7,
+        "otherBooksSeconds": 0.175,
+        "coocSeconds": 0.007,
+        "coocHeapMB": 0.6,
         "coocVerses": 437,
         "alignedVerses": 437,
         "suggestMsPerVerse": 0.8,
-        "addMsPerVerse": 0.12,
+        "addMsPerVerse": 0.14,
         "serializedMB": 3.4,
         "verses": 311,
         "matchScore": 5115,
@@ -9254,7 +9255,7 @@
         "coocVerses": 303,
         "alignedVerses": 303,
         "suggestMsPerVerse": 0.4,
-        "addMsPerVerse": 0.09,
+        "addMsPerVerse": 0.14,
         "serializedMB": 0.9,
         "verses": 233,
         "matchScore": 2974,
@@ -9335,8 +9336,8 @@
       },
       "withOthers": {
         "otherBooksVerses": 1634,
-        "otherBooksSeconds": 0.164,
-        "coocSeconds": 0.005,
+        "otherBooksSeconds": 0.195,
+        "coocSeconds": 0.006,
         "coocHeapMB": 0.6,
         "coocVerses": 303,
         "alignedVerses": 303,
@@ -9428,12 +9429,12 @@
       "alone": {
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
-        "coocSeconds": 0.018,
+        "coocSeconds": 0.021,
         "coocHeapMB": 1.7,
         "coocVerses": 1151,
         "alignedVerses": 1151,
         "suggestMsPerVerse": 0.6,
-        "addMsPerVerse": 0.11,
+        "addMsPerVerse": 0.12,
         "serializedMB": 2.1,
         "verses": 967,
         "matchScore": 12674,
@@ -9514,9 +9515,9 @@
       },
       "withOthers": {
         "otherBooksVerses": 786,
-        "otherBooksSeconds": 0.082,
-        "coocSeconds": 0.024,
-        "coocHeapMB": 1.6,
+        "otherBooksSeconds": 0.095,
+        "coocSeconds": 0.02,
+        "coocHeapMB": 1.7,
         "coocVerses": 1151,
         "alignedVerses": 1151,
         "suggestMsPerVerse": 0.8,
@@ -9608,7 +9609,7 @@
         "otherBooksVerses": 0,
         "otherBooksSeconds": 0,
         "coocSeconds": 0.001,
-        "coocHeapMB": 0,
+        "coocHeapMB": 0.1,
         "coocVerses": 46,
         "alignedVerses": 46,
         "suggestMsPerVerse": 0.3,
@@ -9660,13 +9661,13 @@
       },
       "withOthers": {
         "otherBooksVerses": 1891,
-        "otherBooksSeconds": 0.191,
-        "coocSeconds": 0,
-        "coocHeapMB": 0.1,
+        "otherBooksSeconds": 0.226,
+        "coocSeconds": 0.001,
+        "coocHeapMB": 0.2,
         "coocVerses": 46,
         "alignedVerses": 46,
-        "suggestMsPerVerse": 0.6,
-        "addMsPerVerse": 0.24,
+        "suggestMsPerVerse": 0.8,
+        "addMsPerVerse": 0.11,
         "serializedMB": 3.4,
         "verses": 33,
         "matchScore": 406,
@@ -10172,7 +10173,7 @@
     "alone (literal)": {
       "attached": {
         "total": {
-          "links": 21891,
+          "links": 21877,
           "precision": 63.8,
           "net": 6057
         },
@@ -10187,14 +10188,14 @@
           "net": -4
         },
         "0.04-0.06": {
-          "links": 1660,
+          "links": 1659,
           "precision": 58.9,
-          "net": 294
+          "net": 295
         },
         "0.06-0.08": {
-          "links": 1792,
-          "precision": 62,
-          "net": 430
+          "links": 1787,
+          "precision": 61.9,
+          "net": 427
         },
         "0.08-0.1": {
           "links": 1202,
@@ -10202,12 +10203,12 @@
           "net": 202
         },
         "0.1-0.15": {
-          "links": 2989,
+          "links": 2987,
           "precision": 64,
           "net": 835
         },
         "0.15-0.2": {
-          "links": 2858,
+          "links": 2856,
           "precision": 66.2,
           "net": 924
         },
@@ -10217,14 +10218,14 @@
           "net": 1734
         },
         "0.3-0.4": {
-          "links": 2736,
-          "precision": 64.8,
+          "links": 2734,
+          "precision": 64.9,
           "net": 812
         },
         "0.4-0.6": {
-          "links": 3034,
+          "links": 3032,
           "precision": 62,
-          "net": 728
+          "net": 730
         },
         "0.6-0.8": {
           "links": 979,
@@ -10239,53 +10240,53 @@
       },
       "cooc": {
         "total": {
-          "links": 8959,
+          "links": 8904,
           "precision": 85,
-          "net": 6273
+          "net": 6238
         },
         "0.02-0.04": {
-          "links": 1858,
-          "precision": 73.4,
-          "net": 868
+          "links": 1841,
+          "precision": 73.2,
+          "net": 853
         },
         "0.04-0.06": {
-          "links": 2233,
-          "precision": 83.7,
-          "net": 1503
+          "links": 2218,
+          "precision": 83.6,
+          "net": 1490
         },
         "0.06-0.08": {
-          "links": 2013,
+          "links": 2003,
           "precision": 89.1,
-          "net": 1573
+          "net": 1567
         },
         "0.08-0.1": {
-          "links": 2637,
-          "precision": 90.6,
+          "links": 2625,
+          "precision": 90.7,
           "net": 2139
         },
         "0.1-0.15": {
-          "links": 218,
-          "precision": 93.6,
-          "net": 190
+          "links": 217,
+          "precision": 93.5,
+          "net": 189
         }
       },
       "gap": {
         "total": {
-          "links": 28827,
-          "precision": 69,
-          "net": 10965
+          "links": 28717,
+          "precision": 69.2,
+          "net": 11015
         },
         "0.04-0.06": {
-          "links": 28827,
-          "precision": 69,
-          "net": 10965
+          "links": 28717,
+          "precision": 69.2,
+          "net": 11015
         }
       },
       "phrase": {
         "total": {
-          "links": 184436,
-          "precision": 91.5,
-          "net": 153248
+          "links": 183456,
+          "precision": 91.6,
+          "net": 152550
         },
         "0-0.02": {
           "links": 24,
@@ -10298,61 +10299,61 @@
           "net": 594
         },
         "0.04-0.06": {
-          "links": 8608,
+          "links": 8456,
           "precision": 81.5,
-          "net": 5420
+          "net": 5334
         },
         "0.06-0.08": {
-          "links": 8183,
+          "links": 8058,
           "precision": 83.8,
-          "net": 5527
+          "net": 5442
         },
         "0.08-0.1": {
-          "links": 7882,
+          "links": 7798,
           "precision": 86,
-          "net": 5668
+          "net": 5608
         },
         "0.1-0.15": {
-          "links": 17809,
+          "links": 17656,
           "precision": 87.1,
-          "net": 13209
+          "net": 13110
         },
         "0.15-0.2": {
-          "links": 17553,
-          "precision": 88.9,
-          "net": 13665
+          "links": 17444,
+          "precision": 89,
+          "net": 13594
         },
         "0.2-0.3": {
-          "links": 27865,
+          "links": 27743,
           "precision": 90.7,
-          "net": 22671
+          "net": 22577
         },
         "0.3-0.4": {
-          "links": 26021,
+          "links": 25931,
           "precision": 92.9,
-          "net": 22341
+          "net": 22267
         },
         "0.4-0.6": {
-          "links": 36748,
+          "links": 36631,
           "precision": 95.1,
-          "net": 33160
+          "net": 33059
         },
         "0.6-0.8": {
-          "links": 20523,
+          "links": 20497,
           "precision": 96.7,
-          "net": 19171
+          "net": 19145
         },
         "0.8-1": {
-          "links": 12426,
+          "links": 12424,
           "precision": 97.5,
-          "net": 11810
+          "net": 11808
         }
       },
       "word": {
         "total": {
-          "links": 49073,
+          "links": 49012,
           "precision": 84.8,
-          "net": 34113
+          "net": 34078
         },
         "0-0.02": {
           "links": 29,
@@ -10360,29 +10361,29 @@
           "net": 11
         },
         "0.02-0.04": {
-          "links": 2060,
+          "links": 2058,
           "precision": 72.1,
-          "net": 910
+          "net": 908
         },
         "0.04-0.06": {
-          "links": 11334,
+          "links": 11300,
           "precision": 79,
-          "net": 6584
+          "net": 6560
         },
         "0.06-0.08": {
-          "links": 12160,
+          "links": 12144,
           "precision": 83.2,
-          "net": 8080
+          "net": 8074
         },
         "0.08-0.1": {
-          "links": 6366,
+          "links": 6364,
           "precision": 86.4,
-          "net": 4634
+          "net": 4632
         },
         "0.1-0.15": {
-          "links": 10247,
+          "links": 10240,
           "precision": 89.5,
-          "net": 8087
+          "net": 8086
         },
         "0.15-0.2": {
           "links": 4442,
@@ -10399,9 +10400,9 @@
     "alone (literal, not tuning)": {
       "attached": {
         "total": {
-          "links": 21007,
+          "links": 20994,
           "precision": 63.7,
-          "net": 5765
+          "net": 5766
         },
         "0-0.02": {
           "links": 3,
@@ -10414,14 +10415,14 @@
           "net": -1
         },
         "0.04-0.06": {
-          "links": 1611,
+          "links": 1610,
           "precision": 58.9,
-          "net": 287
+          "net": 288
         },
         "0.06-0.08": {
-          "links": 1734,
+          "links": 1729,
           "precision": 61.9,
-          "net": 414
+          "net": 411
         },
         "0.08-0.1": {
           "links": 1158,
@@ -10429,12 +10430,12 @@
           "net": 192
         },
         "0.1-0.15": {
-          "links": 2879,
+          "links": 2877,
           "precision": 64,
           "net": 807
         },
         "0.15-0.2": {
-          "links": 2740,
+          "links": 2738,
           "precision": 65.8,
           "net": 866
         },
@@ -10444,14 +10445,14 @@
           "net": 1698
         },
         "0.3-0.4": {
-          "links": 2612,
+          "links": 2611,
           "precision": 64.6,
-          "net": 762
+          "net": 763
         },
         "0.4-0.6": {
-          "links": 2860,
-          "precision": 61.3,
-          "net": 648
+          "links": 2858,
+          "precision": 61.4,
+          "net": 650
         },
         "0.6-0.8": {
           "links": 929,
@@ -10466,53 +10467,53 @@
       },
       "cooc": {
         "total": {
-          "links": 8268,
+          "links": 8218,
           "precision": 85.2,
-          "net": 5816
+          "net": 5786
         },
         "0.02-0.04": {
-          "links": 1723,
-          "precision": 73.9,
-          "net": 825
+          "links": 1710,
+          "precision": 73.8,
+          "net": 814
         },
         "0.04-0.06": {
-          "links": 2094,
-          "precision": 83.8,
-          "net": 1414
+          "links": 2079,
+          "precision": 83.7,
+          "net": 1401
         },
         "0.06-0.08": {
-          "links": 1873,
+          "links": 1863,
           "precision": 89.4,
-          "net": 1475
+          "net": 1469
         },
         "0.08-0.1": {
-          "links": 2378,
-          "precision": 90.5,
-          "net": 1928
+          "links": 2367,
+          "precision": 90.7,
+          "net": 1929
         },
         "0.1-0.15": {
-          "links": 200,
+          "links": 199,
           "precision": 93.5,
-          "net": 174
+          "net": 173
         }
       },
       "gap": {
         "total": {
-          "links": 27846,
-          "precision": 69.1,
-          "net": 10628
+          "links": 27742,
+          "precision": 69.2,
+          "net": 10676
         },
         "0.04-0.06": {
-          "links": 27846,
-          "precision": 69.1,
-          "net": 10628
+          "links": 27742,
+          "precision": 69.2,
+          "net": 10676
         }
       },
       "phrase": {
         "total": {
-          "links": 177596,
+          "links": 176676,
           "precision": 91.6,
-          "net": 147828
+          "net": 147170
         },
         "0-0.02": {
           "links": 24,
@@ -10525,61 +10526,61 @@
           "net": 582
         },
         "0.04-0.06": {
-          "links": 8449,
+          "links": 8304,
           "precision": 81.8,
-          "net": 5369
+          "net": 5286
         },
         "0.06-0.08": {
-          "links": 7981,
+          "links": 7861,
           "precision": 83.9,
-          "net": 5407
+          "net": 5327
         },
         "0.08-0.1": {
-          "links": 7653,
+          "links": 7572,
           "precision": 86.1,
-          "net": 5523
+          "net": 5466
         },
         "0.1-0.15": {
-          "links": 17226,
+          "links": 17088,
           "precision": 87.2,
-          "net": 12806
+          "net": 12718
         },
         "0.15-0.2": {
-          "links": 16894,
+          "links": 16789,
           "precision": 89,
-          "net": 13170
+          "net": 13101
         },
         "0.2-0.3": {
-          "links": 26862,
+          "links": 26747,
           "precision": 90.8,
-          "net": 21942
+          "net": 21849
         },
         "0.3-0.4": {
-          "links": 25035,
+          "links": 24954,
           "precision": 93,
-          "net": 21517
+          "net": 21450
         },
         "0.4-0.6": {
-          "links": 35042,
+          "links": 34934,
           "precision": 95.2,
-          "net": 31708
+          "net": 31614
         },
         "0.6-0.8": {
-          "links": 19524,
+          "links": 19499,
           "precision": 96.8,
-          "net": 18272
+          "net": 18247
         },
         "0.8-1": {
-          "links": 12124,
+          "links": 12122,
           "precision": 97.5,
-          "net": 11520
+          "net": 11518
         }
       },
       "word": {
         "total": {
-          "links": 46762,
+          "links": 46705,
           "precision": 85.1,
-          "net": 32836
+          "net": 32803
         },
         "0-0.02": {
           "links": 19,
@@ -10587,29 +10588,29 @@
           "net": 5
         },
         "0.02-0.04": {
-          "links": 1879,
+          "links": 1877,
           "precision": 72.9,
-          "net": 861
+          "net": 859
         },
         "0.04-0.06": {
-          "links": 10707,
-          "precision": 79.5,
-          "net": 6307
+          "links": 10675,
+          "precision": 79.4,
+          "net": 6283
         },
         "0.06-0.08": {
-          "links": 11409,
+          "links": 11393,
           "precision": 83.5,
-          "net": 7639
+          "net": 7633
         },
         "0.08-0.1": {
-          "links": 6133,
+          "links": 6131,
           "precision": 86.5,
-          "net": 4479
+          "net": 4477
         },
         "0.1-0.15": {
-          "links": 9913,
+          "links": 9908,
           "precision": 89.7,
-          "net": 7865
+          "net": 7866
         },
         "0.15-0.2": {
           "links": 4301,
@@ -11307,9 +11308,9 @@
     "withOthers (literal)": {
       "attached": {
         "total": {
-          "links": 25001,
+          "links": 24963,
           "precision": 63,
-          "net": 6485
+          "net": 6491
         },
         "0-0.02": {
           "links": 6,
@@ -11322,44 +11323,44 @@
           "net": 15
         },
         "0.04-0.06": {
-          "links": 2280,
+          "links": 2277,
           "precision": 59.6,
-          "net": 440
+          "net": 439
         },
         "0.06-0.08": {
-          "links": 2106,
-          "precision": 61.1,
-          "net": 468
+          "links": 2100,
+          "precision": 61.2,
+          "net": 470
         },
         "0.08-0.1": {
-          "links": 1565,
-          "precision": 60.3,
-          "net": 323
+          "links": 1558,
+          "precision": 60.4,
+          "net": 324
         },
         "0.1-0.15": {
-          "links": 3771,
-          "precision": 60.4,
-          "net": 785
+          "links": 3758,
+          "precision": 60.5,
+          "net": 786
         },
         "0.15-0.2": {
-          "links": 3353,
+          "links": 3350,
           "precision": 65.4,
-          "net": 1031
+          "net": 1034
         },
         "0.2-0.3": {
-          "links": 4963,
+          "links": 4961,
           "precision": 66.2,
-          "net": 1609
+          "net": 1611
         },
         "0.3-0.4": {
-          "links": 2810,
+          "links": 2809,
           "precision": 65,
-          "net": 844
+          "net": 843
         },
         "0.4-0.6": {
-          "links": 2942,
+          "links": 2939,
           "precision": 65.5,
-          "net": 914
+          "net": 913
         },
         "0.6-0.8": {
           "links": 828,
@@ -11374,9 +11375,9 @@
       },
       "cooc": {
         "total": {
-          "links": 2680,
+          "links": 2671,
           "precision": 86.9,
-          "net": 1976
+          "net": 1969
         },
         "0.02-0.04": {
           "links": 434,
@@ -11384,43 +11385,43 @@
           "net": 220
         },
         "0.04-0.06": {
-          "links": 583,
-          "precision": 83.2,
-          "net": 387
+          "links": 579,
+          "precision": 83.1,
+          "net": 383
         },
         "0.06-0.08": {
-          "links": 582,
-          "precision": 89.9,
-          "net": 464
+          "links": 580,
+          "precision": 89.8,
+          "net": 462
         },
         "0.08-0.1": {
-          "links": 1000,
-          "precision": 91.6,
+          "links": 998,
+          "precision": 91.7,
           "net": 832
         },
         "0.1-0.15": {
-          "links": 81,
-          "precision": 95.1,
-          "net": 73
+          "links": 80,
+          "precision": 95,
+          "net": 72
         }
       },
       "gap": {
         "total": {
-          "links": 21771,
-          "precision": 60,
-          "net": 4373
+          "links": 21667,
+          "precision": 60.2,
+          "net": 4415
         },
         "0.04-0.06": {
-          "links": 21771,
-          "precision": 60,
-          "net": 4373
+          "links": 21667,
+          "precision": 60.2,
+          "net": 4415
         }
       },
       "phrase": {
         "total": {
-          "links": 153907,
+          "links": 152969,
           "precision": 89.8,
-          "net": 122379
+          "net": 121677
         },
         "0-0.02": {
           "links": 70,
@@ -11428,66 +11429,66 @@
           "net": 56
         },
         "0.02-0.04": {
-          "links": 1075,
-          "precision": 85.7,
-          "net": 767
+          "links": 1071,
+          "precision": 85.6,
+          "net": 763
         },
         "0.04-0.06": {
-          "links": 10530,
+          "links": 10352,
           "precision": 77,
-          "net": 5694
+          "net": 5592
         },
         "0.06-0.08": {
-          "links": 8393,
+          "links": 8263,
           "precision": 83.4,
-          "net": 5603
+          "net": 5515
         },
         "0.08-0.1": {
-          "links": 7606,
+          "links": 7526,
           "precision": 86.3,
-          "net": 5518
+          "net": 5460
         },
         "0.1-0.15": {
-          "links": 18414,
+          "links": 18247,
           "precision": 86.3,
-          "net": 13364
+          "net": 13237
         },
         "0.15-0.2": {
-          "links": 15710,
+          "links": 15588,
           "precision": 88.7,
-          "net": 12148
+          "net": 12052
         },
         "0.2-0.3": {
-          "links": 23950,
+          "links": 23839,
           "precision": 89.7,
-          "net": 19040
+          "net": 18941
         },
         "0.3-0.4": {
-          "links": 20571,
+          "links": 20503,
           "precision": 92,
-          "net": 17291
+          "net": 17233
         },
         "0.4-0.6": {
-          "links": 25789,
+          "links": 25732,
           "precision": 94,
-          "net": 22681
+          "net": 22632
         },
         "0.6-0.8": {
-          "links": 13281,
-          "precision": 96.2,
-          "net": 12259
+          "links": 13263,
+          "precision": 96.1,
+          "net": 12241
         },
         "0.8-1": {
-          "links": 8518,
+          "links": 8515,
           "precision": 96.7,
-          "net": 7958
+          "net": 7955
         }
       },
       "word": {
         "total": {
-          "links": 46810,
+          "links": 46768,
           "precision": 83.6,
-          "net": 31414
+          "net": 31392
         },
         "0-0.02": {
           "links": 31,
@@ -11495,34 +11496,34 @@
           "net": 19
         },
         "0.02-0.04": {
-          "links": 2238,
-          "precision": 73.1,
+          "links": 2236,
+          "precision": 73.2,
           "net": 1036
         },
         "0.04-0.06": {
-          "links": 10827,
+          "links": 10805,
           "precision": 78.3,
-          "net": 6125
+          "net": 6111
         },
         "0.06-0.08": {
-          "links": 10173,
+          "links": 10166,
           "precision": 82,
-          "net": 6501
+          "net": 6498
         },
         "0.08-0.1": {
-          "links": 6220,
-          "precision": 84.6,
-          "net": 4310
+          "links": 6216,
+          "precision": 84.7,
+          "net": 4308
         },
         "0.1-0.15": {
-          "links": 10412,
-          "precision": 87.4,
-          "net": 7796
+          "links": 10407,
+          "precision": 87.5,
+          "net": 7795
         },
         "0.15-0.2": {
-          "links": 4490,
+          "links": 4488,
           "precision": 89.6,
-          "net": 3556
+          "net": 3554
         },
         "0.2-0.3": {
           "links": 2419,
@@ -11534,9 +11535,9 @@
     "withOthers (literal, not tuning)": {
       "attached": {
         "total": {
-          "links": 23533,
+          "links": 23499,
           "precision": 62.5,
-          "net": 5869
+          "net": 5875
         },
         "0-0.02": {
           "links": 4,
@@ -11549,34 +11550,34 @@
           "net": 7
         },
         "0.04-0.06": {
-          "links": 2150,
+          "links": 2147,
           "precision": 59.1,
-          "net": 392
+          "net": 391
         },
         "0.06-0.08": {
-          "links": 2014,
-          "precision": 60.8,
-          "net": 436
+          "links": 2008,
+          "precision": 60.9,
+          "net": 438
         },
         "0.08-0.1": {
-          "links": 1484,
+          "links": 1477,
           "precision": 59.6,
-          "net": 284
+          "net": 285
         },
         "0.1-0.15": {
-          "links": 3581,
-          "precision": 60.1,
-          "net": 723
+          "links": 3569,
+          "precision": 60.2,
+          "net": 725
         },
         "0.15-0.2": {
-          "links": 3175,
+          "links": 3174,
           "precision": 65.4,
-          "net": 979
+          "net": 980
         },
         "0.2-0.3": {
-          "links": 4738,
+          "links": 4736,
           "precision": 65.8,
-          "net": 1496
+          "net": 1498
         },
         "0.3-0.4": {
           "links": 2583,
@@ -11584,9 +11585,9 @@
           "net": 713
         },
         "0.4-0.6": {
-          "links": 2686,
+          "links": 2683,
           "precision": 64.8,
-          "net": 796
+          "net": 795
         },
         "0.6-0.8": {
           "links": 766,
@@ -11601,9 +11602,9 @@
       },
       "cooc": {
         "total": {
-          "links": 2500,
+          "links": 2491,
           "precision": 86.8,
-          "net": 1842
+          "net": 1835
         },
         "0.02-0.04": {
           "links": 416,
@@ -11611,43 +11612,43 @@
           "net": 210
         },
         "0.04-0.06": {
-          "links": 563,
-          "precision": 83.7,
-          "net": 379
+          "links": 559,
+          "precision": 83.5,
+          "net": 375
         },
         "0.06-0.08": {
-          "links": 555,
+          "links": 553,
           "precision": 90.1,
-          "net": 445
+          "net": 443
         },
         "0.08-0.1": {
-          "links": 895,
-          "precision": 91.5,
+          "links": 893,
+          "precision": 91.6,
           "net": 743
         },
         "0.1-0.15": {
-          "links": 71,
-          "precision": 95.8,
-          "net": 65
+          "links": 70,
+          "precision": 95.7,
+          "net": 64
         }
       },
       "gap": {
         "total": {
-          "links": 20713,
-          "precision": 59.8,
-          "net": 4075
+          "links": 20622,
+          "precision": 60,
+          "net": 4112
         },
         "0.04-0.06": {
-          "links": 20713,
-          "precision": 59.8,
-          "net": 4075
+          "links": 20622,
+          "precision": 60,
+          "net": 4112
         }
       },
       "phrase": {
         "total": {
-          "links": 145951,
-          "precision": 89.8,
-          "net": 116307
+          "links": 145083,
+          "precision": 89.9,
+          "net": 115649
         },
         "0-0.02": {
           "links": 70,
@@ -11655,66 +11656,66 @@
           "net": 56
         },
         "0.02-0.04": {
-          "links": 1033,
-          "precision": 85.5,
-          "net": 733
+          "links": 1029,
+          "precision": 85.4,
+          "net": 729
         },
         "0.04-0.06": {
-          "links": 9949,
-          "precision": 78,
-          "net": 5569
+          "links": 9786,
+          "precision": 77.9,
+          "net": 5470
         },
         "0.06-0.08": {
-          "links": 8132,
+          "links": 8012,
           "precision": 83.6,
-          "net": 5458
+          "net": 5378
         },
         "0.08-0.1": {
-          "links": 7344,
+          "links": 7270,
           "precision": 86.4,
-          "net": 5348
+          "net": 5294
         },
         "0.1-0.15": {
-          "links": 17751,
-          "precision": 86.4,
-          "net": 12909
+          "links": 17597,
+          "precision": 86.3,
+          "net": 12791
         },
         "0.15-0.2": {
-          "links": 14955,
+          "links": 14841,
           "precision": 88.6,
-          "net": 11545
+          "net": 11455
         },
         "0.2-0.3": {
-          "links": 22822,
+          "links": 22719,
           "precision": 89.8,
-          "net": 18160
+          "net": 18069
         },
         "0.3-0.4": {
-          "links": 19281,
+          "links": 19220,
           "precision": 92,
-          "net": 16213
+          "net": 16158
         },
         "0.4-0.6": {
-          "links": 24165,
+          "links": 24108,
           "precision": 94.2,
-          "net": 21347
+          "net": 21298
         },
         "0.6-0.8": {
-          "links": 12474,
+          "links": 12459,
           "precision": 96.2,
-          "net": 11518
+          "net": 11503
         },
         "0.8-1": {
-          "links": 7975,
+          "links": 7972,
           "precision": 96.7,
-          "net": 7451
+          "net": 7448
         }
       },
       "word": {
         "total": {
-          "links": 44534,
+          "links": 44493,
           "precision": 83.6,
-          "net": 29930
+          "net": 29909
         },
         "0-0.02": {
           "links": 21,
@@ -11722,34 +11723,34 @@
           "net": 9
         },
         "0.02-0.04": {
-          "links": 2094,
+          "links": 2092,
           "precision": 73.1,
           "net": 966
         },
         "0.04-0.06": {
-          "links": 10152,
+          "links": 10130,
           "precision": 78.3,
-          "net": 5748
+          "net": 5734
         },
         "0.06-0.08": {
-          "links": 9589,
+          "links": 9582,
           "precision": 82.1,
-          "net": 6153
+          "net": 6150
         },
         "0.08-0.1": {
-          "links": 5968,
+          "links": 5964,
           "precision": 84.5,
-          "net": 4122
+          "net": 4120
         },
         "0.1-0.15": {
-          "links": 10016,
+          "links": 10012,
           "precision": 87.4,
           "net": 7490
         },
         "0.15-0.2": {
-          "links": 4319,
+          "links": 4317,
           "precision": 89.5,
-          "net": 3411
+          "net": 3409
         },
         "0.2-0.3": {
           "links": 2375,
@@ -11758,11 +11759,11 @@
         }
       }
     },
-    "alone (UST)": {
+    "alone (meaning)": {
       "attached": {
         "total": {
-          "links": 4234,
-          "precision": 42,
+          "links": 4248,
+          "precision": 42.1,
           "net": -674
         },
         "0-0.02": {
@@ -11776,14 +11777,14 @@
           "net": -37
         },
         "0.04-0.06": {
-          "links": 635,
-          "precision": 38.3,
-          "net": -149
+          "links": 636,
+          "precision": 38.2,
+          "net": -150
         },
         "0.06-0.08": {
-          "links": 671,
-          "precision": 45.3,
-          "net": -63
+          "links": 676,
+          "precision": 45.6,
+          "net": -60
         },
         "0.08-0.1": {
           "links": 424,
@@ -11791,12 +11792,12 @@
           "net": -48
         },
         "0.1-0.15": {
-          "links": 639,
+          "links": 641,
           "precision": 47.6,
           "net": -31
         },
         "0.15-0.2": {
-          "links": 420,
+          "links": 422,
           "precision": 43.1,
           "net": -58
         },
@@ -11806,14 +11807,14 @@
           "net": -113
         },
         "0.3-0.4": {
-          "links": 280,
-          "precision": 40,
+          "links": 282,
+          "precision": 40.1,
           "net": -56
         },
         "0.4-0.6": {
-          "links": 340,
-          "precision": 39.1,
-          "net": -74
+          "links": 342,
+          "precision": 38.9,
+          "net": -76
         },
         "0.6-0.8": {
           "links": 167,
@@ -11828,53 +11829,53 @@
       },
       "cooc": {
         "total": {
-          "links": 939,
-          "precision": 76.5,
-          "net": 497
+          "links": 994,
+          "precision": 76.8,
+          "net": 532
         },
         "0.02-0.04": {
-          "links": 202,
-          "precision": 56.9,
-          "net": 28
+          "links": 219,
+          "precision": 59.8,
+          "net": 43
         },
         "0.04-0.06": {
-          "links": 224,
-          "precision": 77.7,
-          "net": 124
+          "links": 239,
+          "precision": 78.7,
+          "net": 137
         },
         "0.06-0.08": {
-          "links": 206,
-          "precision": 82,
-          "net": 132
+          "links": 216,
+          "precision": 81.9,
+          "net": 138
         },
         "0.08-0.1": {
-          "links": 278,
-          "precision": 83.1,
+          "links": 290,
+          "precision": 81.7,
           "net": 184
         },
         "0.1-0.15": {
-          "links": 29,
+          "links": 30,
           "precision": 100,
-          "net": 29
+          "net": 30
         }
       },
       "gap": {
         "total": {
-          "links": 1518,
-          "precision": 51.3,
-          "net": 40
+          "links": 1628,
+          "precision": 49.7,
+          "net": -10
         },
         "0.04-0.06": {
-          "links": 1518,
-          "precision": 51.3,
-          "net": 40
+          "links": 1628,
+          "precision": 49.7,
+          "net": -10
         }
       },
       "phrase": {
         "total": {
-          "links": 12685,
-          "precision": 77.9,
-          "net": 7073
+          "links": 13665,
+          "precision": 78.4,
+          "net": 7771
         },
         "0-0.02": {
           "links": 15,
@@ -11887,61 +11888,61 @@
           "net": 9
         },
         "0.04-0.06": {
-          "links": 618,
-          "precision": 56.6,
-          "net": 82
+          "links": 770,
+          "precision": 60.9,
+          "net": 168
         },
         "0.06-0.08": {
-          "links": 776,
-          "precision": 64.9,
-          "net": 232
+          "links": 901,
+          "precision": 67.6,
+          "net": 317
         },
         "0.08-0.1": {
-          "links": 634,
-          "precision": 63.7,
-          "net": 174
+          "links": 718,
+          "precision": 66.3,
+          "net": 234
         },
         "0.1-0.15": {
-          "links": 1792,
-          "precision": 73.7,
-          "net": 850
+          "links": 1945,
+          "precision": 74.4,
+          "net": 949
         },
         "0.15-0.2": {
-          "links": 1582,
-          "precision": 76.2,
-          "net": 830
+          "links": 1691,
+          "precision": 76.6,
+          "net": 901
         },
         "0.2-0.3": {
-          "links": 2498,
-          "precision": 77.7,
-          "net": 1382
+          "links": 2620,
+          "precision": 78.2,
+          "net": 1476
         },
         "0.3-0.4": {
-          "links": 1569,
-          "precision": 83.2,
-          "net": 1043
+          "links": 1659,
+          "precision": 83.7,
+          "net": 1117
         },
         "0.4-0.6": {
-          "links": 2133,
-          "precision": 89.4,
-          "net": 1681
+          "links": 2250,
+          "precision": 89.6,
+          "net": 1782
         },
         "0.6-0.8": {
-          "links": 914,
-          "precision": 91.1,
-          "net": 752
+          "links": 940,
+          "precision": 91.4,
+          "net": 778
         },
         "0.8-1": {
-          "links": 31,
+          "links": 33,
           "precision": 100,
-          "net": 31
+          "net": 33
         }
       },
       "word": {
         "total": {
-          "links": 11367,
-          "precision": 56.1,
-          "net": 1385
+          "links": 11428,
+          "precision": 56.2,
+          "net": 1420
         },
         "0-0.02": {
           "links": 37,
@@ -11949,29 +11950,29 @@
           "net": -11
         },
         "0.02-0.04": {
-          "links": 1458,
-          "precision": 47.4,
-          "net": -76
+          "links": 1460,
+          "precision": 47.5,
+          "net": -74
         },
         "0.04-0.06": {
-          "links": 3681,
-          "precision": 50.7,
-          "net": 51
+          "links": 3715,
+          "precision": 51,
+          "net": 75
         },
         "0.06-0.08": {
-          "links": 3332,
-          "precision": 58.7,
-          "net": 582
+          "links": 3348,
+          "precision": 58.8,
+          "net": 588
         },
         "0.08-0.1": {
-          "links": 1310,
-          "precision": 60.9,
-          "net": 286
+          "links": 1312,
+          "precision": 61,
+          "net": 288
         },
         "0.1-0.15": {
-          "links": 1254,
+          "links": 1261,
           "precision": 66.7,
-          "net": 420
+          "net": 421
         },
         "0.15-0.2": {
           "links": 237,
@@ -11985,12 +11986,12 @@
         }
       }
     },
-    "withOthers (UST)": {
+    "withOthers (meaning)": {
       "attached": {
         "total": {
-          "links": 6089,
+          "links": 6127,
           "precision": 47,
-          "net": -361
+          "net": -367
         },
         "0-0.02": {
           "links": 5,
@@ -12003,44 +12004,44 @@
           "net": -25
         },
         "0.04-0.06": {
-          "links": 1208,
-          "precision": 46.4,
-          "net": -86
+          "links": 1211,
+          "precision": 46.5,
+          "net": -85
         },
         "0.06-0.08": {
-          "links": 946,
-          "precision": 44.7,
-          "net": -100
+          "links": 952,
+          "precision": 44.6,
+          "net": -102
         },
         "0.08-0.1": {
-          "links": 606,
-          "precision": 52.3,
-          "net": 28
+          "links": 613,
+          "precision": 52.2,
+          "net": 27
         },
         "0.1-0.15": {
-          "links": 968,
-          "precision": 53.5,
-          "net": 68
+          "links": 981,
+          "precision": 53.4,
+          "net": 67
         },
         "0.15-0.2": {
-          "links": 636,
-          "precision": 46.1,
-          "net": -50
+          "links": 639,
+          "precision": 45.9,
+          "net": -53
         },
         "0.2-0.3": {
-          "links": 550,
-          "precision": 45.5,
-          "net": -50
+          "links": 552,
+          "precision": 45.3,
+          "net": -52
         },
         "0.3-0.4": {
-          "links": 388,
-          "precision": 38.4,
-          "net": -90
+          "links": 389,
+          "precision": 38.6,
+          "net": -89
         },
         "0.4-0.6": {
-          "links": 372,
-          "precision": 44.6,
-          "net": -40
+          "links": 375,
+          "precision": 44.8,
+          "net": -39
         },
         "0.6-0.8": {
           "links": 134,
@@ -12055,9 +12056,9 @@
       },
       "cooc": {
         "total": {
-          "links": 281,
-          "precision": 78.3,
-          "net": 159
+          "links": 290,
+          "precision": 78.6,
+          "net": 166
         },
         "0.02-0.04": {
           "links": 28,
@@ -12065,105 +12066,105 @@
           "net": 12
         },
         "0.04-0.06": {
-          "links": 49,
-          "precision": 67.3,
-          "net": 17
+          "links": 53,
+          "precision": 69.8,
+          "net": 21
         },
         "0.06-0.08": {
-          "links": 69,
-          "precision": 84.1,
-          "net": 47
+          "links": 71,
+          "precision": 84.5,
+          "net": 49
         },
         "0.08-0.1": {
-          "links": 116,
-          "precision": 77.6,
+          "links": 118,
+          "precision": 77.1,
           "net": 64
         },
         "0.1-0.15": {
-          "links": 19,
+          "links": 20,
           "precision": 100,
-          "net": 19
+          "net": 20
         }
       },
       "gap": {
         "total": {
-          "links": 1635,
-          "precision": 52.3,
-          "net": 75
+          "links": 1739,
+          "precision": 50.9,
+          "net": 33
         },
         "0.04-0.06": {
-          "links": 1635,
-          "precision": 52.3,
-          "net": 75
+          "links": 1739,
+          "precision": 50.9,
+          "net": 33
         }
       },
       "phrase": {
         "total": {
-          "links": 13529,
-          "precision": 78.9,
-          "net": 7823
+          "links": 14467,
+          "precision": 79.5,
+          "net": 8525
         },
         "0.02-0.04": {
-          "links": 227,
-          "precision": 79.7,
-          "net": 135
+          "links": 231,
+          "precision": 80.1,
+          "net": 139
         },
         "0.04-0.06": {
-          "links": 974,
-          "precision": 62,
-          "net": 234
+          "links": 1152,
+          "precision": 64.6,
+          "net": 336
         },
         "0.06-0.08": {
-          "links": 967,
-          "precision": 65.4,
-          "net": 297
+          "links": 1097,
+          "precision": 67.5,
+          "net": 385
         },
         "0.08-0.1": {
-          "links": 859,
-          "precision": 75.1,
-          "net": 431
+          "links": 939,
+          "precision": 76,
+          "net": 489
         },
         "0.1-0.15": {
-          "links": 2150,
-          "precision": 76.4,
-          "net": 1134
+          "links": 2317,
+          "precision": 77.2,
+          "net": 1261
         },
         "0.15-0.2": {
-          "links": 1972,
-          "precision": 80.1,
-          "net": 1186
+          "links": 2094,
+          "precision": 80.6,
+          "net": 1282
         },
         "0.2-0.3": {
-          "links": 2042,
-          "precision": 80,
-          "net": 1224
+          "links": 2153,
+          "precision": 80.7,
+          "net": 1323
         },
         "0.3-0.4": {
-          "links": 1637,
-          "precision": 80.9,
-          "net": 1013
+          "links": 1705,
+          "precision": 81.4,
+          "net": 1071
         },
         "0.4-0.6": {
-          "links": 1754,
-          "precision": 88.7,
-          "net": 1356
+          "links": 1811,
+          "precision": 88.8,
+          "net": 1405
         },
         "0.6-0.8": {
-          "links": 917,
-          "precision": 92.7,
-          "net": 783
+          "links": 935,
+          "precision": 92.8,
+          "net": 801
         },
         "0.8-1": {
-          "links": 30,
+          "links": 33,
           "precision": 100,
-          "net": 30
+          "net": 33
         }
       },
       "word": {
         "total": {
-          "links": 13015,
-          "precision": 59.5,
-          "net": 2479
+          "links": 13057,
+          "precision": 59.6,
+          "net": 2501
         },
         "0-0.02": {
           "links": 17,
@@ -12171,34 +12172,34 @@
           "net": -9
         },
         "0.02-0.04": {
-          "links": 1664,
+          "links": 1666,
           "precision": 52.9,
           "net": 98
         },
         "0.04-0.06": {
-          "links": 4156,
-          "precision": 53.3,
-          "net": 274
+          "links": 4178,
+          "precision": 53.4,
+          "net": 288
         },
         "0.06-0.08": {
-          "links": 3441,
+          "links": 3448,
           "precision": 63.2,
-          "net": 905
+          "net": 908
         },
         "0.08-0.1": {
-          "links": 1557,
-          "precision": 63.1,
-          "net": 409
+          "links": 1561,
+          "precision": 63.2,
+          "net": 411
         },
         "0.1-0.15": {
-          "links": 1759,
-          "precision": 68.2,
-          "net": 639
+          "links": 1764,
+          "precision": 68.1,
+          "net": 640
         },
         "0.15-0.2": {
-          "links": 361,
-          "precision": 65.9,
-          "net": 115
+          "links": 363,
+          "precision": 66.1,
+          "net": 117
         },
         "0.2-0.3": {
           "links": 60,

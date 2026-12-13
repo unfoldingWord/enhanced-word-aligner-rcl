@@ -20,6 +20,8 @@
  *                   the user's own, picked by a hash of the reference; only the rest are scored (default 0)
  *   EVAL_COOC       sequential mode: add the co-occurrence fallback over the book's text; JSON of
  *                   CooccurrenceIndex options to override, or 1 for the defaults
+ *   EVAL_MEANING_PRESET  1: meaning-based Bibles (all but ult, glt, rlob, avd) are suggested with MEANING_BASED_LOOKUP_OPTIONS, as
+ *                   in the app when the settings dialog's meaning-based switch is on (default: off)
  *   EVAL_OUT        results file (default eval/results/<mode>-<engines>-<time>.json)
  *
  * Groups are target language + Bible (case-insensitive) + testament, as the app groups alignment history.
@@ -43,7 +45,7 @@
  *   Results are also split by how many of the book's verses were aligned before the scored verse
  *   (stages 0-9, 10-49, ...), and totals are given without the 6 tuning projects.
  *   Totals are also given for the literal Bibles alone ("literal") and the meaning-based ones alone
- *   ("UST"; see MEANING_BASED_BIBLES in evalUtils). Book holdout totals are split the same way.
+ *   ("meaning"; see isMeaningBased in evalUtils). Book holdout totals are split the same way.
  *   Results are written after each book.
  *
  * Calibration (sequential mode): every suggested link is tallied by how it was made (phrase, word, gap,
@@ -56,7 +58,7 @@
 import fs from 'fs';
 import path from 'path';
 import { CooccurrenceIndex } from '../src/suggester/cooccurrence';
-import { LookupSuggester } from '../src/suggester/LookupSuggester';
+import { LookupSuggester, MEANING_BASED_LOOKUP_OPTIONS } from '../src/suggester/LookupSuggester';
 import { TIndexAlignment, TScoredAlignment } from '../src/suggester/types';
 import {
     addScores, alignedVerses, emptyScore, groupKey, isMeaningBased, isUsableTestVerse, listGroups, listProjects, loadProject,
@@ -74,6 +76,15 @@ const maxTest = parseInt(env.EVAL_MAX_TEST || '150', 10);
 const testFraction = parseFloat(env.EVAL_TEST_FRACTION || '0.1');
 const minTestVerses = parseInt(env.EVAL_MIN_TEST_VERSES || '100', 10);
 const lookupOptions = env.EVAL_OPTIONS ? JSON.parse(env.EVAL_OPTIONS) : {};
+const meaningPreset = env.EVAL_MEANING_PRESET === '1';
+
+/**
+ * the lookup options for a project: with EVAL_MEANING_PRESET=1, a meaning-based Bible (UST) gets
+ * MEANING_BASED_LOOKUP_OPTIONS first, as the app does when its settings switch is on
+ */
+function optionsFor(project: string) {
+    return meaningPreset && isMeaningBased(project) ? { ...MEANING_BASED_LOOKUP_OPTIONS, ...lookupOptions } : lookupOptions;
+}
 const coocOptions = env.EVAL_COOC ? (env.EVAL_COOC === '1' ? {} : JSON.parse(env.EVAL_COOC)) : null;
 
 function heapMB() {
@@ -94,7 +105,7 @@ async function runEngine(engine: string, trainSet: TRefVerse[], test: TRefVerse[
 
     if (engine === 'lookup') {
         const start = Date.now();
-        const engineA = new LookupSuggester(lookupOptions);
+        const engineA = new LookupSuggester(optionsFor(project));
         trainSet.forEach(v => engineA.addVerse(v.verse));
         info.trainSeconds = (Date.now() - start) / 1000;
         info.heapMB = Math.round((heapMB() - heapBefore) * 10) / 10;
@@ -187,7 +198,7 @@ function summarizeCalibration(cal: TCalibration) {
  * @param others - verses of the group's other books, learned first ([] for none)
  */
 function walkBook(project: string, others: TRefVerse[]) {
-    const engine = new LookupSuggester(lookupOptions);
+    const engine = new LookupSuggester(optionsFor(project));
     let start = Date.now();
     others.forEach(v => engine.addVerse(v.verse));
     const otherBooksSeconds = (Date.now() - start) / 1000;
@@ -270,7 +281,7 @@ run('evaluate alignment suggesters', () => {
         const out = env.EVAL_OUT || path.join(__dirname, 'results',
             `${mode}-${engines.join('+')}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
         const results: any = {
-            started: new Date().toISOString(), mode, engines, maxTest, lookupOptions, totals: {},
+            started: new Date().toISOString(), mode, engines, maxTest, lookupOptions, meaningPreset, totals: {},
         };
         const totals: { [key: string]: TScore } = {};
 
@@ -292,7 +303,7 @@ run('evaluate alignment suggesters', () => {
                 const entry: any = results.groups[group] = {
                     testBook: loadProject(project).bookId, trainBooks, testVerses: test.length,
                 };
-                const style = isMeaningBased(project) ? 'UST' : 'literal';
+                const style = isMeaningBased(project) ? 'meaning' : 'literal';
                 entry.style = style;
                 for (const engine of engines) {
                     const { info, score } = await runEngine(engine, trainSet, test, project);
@@ -313,7 +324,7 @@ run('evaluate alignment suggesters', () => {
             for (const project of projects) {
                 const others = otherProjectsVerses(project);
                 const tuning = TUNING_PROJECTS.includes(project);
-                const style = isMeaningBased(project) ? 'UST' : 'literal';
+                const style = isMeaningBased(project) ? 'meaning' : 'literal';
                 const entry: any = results.projects[project] = { group: groupKey(project), tuning, style };
                 for (const scenario of seqScenarios) {
                     if (scenario === 'withOthers' && !others.length) {
