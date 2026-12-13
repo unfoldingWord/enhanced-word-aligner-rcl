@@ -5,7 +5,7 @@ harness scores suggesters on), with the books of each target language and testam
 
     python scripts/training_data_sheet.py [trainingDataDir] [out.xlsx]
 
-Needs openpyxl. The split follows eval/evalSuggesters.test.ts bookHoldout mode (pickTestBook) and
+Needs openpyxl. The split follows eval/__tests__/evalSuggesters.test.ts bookHoldout mode (pickTestBook) and
 eval/evalUtils.ts (groupKey, usableTestVerseCount, TUNING_PROJECTS); keep them in step.
 Summary counts are formulas over the Books sheet: recalculate (open in Excel or LibreOffice) to see them.
 """
@@ -115,7 +115,7 @@ def load_projects():
 
 
 def pick_test_book(names, projects):
-    """eval/evalSuggesters.test.ts pickTestBook"""
+    """eval/__tests__/evalSuggesters.test.ts pickTestBook"""
     if len(names) < 2:
         return None, 'only one book'
     by_size = sorted(names, key=lambda p: projects[p]['aligned'])  # stable, like Array.sort
@@ -303,7 +303,7 @@ def main():
         'Testament: Old Testament books align to the Hebrew (UHB) and New Testament books to the Greek (UGNT).',
         'Group: target language + Bible (case-insensitive) + testament (eval/evalUtils.ts groupKey), the same way '
         'the app keeps one set of count tables per group.',
-        f'Split (bookHoldout mode, eval/evalSuggesters.test.ts pickTestBook): in a group of 2+ books, the test book '
+        f'Split (bookHoldout mode, eval/__tests__/evalSuggesters.test.ts pickTestBook): in a group of 2+ books, the test book '
         f'is the smallest book (by aligned verses), other than the largest, with {MIN_TEST_VERSES}+ usable verses. '
         f'The suggester learns from the group\'s other books (training) and is scored on up to {MAX_TEST} of the '
         'test book\'s usable verses. Groups with one book, or no such book, are not held out.',

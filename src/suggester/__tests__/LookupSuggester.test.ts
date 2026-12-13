@@ -162,8 +162,13 @@ describe('kindCutoffs', () => {
         expect(noPhrase.some(a => a.kind === 'phrase')).toBe(false);
     });
 
+    test('phrases have a lower cutoff by default', () => {
+        expect(new LookupSuggester().options.kindCutoffs).toEqual({ phrase: 0.02 });
+        expect(new LookupSuggester(MEANING_BASED_LOOKUP_OPTIONS).options.kindCutoffs).toEqual({ word: 0.08 });
+    });
+
     test('a lower cutoff for one kind lets it below minConfidence', () => {
-        const strict = trained({ minConfidence: 1.1 }).suggest(verse1.source, target);
+        const strict = trained({ minConfidence: 1.1, kindCutoffs: {} }).suggest(verse1.source, target);
         expect(strict.filter(a => a.kind === 'phrase')).toEqual([]);
         const phraseOnly = trained({ minConfidence: 1.1, kindCutoffs: { phrase: 0 } }).suggest(verse1.source, target);
         expect(phraseOnly.some(a => a.kind === 'phrase')).toBe(true);

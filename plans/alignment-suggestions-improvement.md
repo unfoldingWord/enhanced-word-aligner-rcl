@@ -45,7 +45,7 @@ These are the rewrite plan's rules, plus two more.
 
 ## Step 0: Baseline and two checks on the eval itself
 
-- **Reproduce the baseline at HEAD.** Run the verse-by-verse eval (with `EVAL_COOC=1`, with and without `EVAL_MANUAL=0.5`), the book holdout, and `eval/diagnoseLookup.test.ts`. Save the results as `*-v2.0.2-baseline.json`.
+- **Reproduce the baseline at HEAD.** Run the verse-by-verse eval (with `EVAL_COOC=1`, with and without `EVAL_MANUAL=0.5`), the book holdout, and `eval/__tests__/diagnoseLookup.test.ts`. Save the results as `*-v2.0.2-baseline.json`.
   - Expected: the same results as `sequential-lookup-gapfix.json`. If they differ, find out why before going on.
   - The miss shares above predate the co-occurrence fallback and the gap fix, so record fresh ones.
 - **Run `2266ef3` on the same eval** in a separate worktree (`git worktree add`), not by stashing. The eval files at that commit may differ, so copy HEAD's `eval/` into the worktree and run only its `src`. This gives a numeric value for the user's "best build".
@@ -61,7 +61,7 @@ These are the rewrite plan's rules, plus two more.
 
 - **Baseline reproduced.** Verse by verse gives the same raw link counts as `sequential-lookup-gapfix.json` for all 59 books. Book holdout is 24.8, as before.
   - New baseline files: `eval/results/sequential-v2.0.2-baseline.json`, `sequential-manual0.5-v2.0.2-baseline.json` and `bookHoldout-v2.0.2-baseline.json`. They also hold the literal/UST totals and the calibration tables.
-  - **Not done:** fresh miss shares from `eval/diagnoseLookup.test.ts`.
+  - **Not done:** fresh miss shares from `eval/__tests__/diagnoseLookup.test.ts`.
 - **Literal and meaning-based Bibles are now reported apart** (asked for 2026-12-13). UST is a meaning-based text: 3 English OT books, 1,666 of the 24,570 held-out test verses. It scores about a quarter of the literal Bibles' score, which pulled the mixed totals down 2–5 points. `isMeaningBased` and `MEANING_BASED_BIBLES` are in `eval/evalUtils.ts`. Results files now have `(literal)`, `(literal, not tuning)` and `(UST)` totals. See "Later: Suggestions for meaning-based texts".
 - **HEAD against `2266ef3`** (the user's best build). Both were run with HEAD's `eval/` in a worktree. The only suggester change between them is the gap filling fix.
 
@@ -158,7 +158,23 @@ This is item 2 of the rewrite plan's recommended order.
   - putting co-occurrence on the same scale as the other kinds, since its confidence understates it.
 - A cutoff per kind, from calibration, may let lower phrase and word links through without letting in the weak attached and gap links that hurt UST.
 
-**Step 2 results (2026-12-13): a lower cutoff for phrase lookups. Not adopted yet; the user decides.**
+**Step 2 results (2026-12-13): a lower cutoff for phrase lookups. Adopted: phrase 0.02 (user, 2026-12-13).**
+
+- **Adopted:** `DEFAULT_LOOKUP_OPTIONS.kindCutoffs` is `{ phrase: 0.02 }`.
+  - Meaning-based Bibles with the switch on keep phrase 0.04: `MEANING_BASED_LOOKUP_OPTIONS` sets its own `kindCutoffs`, which replaces the default's, as when it was measured.
+  - **New baseline:** `eval/results/*-phrase0.02-baseline.json`, run with `EVAL_MEANING_PRESET=1`, as the app does. Its literal books equal the phrase 0.02 runs below exactly, and its meaning-based books equal the `*-meaningPreset.json` runs.
+  - Against `*-v2.0.2-baseline.json` (literal not tuning / meaning-based / all books):
+
+    | Run | Before | After |
+    |---|---|---|
+    | Verse by verse, alone | 42.1 / 10.5 / 37.0 | 43.1 / 11.9 / 38.0 |
+    | Verse by verse, with other books | 39.3 / 12.6 / 34.6 | 40.8 / 13.7 / 36.0 |
+    | `EVAL_MANUAL=0.5`, alone | 43.4 / 12.8 / 38.5 | 44.5 / 13.6 / 39.5 |
+    | `EVAL_MANUAL=0.5`, with other books | 40.9 / 14.5 / 36.3 | 42.5 / 15.1 / 37.7 |
+    | Book holdout | 27.5 / 12.2 / 24.8 | 28.3 / 13.5 / 25.7 |
+
+  - Nothing saved changes, so `LOOKUP_STORE_VERSION` stays 2.
+
 - **Why the tuning books showed no gain from `minConfidence` 0.02:** the gain is concentrated in languages with many word forms. By language group, alone: Tamil NT +4.3, Arabic NT +3.1, Russian NT +2.8, Arabic OT (avt) +2.6, Telugu +2.4, Arabic OT (avd) +2.4, Odia +2.0, Gujarati +1.8, Bengali +1.5. English and Spanish are flat or slightly down (Spanish OT −0.5, English OT −0.2).
   - Three of the six tuning books are English or Spanish, and all six are small (24–301 test verses). Tamil Hebrews, the one tuning book in a gaining language, has 24.
   - So the tuning set can't show this setting's effect. Inferred from the per-group results; not otherwise tested.
@@ -229,7 +245,7 @@ This is item 3 of the rewrite plan's recommended order, tried a new way.
 
 But how often the article is grouped varies hugely by language: Arabic 95%, Nepali 94%, Russian 94%, Hindi 55%, English 50%, Spanish 26%, Vietnamese 0.2%. One fixed threshold can't fit that spread.
 
-**Diagnostic first** (an addition to `eval/diagnoseLookup.test.ts`, no change to `src`):
+**Diagnostic first** (an addition to `eval/__tests__/diagnoseLookup.test.ts`, no change to `src`):
 - For article + neighbor answers where the neighbor's own suggestion is exactly right, count how often joining would add right links against wrong ones, per language group.
 - Do the same where the neighbor's suggestion is partly right, or wrong.
 - This shows whether joining is worth doing in high-grouping languages when it is gated on a neighbor that is very likely right.
@@ -357,7 +373,7 @@ Asked for 2026-12-13, to explore after the steps above. The first part, a switch
   - **Known extra data, not usable yet (user, 2026-12-13):** English UST Ephesians (`src/__tests__/fixtures/alignments/full_books/translationMemoryEphUST.json`, 153 verses, aligned in 2021) and similar older books first need to be updated to the latest content before they go into `trainingData/`.
 
 **Measure first:**
-- Run the miss diagnostic (`eval/diagnoseLookup.test.ts`) on the UST books alone. Compare the kinds of misses, the size of answer groups (source words and target words per alignment), and how far target words are from the source word's relative position, against the literal Bibles.
+- Run the miss diagnostic (`eval/__tests__/diagnoseLookup.test.ts`) on the UST books alone. Compare the kinds of misses, the size of answer groups (source words and target words per alignment), and how far target words are from the source word's relative position, against the literal Bibles.
 - Read the calibration table for UST: which kinds of suggestion are right less than half the time there.
 
 **Ideas to test (inferred, not checked):**

@@ -120,7 +120,7 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
 - Note: `jest.config.js` needs a `moduleNameMapper` for the `@/` alias before tests can import `@/...` modules.
 
 **Done 2026-11-28 (the WordMap baseline was stopped early, see below).**
-- **Harness:** `eval/evalSuggesters.test.ts` (runs only with `EVAL_SUGGESTERS=1`), `eval/evalUtils.ts` (split and scoring), `eval/wordmapBaseline.ts` (WordMap through the app's own `createTrainedWordAlignerModel` with default settings). `jest.config.js` now maps the `@/` alias.
+- **Harness:** `eval/__tests__/evalSuggesters.test.ts` (runs only with `EVAL_SUGGESTERS=1`), `eval/evalUtils.ts` (split and scoring), `eval/wordmapBaseline.ts` (WordMap through the app's own `createTrainedWordAlignerModel` with default settings). `jest.config.js` now maps the `@/` alias.
 - **Test verses:** per project, 10% of complete verses (every target word aligned) with reliable word order, up to 150, chosen by a hash of the reference so every run uses the same split.
 - **Cases:**
   - same book: learn from the rest of the book;
@@ -162,7 +162,7 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
 - **Score (the user's choice):** each suggested (source word, target word) link counts +1 if it's in the saved alignment and -1 if not. Missed links count 0. Reported as `matchScore`, and as `matchScorePct` (`matchScore` divided by the saved alignment's links; 100 means every link found and none wrong). Precision, recall, F1, words exactly right, and coverage are still reported.
   - This score rewards leaving a word unsuggested over suggesting it wrongly. A suggester that suggests nothing scores 0.
 - **Memory** isn't measured in this run.
-- **Run:** `EVAL_SUGGESTERS=1 EVAL_MODE=bookHoldout EVAL_ENGINES=wordmap,lookup node --expose-gc node_modules/.bin/jest eval/evalSuggesters.test.ts --coverage=false`. Results are written after each group, so a stopped run keeps finished groups.
+- **Run:** `EVAL_SUGGESTERS=1 EVAL_MODE=bookHoldout EVAL_ENGINES=wordmap,lookup node --expose-gc node_modules/.bin/jest eval/__tests__/evalSuggesters.test.ts --coverage=false`. Results are written after each group, so a stopped run keeps finished groups.
 
 **Book holdout results (2026-11-30, `eval/results/bookHoldout-wordmap+lookup.json`, 1,825 test verses, 97 minutes).** Score is `matchScorePct`; P/R/F1 are over links.
 
@@ -190,7 +190,7 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
 - Lookup settings were tuned for F1, not this score. Retuned below.
 
 **Lookup retuned for the match score (2026-11-30).**
-- **Method:** `eval/tuneLookup.test.ts` tries combinations of the settings that decide when lookup suggests (`minConfidence`, `fillGaps`, `minAttachProb`, `minWordProb`, `wordModelWeight`). Each combination is scored on the 6 tuning projects (up to 150 test verses each, new-book and both cases, 759 verses), with groups as above. Full grid results: `eval/results/tune-matchScore.json`.
+- **Method:** `eval/__tests__/tuneLookup.test.ts` tries combinations of the settings that decide when lookup suggests (`minConfidence`, `fillGaps`, `minAttachProb`, `minWordProb`, `wordModelWeight`). Each combination is scored on the 6 tuning projects (up to 150 test verses each, new-book and both cases, 759 verses), with groups as above. Full grid results: `eval/results/tune-matchScore.json`.
 - **Result:** the current settings were already close to the best. The only change that helped was `wordModelWeight` 0.8 → 0.3 (28.3 against 27.4 on the tuning projects). Raising `minConfidence`, turning off gap filling, or attaching fewer leftover words all lowered the score.
   - Likely reason (inferred, not measured directly): even lookup's lower-confidence suggestions are right more often than wrong, and any link that's right more than half the time adds to the score on average. Cutting them loses more right links than wrong ones.
 - **Check on data not used for tuning** (`eval/results/matchScore-check-*.json`):
@@ -298,7 +298,7 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
   - keep only the top few target words per source word if the co-occurrence table gets too big.
 - **Accept a change** only if it raises the match score on held-out projects (not the 6 tuning projects), stays within these limits, and doesn't lower the score in most language groups.
 
-**Step 1 done 2026-12-07.** Script: `eval/diagnoseLookup.test.ts`. Results: `eval/results/diagnose-lookup-bookHoldout.json`. It uses the book holdout split (13 groups, 1,825 verses) and lookup's current default settings: match score 23.6, 16,475 right links, 4,988 wrong, 32,272 missed. It runs in about 8 seconds.
+**Step 1 done 2026-12-07.** Script: `eval/__tests__/diagnoseLookup.test.ts`. Results: `eval/results/diagnose-lookup-bookHoldout.json`. It uses the book holdout split (13 groups, 1,825 verses) and lookup's current default settings: match score 23.6, 16,475 right links, 4,988 wrong, 32,272 missed. It runs in about 8 seconds.
 - **Missing links cost far more than wrong ones:** 32,272 missed against 4,988 wrong. A new link raises the score if it is right more than half the time.
 - **Why the 32,272 links were missed:**
 
@@ -327,8 +327,8 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
 
   Results are also split by how many of the book's verses were aligned before the scored verse. Totals are also given without the 6 tuning projects. Lookup only: WordMap would have to retrain after every verse.
 - **Run:**
-  - `EVAL_SUGGESTERS=1 EVAL_MODE=sequential node --expose-gc node_modules/.bin/jest eval/evalSuggesters.test.ts --coverage=false` (scores, about 1 minute; `eval/results/sequential-lookup.json`);
-  - `EVAL_SUGGESTERS=1 EVAL_MODE=sequential node node_modules/.bin/jest eval/diagnoseLookup.test.ts --coverage=false` (kinds of missed links; `eval/results/diagnose-lookup-sequential.json`).
+  - `EVAL_SUGGESTERS=1 EVAL_MODE=sequential node --expose-gc node_modules/.bin/jest eval/__tests__/evalSuggesters.test.ts --coverage=false` (scores, about 1 minute; `eval/results/sequential-lookup.json`);
+  - `EVAL_SUGGESTERS=1 EVAL_MODE=sequential node node_modules/.bin/jest eval/__tests__/diagnoseLookup.test.ts --coverage=false` (kinds of missed links; `eval/results/diagnose-lookup-sequential.json`).
 - **Baseline (current defaults).** All 54 books with other books, 19,803 scored verses:
 
   | Verses aligned before | Verses | Alone: score | With other books: score | Alone: unseen source share of misses | With other books: unseen source share |
@@ -360,7 +360,7 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
   - **Alone, early in a book:** most misses are source words never seen (70% in the first 10 verses). This is where a co-occurrence fallback could help most. In the app, the host has the whole book's text loaded, including verses not yet aligned, so co-occurrence counts could come from the book's text, not just its alignments. The eval can do the same by counting the test book's source and target text without its alignments.
 
 **Step 2a (2026-12-07): known-pair misses.**
-- **Diagnostic:** `LookupSuggester.getCandidates()` returns every candidate `suggest()` weighs, before assignment. Candidate building moved into a private `collectCandidates`; `suggest()` gave exactly the same match scores before and after that change. `eval/diagnoseLookup.test.ts` now splits the "lost" kind by cause. With other books, as shares of all missed links:
+- **Diagnostic:** `LookupSuggester.getCandidates()` returns every candidate `suggest()` weighs, before assignment. Candidate building moved into a private `collectCandidates`; `suggest()` gave exactly the same match scores before and after that change. `eval/__tests__/diagnoseLookup.test.ts` now splits the "lost" kind by cause. With other books, as shares of all missed links:
   - 13.9%: a candidate had the link, but the source word got other target words. In 42% of these the source word got part of its answer, but a shorter phrase: "them" for "of them", "seek" for "do seek", समान for के समान, "con" for "các con". In 63% of those partial cases the missing word went to another source word, often a nearby article. Only 7% were left unused next to the suggestion, where `attachLeftovers` could have added them. So the cause is greedy order, not the attach step;
   - 6.2%: known at the key level used, but too rare there to start or extend a candidate (below `minWordProb`);
   - 4.4%: a candidate had the link, but another source word took the target word;
@@ -405,7 +405,7 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
 - **Removed from the code:** swap, join and merge. Join would also have added two counts to every saved table. `assign()` stays as a plain greedy method. Scores after removal equal the `spanBonus` 0.6 results exactly.
 - **Not yet known:** why lookup misses so many links in grouped answers. A diagnostic should compare recall on links from single-word and multi-word source groups, and show what lookup suggests for each member of an article + noun group.
 
-**Step 2c (2026-12-07): grouped-word check.** This is the group check in `eval/diagnoseLookup.test.ts` (verse by verse; results under `groupTotals`). Figures are with other books, on books not used for tuning; alone is similar.
+**Step 2c (2026-12-07): grouped-word check.** This is the group check in `eval/__tests__/diagnoseLookup.test.ts` (verse by verse; results under `groupTotals`). Figures are with other books, on books not used for tuning; alone is similar.
 - **Links found:**
   - single-word answers 53.4%, grouped answers 23.7% (2 words 28.4%, 3 or more 13.0%);
   - grouped answers are 29% of answer links;
@@ -437,7 +437,7 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
   - Verse by verse, all books: alone 35.3 → 35.8, with other books 33.9 → 34.0. Without the tuning books: alone 35.6 → 36.1, with other books 33.8 → 34.0.
   - Only Arabic and Persian books changed, all for the better: Arabic +0.4 to +5.1, Persian +0.1 to +0.4.
   - Results: `eval/results/sequential-lookup-arabicFold.json`.
-- **Word-form check** (`EVAL_FORMS=1` in `eval/diagnoseLookup.test.ts`; about 4 minutes). Method:
+- **Word-form check** (`EVAL_FORMS=1` in `eval/__tests__/diagnoseLookup.test.ts`; about 4 minutes). Method:
   - for each source word with history, take each target word in the verse the source was never aligned to, by word or by stem;
   - find the most similar of the source's 30 most common target words, by the longest run of letters they share (lcs) and lcs over the longer word's length (ratio);
   - count how often such a pair is an answer link (precision).
@@ -525,7 +525,7 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
 - **Settings:** only `disableSuggestions` and `lookupOptions` are saved. `doAutoLoadCachedTraining`, `doAutoTraining` and `cooccurrence` come only from the host config, so settings saved by 1.x (some with auto-load off) can't turn loading off with no way to turn it back on. The settings dialog shows the books used for suggestions, verse counts, the disable toggle and the source word group length.
 - **1.x data:** when a group loads, after the one-time migration from `memory_<group>`, the hook deletes `memory_<group>` and every `Tmodel_<group>_*` model (`IndexedDBStorage.removeItemsWithPrefix`).
 - **Packages:** `uw-wordmapbooster` and `worker-loader` were removed. `wordmap`, `wordmap-lexer`, `usfm-js`, `deep-equal` and `lodash.clonedeep` are now direct dependencies; they used to arrive only through other packages. `fake-indexeddb` was added for tests.
-- **Eval:** the WordMap baseline was removed from `eval/evalSuggesters.test.ts`. Its results stay in `eval/results/bookHoldout-wordmap+lookup.json`.
+- **Eval:** the WordMap baseline was removed from `eval/__tests__/evalSuggesters.test.ts`. Its results stay in `eval/results/bookHoldout-wordmap+lookup.json`.
 - **Host apps:** `README_NEXTJS.md` now lists what a host app removes when it upgrades from 1.x.
 - **Checks:**
   - 54 unit tests pass, including two new `IndexedDBStorage.removeItemsWithPrefix` tests.
@@ -593,7 +593,7 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
 **Wrong occurrence of a repeated target word (2026-12-10): checked; a neighbor rule was tried and not kept.**
 - **Report from testing in the app:** when a target word occurs more than once in a verse, the suggestion sometimes takes the first occurrence, not the one near the words already aligned.
 - **The app path is not the cause.** On Refresh, SuggestingWordAligner passes every target word of the verse (aligned ones too, at their verse positions) and the user's alignments. It puts each suggested word on the exact occurrence the engine chose. The engine picks an occurrence only by the source word's relative position in the verse (`positionScore`) and by pairing occurrences in order when the counts match. It does not look at where neighboring words are aligned.
-- **Diagnostic** (`eval/diagnoseLookup.test.ts`, `wrongOccurrence`; verse by verse):
+- **Diagnostic** (`eval/__tests__/diagnoseLookup.test.ts`, `wrongOccurrence`; verse by verse):
   - 10% of wrong links are the right word at the wrong occurrence (5,416 alone, 5,637 with other books);
   - the wrong one is the earlier occurrence only 40–41% of the time, so there's no first-occurrence bias overall;
   - with the answer's alignments of the nearest source neighbor on each side (as if the user had aligned them), the mean of their target indexes is nearer the right occurrence 55–57% of the time and nearer the wrong one 40–42%;
@@ -603,7 +603,7 @@ The code that reads this data is in `/Users/blm0/Development/Electron/checking-t
   - Verse by verse: alone 36.8 → 36.8, with other books 34.4 → 34.3; 22 books worse and 8 better alone. English 32.2 → 32.1.
   - With half of each verse's alignments given as the user's own (`EVAL_MANUAL=0.5`): 38.3 → 38.3 and 36.2 → 36.1.
   - It moves right links as often as it fixes wrong ones; the diagnostic counted only the wrong ones. Removed.
-- **Kept:** the diagnostic counts, and `EVAL_MANUAL` in `eval/evalSuggesters.test.ts` (sequential mode). It gives a share of each verse's answer alignments to the suggester as the user's own and scores only the rest, which is closer to how the app is tested. Baseline with `EVAL_MANUAL=0.5` and `EVAL_COOC=1`: alone 38.3, with other books 36.2.
+- **Kept:** the diagnostic counts, and `EVAL_MANUAL` in `eval/__tests__/evalSuggesters.test.ts` (sequential mode). It gives a share of each verse's answer alignments to the suggester as the user's own and scores only the rest, which is closer to how the app is tested. Baseline with `EVAL_MANUAL=0.5` and `EVAL_COOC=1`: alone 38.3, with other books 36.2.
 - **The reported case turned out to be gap filling**, not occurrence choice; see the gap filling fix below.
 
 **Gap filling fix (2026-12-10): adopted.**

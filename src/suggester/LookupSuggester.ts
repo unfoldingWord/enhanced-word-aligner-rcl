@@ -35,7 +35,8 @@ export interface TLookupSuggesterOptions {
     minConfidence: number;
     /**
      * cutoffs for some kinds of candidate in place of minConfidence: phrase (a phrase seen in the
-     * history) or word (built from word-level counts). Empty uses minConfidence for every kind.
+     * history) or word (built from word-level counts). A kind not listed uses minConfidence. Options
+     * that set kindCutoffs replace the default's object as a whole.
      */
     kindCutoffs: Partial<Record<'phrase' | 'word', number>>;
     /** longest source group looked up */
@@ -84,7 +85,9 @@ export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions = {
     positionFloor: 0.4,
     occurrenceMismatch: 0.3,
     minConfidence: 0.04,
-    kindCutoffs: {},
+    // phrases seen in the history stay right far more often than other kinds at low scores
+    // (plans/alignment-suggestions-improvement.md, Step 2)
+    kindCutoffs: { phrase: 0.02 },
     maxSourceGroup: 3,
     maxTargetGap: 3,
     wordModelWeight: 0.3,
@@ -102,7 +105,8 @@ export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions = {
  * Options for meaning-based translations such as UST, used in place of the defaults when the settings
  * dialog's "meaning-based translation" switch is on for a Bible. Their alignments group words far more
  * freely, so suggestions there are surer when fewer are made: no leftover words attached to a
- * suggestion (right 42-47% of the time on UST), and a higher cutoff for word-level candidates.
+ * suggestion (right 42-47% of the time on UST), and a higher cutoff for word-level candidates. Its
+ * kindCutoffs replaces the default's, so phrases keep minConfidence (0.04) here, as when it was measured.
  * Chosen on the 3 English UST books in trainingData/ (plans/alignment-suggestions-improvement.md).
  */
 export const MEANING_BASED_LOOKUP_OPTIONS: Partial<TLookupSuggesterOptions> = {

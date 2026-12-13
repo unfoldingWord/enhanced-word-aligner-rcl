@@ -6,7 +6,7 @@
  *                           alone and withOthers (EVAL_SCENARIOS), books from EVAL_PROJECTS
  *
  * Skipped unless EVAL_SUGGESTERS is set:
- *   EVAL_SUGGESTERS=1 node --expose-gc node_modules/.bin/jest eval/diagnoseLookup.test.ts --coverage=false
+ *   EVAL_SUGGESTERS=1 node --expose-gc node_modules/.bin/jest eval/__tests__/diagnoseLookup.test.ts --coverage=false
  *
  * Environment: EVAL_GROUPS, EVAL_MAX_TEST, EVAL_MIN_TEST_VERSES, EVAL_OPTIONS, EVAL_OUT as in evalSuggesters;
  * EVAL_EXAMPLES (examples kept per kind); EVAL_FORMS=1 runs the word-form check (slower).
@@ -58,12 +58,12 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { LookupSuggester, normalizeTarget, sourceKeys, stem } from '../src/suggester/LookupSuggester';
-import { TAlignedVerse, TScoredAlignment } from '../src/suggester/types';
+import { LookupSuggester, normalizeTarget, sourceKeys, stem } from '../../src/suggester/LookupSuggester';
+import { TAlignedVerse, TScoredAlignment } from '../../src/suggester/types';
 import {
     alignedVerses, isUsableTestVerse, listGroups, listProjects, loadProject, otherProjectsVerses, splitProject,
     stageLabel, TUNING_PROJECTS, usableTestVerseCount, versesInOrder,
-} from './evalUtils';
+} from '../evalUtils';
 
 const env = process.env;
 const run = env.EVAL_SUGGESTERS ? describe : describe.skip;
@@ -625,7 +625,7 @@ run('diagnose lookup suggester', () => {
     jest.setTimeout(2 * 60 * 60 * 1000);
 
     test('sort missed and wrong links', () => {
-        const out = env.EVAL_OUT || path.join(__dirname, 'results', `diagnose-lookup-${mode}.json`);
+        const out = env.EVAL_OUT || path.join(__dirname, '..', 'results', `diagnose-lookup-${mode}.json`);
         const results: any = { started: new Date().toISOString(), mode, lookupOptions };
         const totals: { [key: string]: TTally } = {};
         const groupTotals: { [key: string]: TGroupTally } = {};

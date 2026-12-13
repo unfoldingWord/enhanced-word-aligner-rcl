@@ -2,7 +2,7 @@
  * Compares alignment suggesters on trainingData/ (plans/alignment-suggester-rewrite.md, Phase 0).
  * Skipped unless EVAL_SUGGESTERS is set, so `yarn test` doesn't run it.
  *
- *   EVAL_SUGGESTERS=1 node --expose-gc node_modules/.bin/jest eval/evalSuggesters.test.ts --coverage=false
+ *   EVAL_SUGGESTERS=1 node --expose-gc node_modules/.bin/jest eval/__tests__/evalSuggesters.test.ts --coverage=false
  *
  * Options (environment variables):
  *   EVAL_MODE       verses (default), bookHoldout or sequential
@@ -57,14 +57,14 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { CooccurrenceIndex } from '../src/suggester/cooccurrence';
-import { LookupSuggester, MEANING_BASED_LOOKUP_OPTIONS } from '../src/suggester/LookupSuggester';
-import { TIndexAlignment, TScoredAlignment } from '../src/suggester/types';
+import { CooccurrenceIndex } from '../../src/suggester/cooccurrence';
+import { LookupSuggester, MEANING_BASED_LOOKUP_OPTIONS } from '../../src/suggester/LookupSuggester';
+import { TIndexAlignment, TScoredAlignment } from '../../src/suggester/types';
 import {
     addScores, alignedVerses, emptyScore, groupKey, isMeaningBased, isUsableTestVerse, listGroups, listProjects, loadProject,
     otherProjectsVerses, scoreVerse, splitProject, stageLabel, summarize, TRefVerse, TScore, TUNING_PROJECTS,
     usableTestVerseCount, versesInOrder,
-} from './evalUtils';
+} from '../evalUtils';
 
 const env = process.env;
 const run = env.EVAL_SUGGESTERS ? describe : describe.skip;
@@ -278,7 +278,7 @@ run('evaluate alignment suggesters', () => {
     jest.setTimeout(12 * 60 * 60 * 1000);
 
     test('score', async () => {
-        const out = env.EVAL_OUT || path.join(__dirname, 'results',
+        const out = env.EVAL_OUT || path.join(__dirname, '..', 'results',
             `${mode}-${engines.join('+')}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
         const results: any = {
             started: new Date().toISOString(), mode, engines, maxTest, lookupOptions, meaningPreset, totals: {},
