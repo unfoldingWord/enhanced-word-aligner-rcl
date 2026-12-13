@@ -121,16 +121,16 @@ export function joinKey(token: TSourceToken): string {
 }
 
 /**
- * Options for meaning-based translations such as UST, used in place of the defaults when the settings
- * dialog's "meaning-based translation" switch is on for a Bible. Their alignments group words far more
- * freely, so suggestions there are surer when fewer are made: no leftover words attached to a
+ * Options for meaning-based translations such as UST, used in place of the defaults when a Bible isn't
+ * literal (the settings dialog's "Literal Bible Translation" switch is off). Their alignments group words
+ * far more freely, so suggestions there are surer when fewer are made: no leftover words attached to a
  * suggestion (right 42-47% of the time on UST), and a higher cutoff for word-level candidates. Its
- * kindCutoffs replaces the default's, so phrases keep minConfidence (0.04) here, as when it was measured.
- * Chosen on the 3 English UST books in trainingData/ (plans/alignment-suggestions-improvement.md).
+ * kindCutoffs replaces the default's, so it repeats the default's phrase cutoff: without it, Tamil irv
+ * lost 4-6 points. Chosen on the English UST books in trainingData/ (plans/alignment-suggestions-improvement.md).
  */
 export const MEANING_BASED_LOOKUP_OPTIONS: Partial<TLookupSuggesterOptions> = {
     minAttachProb: 0,
-    kindCutoffs: { word: 0.08 },
+    kindCutoffs: { phrase: 0.02, word: 0.08 },
 };
 
 /** resource ids of literal Bibles; every other Bible is taken as meaning-based unless its setting says otherwise */

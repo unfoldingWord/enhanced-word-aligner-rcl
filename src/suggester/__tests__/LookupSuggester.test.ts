@@ -164,7 +164,7 @@ describe('kindCutoffs', () => {
 
     test('phrases have a lower cutoff by default', () => {
         expect(new LookupSuggester().options.kindCutoffs).toEqual({ phrase: 0.02 });
-        expect(new LookupSuggester(MEANING_BASED_LOOKUP_OPTIONS).options.kindCutoffs).toEqual({ word: 0.08 });
+        expect(new LookupSuggester(MEANING_BASED_LOOKUP_OPTIONS).options.kindCutoffs).toEqual({ phrase: 0.02, word: 0.08 });
     });
 
     test('a lower cutoff for one kind lets it below minConfidence', () => {

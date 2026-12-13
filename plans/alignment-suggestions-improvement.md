@@ -461,6 +461,35 @@ Asked for 2026-12-13, to explore after the steps above. The first part, a switch
 - **Baseline files** (`*-v2.0.2-baseline.json`) were rewritten with the new classification. Their totals are now `(literal)`, `(literal, not tuning)` and `(meaning)`, and their raw counts are unchanged. Earlier tables in this plan that say "UST" covered only `ust`.
 - **Not checked:** clicking the switch in a browser (Playwright isn't installed). The demo's Bible id was changed from `unfoldingWord/en_target` (meaning-based under the rule) to `unfoldingWord/en_ult` (user, 2026-12-13).
 
+**More meaning-based data, and a fix to their settings (2026-12-13).**
+- **Books added at the user's request,** with `scripts/extractTrainingData.js` run on these projects only (other books unchanged):
+  - English UST: 1 Samuel, Matthew and Romans; Joshua replaced by its updated content (646 complete verses instead of 452).
+  - Spanish GST: 3 John, Jonah, Ruth and Titus.
+  - Hindi GST: 1 Corinthians, Esther, Ezra, Matthew and Nehemiah.
+  - `trainingData/` now has 71 books. 15 are meaning-based, in 4 Bibles: English UST, Spanish GST, Hindi GST and Tamil `irv`.
+  - The older UST books say `UST` and the new ones `ust`. Grouping ignores case.
+  - `spreadsheets/training-data.xlsx` hasn't been rebuilt (needs `openpyxl`).
+- **Fix:** `MEANING_BASED_LOOKUP_OPTIONS.kindCutoffs` is now `{ phrase: 0.02, word: 0.08 }`.
+  - Its own `kindCutoffs` replaced the default's, so meaning-based Bibles had lost Step 2's phrase cutoff. That cost Tamil `irv` 4–6 points.
+  - Effect (alone / with other books; settings off | before the fix | after):
+
+    | Bible | Settings off | Before the fix | After |
+    |---|---|---|---|
+    | Tamil `irv` | 21.9 / 23.6 | 17.9 / 17.3 | 21.8 / 23.3 |
+    | English UST | 10.8 / 12.6 | 12.1 / 13.3 | 12.2 / 13.6 |
+    | Spanish GST | 4.7 / 5.1 | 5.5 / 6.3 | 5.5 / 6.0 |
+    | Hindi GST | 3.9 / 2.5 | 6.2 / 5.3 | 6.2 / 5.2 |
+    | All meaning-based | 8.4 / 9.0 | 10.0 / 10.5 | 10.1 / 10.7 |
+
+    With `EVAL_MANUAL=0.5` the pattern is the same. Literal Bibles are unchanged.
+- **New baseline:** `eval/results/*-71books-baseline.json` (with `EVAL_MEANING_PRESET=1`). The settings-off run is `sequential-71books-meaningOff.json`.
+  - Totals over all books aren't comparable with earlier baselines, because many more test verses are now meaning-based.
+  - Verse by verse: literal (not tuning) 43.9 / 44.2, meaning-based 10.1 / 10.7. Book holdout: literal 30.0, meaning-based 4.0.
+- **Findings for later work:**
+  - The meaning-based settings help Hindi GST most (+2.3 / +2.8, precision about 55% → 64%).
+  - Hindi GST scores lower with its group's other books than alone (1 Corinthians 5.6 → 3.3).
+  - In the book holdout, Hindi GST scores about 0 (1 Corinthians 0.5, Esther −0.4). Spanish GST is skipped, because no book has 100 usable verses.
+
 **Where it stands** (Step 0 runs, 2026-12-13):
 
 | Run | Literal Bibles (not tuning) | UST |
