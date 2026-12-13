@@ -237,6 +237,29 @@ This is item 2 of the rewrite plan's recommended order.
 - Keep it only if the Hindi-family groups don't get worse and the total rises.
 - If the first pass shows a gain only with `EVAL_MANUAL` (user anchors) and not without, keep it only for verses that have user alignments, and measure that case separately.
 
+**Step 3 results (2026-12-13): not adopted.** The code is in `plans/step3-word-order.patch` (against `43b4427`); `src` is unchanged.
+
+- **What was built:**
+  - A jump table per group (`jumpCounts`), with 12 buckets: −5…−1, +1…+5 and farther each way.
+  - It counts the step from one source word's targets to the next source word's, when the two are aligned apart. It is learned from the history, with nothing set per language, and saved and combined with the other counts.
+  - **Suggesting:** after the first assignment, candidates with rank ≥ `jumpAnchor` and the user's alignments are kept as anchors. The rest are ranked again by `(P(offset) / P(most likely offset))^jumpWeight` for the anchored neighbor on each side, mixed with a flat table by `jumpPrior` (50). Cutoffs and the reported confidence are unchanged.
+- **The table does differ by language** (share at +1 / −1): Arabic OT 86 / 3, Russian OT 94 / 1, Spanish OT 83 / 2, English NT 60 / 10; Hindi 19 / 21, Bengali 22 / 27, Tamil 21 / 28, Telugu 19 / 27 (and 10–15% more than 5 words away).
+- **First version, factor on rank across all candidates:** worse everywhere: all books 38.0 → 37.7–37.9, and the free-order languages (hi, bn, gu, or, ne, te, ta) −0.4 to −0.8.
+  - **Why:** a candidate with no anchored neighbor kept its full rank, while one next to an anchor lost rank at any offset but the most likely. In free-order languages, that favored the far-away occurrence.
+- **Second version, fit compared only among candidates for the same source words** (so order picks the occurrence or span, and doesn't move a source word ahead of others). All books, alone / with other books:
+
+  | Run | Baseline | Best (`jumpWeight` 0.5, anchors ≥ 0.3) | Other settings |
+  |---|---|---|---|
+  | Verse by verse | 38.0 / 38.5 | 38.1 / 38.6 | 37.9–38.1 / 38.4–38.6 |
+  | `EVAL_MANUAL=0.5` | 39.5 / 40.1 | 39.6 / 40.2 | 39.5 / 40.0–40.2 |
+  | `EVAL_MANUAL=0.5`, only the user's alignments as anchors | 39.5 / 40.1 | 39.5 / 40.1 | |
+
+  - Fixed-order languages gain 0.1–0.3; free-order ones lose 0.1–0.5 in every setting but one, which was level.
+  - Weights tried: 0.5, 1 and 2. Anchors tried: rank ≥ 0.15, 0.3 and 0.5, and only the user's alignments.
+- **Decision:** the stop rule (the total rises and the Hindi-family groups don't get worse) is not met. The gain is within ±0.2 and would add saved data and a second pass.
+  - **Likely reason:** the existing position prior and occurrence matching already settle most occurrence choices, so a learned order has little left to fix. This is inferred, not measured: the number of links the second pass changed wasn't counted.
+- Results: `eval/results/sequential-wordorder-w05.json`, `sequential-manual0.5-wordorder-w05.json`, `sequential-manual0.5-wordorder-useronly.json`.
+
 ## Step 4: Grouped source words, gated by each language's own grouping rate
 
 This is item 3 of the rewrite plan's recommended order, tried a new way.
