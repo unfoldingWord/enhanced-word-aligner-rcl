@@ -20,8 +20,9 @@ import { TAlignedVerse } from './types';
 /**
  * bump when the saved count format or the way counts are made changes
  * 2: target words in Arabic script are saved without vowel marks (normalizeTarget)
+ * 3: how often each word is aligned together with its next word (nextGrouped, nextSeen; for joinRate)
  */
-export const LOOKUP_STORE_VERSION = 2;
+export const LOOKUP_STORE_VERSION = 3;
 
 /** the subset of IndexedDBStorage this module uses */
 export interface TKeyValueStorage {

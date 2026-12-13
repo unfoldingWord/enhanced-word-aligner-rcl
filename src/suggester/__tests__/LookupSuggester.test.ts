@@ -1,5 +1,5 @@
 import {
-    isMeaningBasedBible, LookupSuggester, MEANING_BASED_LOOKUP_OPTIONS, normalizeTarget, resourceIdOf, sourceKeys, stem,
+    isMeaningBasedBible, joinKey, LookupSuggester, MEANING_BASED_LOOKUP_OPTIONS, normalizeTarget, resourceIdOf, sourceKeys, stem,
 } from '../LookupSuggester';
 import { TAlignedVerse, TSourceToken, TTargetToken } from '../types';
 
@@ -203,5 +203,63 @@ describe('isMeaningBasedBible', () => {
         expect(isMeaningBasedBible('ar_avd')).toBe(false);
         expect(isMeaningBasedBible('ta_irv')).toBe(true);
         expect(isMeaningBasedBible('')).toBe(false);
+    });
+});
+
+describe('joining a word to the next word\'s suggestion (joinRate)', () => {
+    const ART = src('ὁ', 'G35880', 'ὁ', 'Gr,EA,,,,NMS,');
+    const WORD = src('λόγος', 'G30560', 'λόγος', 'Gr,N,,,,,NMS,');
+    const grouped: TAlignedVerse = { source: [ART, WORD], target: tgt('Word'), alignments: [[[0, 1], [0]]] };
+    const god: TAlignedVerse = { source: [GOD], target: tgt('God'), alignments: [[[0], [0]]] };
+    const verse = { source: [ART, GOD], target: tgt('God') };
+    const trained = (times: number, options = {}) => {
+        const s = new LookupSuggester(options);
+        for (let k = 0; k < times; k++) s.addVerse(grouped);
+        s.addVerse(god);
+        return s;
+    };
+
+    test('counts how often a word is aligned together with its next word', () => {
+        const s = trained(3);
+        expect(s.nextSeen.get(joinKey(ART))).toBe(3);
+        expect(s.nextGrouped.get(joinKey(ART))).toBe(3);
+        expect(s.nextGroupingRate(ART)).toBe(-1); // seen fewer than joinMinSeen times
+        expect(trained(20).nextGroupingRate(ART)).toBe(1);
+    });
+
+    test('a word usually grouped with its next word joins that word\'s suggestion', () => {
+        const [only] = trained(20).suggest(verse.source, verse.target);
+        expect(only.source).toEqual([0, 1]);
+        expect(only.target).toEqual([0]);
+    });
+
+    test('no join when the rate is too low, the word was seen too few times, or joining is off', () => {
+        const alone = (s: LookupSuggester) => s.suggest(verse.source, verse.target).map(a => a.source);
+        expect(alone(trained(19))).toEqual([[1]]);
+        expect(alone(trained(20, { joinRate: 0 }))).toEqual([[1]]);
+        const mixed = trained(20);
+        for (let k = 0; k < 10; k++) {
+            mixed.addVerse({ source: [ART, WORD], target: tgt('the Word'), alignments: [[[0], [0]], [[1], [1]]] });
+        }
+        expect(mixed.nextGroupingRate(ART)).toBeCloseTo(20 / 30);
+        expect(alone(mixed)).toEqual([[1]]);
+    });
+
+    test('a word the user aligned is not joined', () => {
+        const s = trained(20);
+        const target = tgt('the God');
+        const result = s.suggest(verse.source, target, [[[0], [0]]]);
+        expect(result.map(a => a.source)).toEqual([[1]]);
+    });
+
+    test('grouping counts survive saving and are taken out with their book', () => {
+        const s = trained(20);
+        const copy = LookupSuggester.load(JSON.parse(JSON.stringify(s.serialize())));
+        expect(copy.nextGroupingRate(ART)).toBe(1);
+        const combined = new LookupSuggester();
+        combined.addCounts(s);
+        combined.addCounts(s, -1);
+        expect(combined.nextSeen.size).toBe(0);
+        expect(combined.nextGrouped.size).toBe(0);
     });
 });

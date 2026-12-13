@@ -286,6 +286,43 @@ But how often the article is grouped varies hugely by language: Arabic 95%, Nepa
 - Drop it if the diagnostic shows no group with a clear net gain.
 - After building it, drop it if fewer groups improve than worsen.
 
+**Step 4 results (2026-12-13): adopted, joining gated by a learned grouping rate (`joinRate` 0.8).**
+
+- **Diagnostic** (`eval/__tests__/diagnoseGrouping.test.ts`, results `eval/results/diagnose-grouping.json`):
+  - Every word, not just the article, was tried joined to the next word's suggestion, verse by verse, with the right and wrong links counted.
+  - **The gate:** the history's rate of aligning that word together with its next word. It is learned per Strong's number and morphology, with nothing set per language.
+  - **The rate separates good joins from bad.**
+    - Article with no suggestion of its own, alone: rate ≥ 0.9 net +1081 links, 0.8–0.9 +235, below 0.5 −2959.
+    - Other words: ≥ 0.9 +1078, below 0.5 −4392.
+  - **Confidence isn't needed as a gate:** at rate ≥ 0.9, joins pay off in every confidence band. Step 2's calibrated-confidence gate in the plan was therefore not used.
+  - **Expected:** +0.54 points alone (14 groups better, 1 worse by 0.05) and +0.55 with other books (12 better, 3 worse by 0.05 or less). Russian, Arabic, Bengali, Nepali and Persian would gain most; English, Spanish and Vietnamese hardly move.
+- **Built:**
+  - `LookupSuggester` counts `nextGrouped` / `nextSeen` per `joinKey` (Strong's number and morphology). They are additive, saved with each book, and taken out with it.
+  - After assignment, `joinToNext` goes right to left, so a run of such words joins the same suggestion. It adds a word to its next word's suggestion when the word's rate is ≥ `joinRate`, after at least `joinMinSeen` (20) sightings.
+  - A word with a single-word suggestion of its own gives it up (`joinReplace`). Words the user aligned, and words in larger suggestions, are left alone.
+  - Joining runs before leftover attachment and gap filling.
+  - `LOOKUP_STORE_VERSION` is now 3, so saved books are counted again once.
+- **Measured** (all books, alone / with other books; with the option off, the run equals the baseline):
+
+  | Setting | Verse by verse | `EVAL_MANUAL=0.5` | Book holdout |
+  |---|---|---|---|
+  | baseline | 38.0 / 38.5 | 39.5 / 40.1 | 26.8 |
+  | `joinRate` 0.7 | 38.6 / 39.1 | 40.0 / 40.6 | 27.4 (10 groups better, Telugu −0.4) |
+  | **`joinRate` 0.8** | **38.6 / 39.0** | **40.0 / 40.6** | **27.4 (10 better, 0 worse)** |
+  | `joinRate` 0.9 | 38.5 / 38.9 | | |
+  | 0.8, keep the word's own suggestion | 38.5 / 39.0 | | |
+  | 0.8, `joinMinSeen` 50 | 38.4 / 39.0 | | |
+
+  - At 0.8:
+    - literal Bibles (not tuning) 43.1 → 43.7 / 43.5 → 44.0;
+    - meaning-based 11.9 → 12.3 / 13.7 → 14.3;
+    - free-order languages 29.9 → 30.3 / 31.1 → 31.5;
+    - precision about the same (84.7 / 83.6).
+  - **Books at 0.8:** 31 better and 2 worse alone (Tamil John −0.3, Luke −0.1); 33 better and 7 worse with other books (Tamil Hebrews −1.3, Bengali Titus −0.6, the rest −0.2 or less). With `EVAL_MANUAL=0.5`: 31 / 2 and 33 / 6.
+  - 0.7 gains the same but makes more books worse (Tamil Hebrews −2.7).
+  - **Speed and size:** suggesting 1.24 ms per verse on average (at most 5.2), as before. Counting a verse costs at most 0.47 ms, up from 0.33. The saved size is unchanged at 0.1 MB resolution.
+- **New baseline:** `eval/results/*-join0.8-baseline.json` (run with `EVAL_MEANING_PRESET=1`). The other settings' results are `eval/results/sequential-join-*.json`.
+
 ## Step 5: Use co-occurrence for "pair never seen", with a calibrated gate
 
 **Problem:** "pair never seen" is the largest kind, at 45% of misses. Of these, 79% are target words the history knows with other source words. The examples show context-specific word choices and multi-word phrases. The co-occurrence fallback now runs only for source words with no history (`onlyUnseen`).
