@@ -4,6 +4,9 @@
  */
 import { TAlignedVerse, TSourceToken, TTargetToken } from './types';
 
+// the aligner's verse (fromAlignerVerse) is converted by the same code as the USFM path (toAlignedVerse),
+// so a verse's counts are the same either way and can be subtracted exactly
+
 const num = (v: any, dflt = 1) => {
     const n = parseInt(v, 10);
     return Number.isFinite(n) ? n : dflt;
@@ -54,6 +57,33 @@ export function toVerseTokens(sourceWords: any[], targetWords: any[]): { source:
     }));
     const target: TTargetToken[] = (targetWords || []).map((w, i) => ({ text: wordText(w), ...targetOcc[i] }));
     return { source, target };
+}
+
+/** words sorted by their verse position (`index`), keeping the given order where it is missing */
+function byVersePosition(words: any[]): any[] {
+    return words
+        .map((w, i) => ({ w, i, pos: Number.isFinite(w?.index) ? w.index : null }))
+        .sort((a, b) => (a.pos !== null && b.pos !== null ? a.pos - b.pos : a.i - b.i))
+        .map(x => x.w);
+}
+
+/**
+ * Converts the verse the aligner shows (SuggestingWordAligner's verseAlignments and targetWords, as its
+ * onChange reports them) into a verse to count. Suggestions the user hasn't accepted (`isSuggestion`)
+ * are left out, so the suggester never learns from its own guesses.
+ *
+ * @param verseAlignments - one entry per source word group; every source word of the verse is in one
+ * @param targetWords - the word bank: every target word of the verse
+ * @returns the verse, or null when it has no alignment made by the user
+ */
+export function fromAlignerVerse(verseAlignments: any[], targetWords: any[]): TAlignedVerse | null {
+    const sourceVerse = byVersePosition((verseAlignments || []).flatMap(a => a?.sourceNgram || []));
+    const targetVerse = byVersePosition(targetWords || []);
+    const alignments = (verseAlignments || [])
+        .filter(a => !a?.isSuggestion && a?.targetNgram?.length)
+        // groups are keyed in verse order, as the USFM path gives them
+        .map(a => ({ sourceNgram: byVersePosition(a.sourceNgram || []), targetNgram: a.targetNgram }));
+    return toAlignedVerse({ sourceVerse, targetVerse, alignments });
 }
 
 /**

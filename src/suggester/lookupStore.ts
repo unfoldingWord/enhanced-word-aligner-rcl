@@ -8,6 +8,9 @@
  * In memory there is only the combined table. Replacing or deleting a book subtracts its saved counts
  * and adds the new ones, so nothing is rebuilt from the other books.
  *
+ * Verses the user aligns in this session are counted at once (updateVerse), in memory only: the host app
+ * saves them in its USFM, and the book's counts are made again from that when its SHA changes.
+ *
  * When LOOKUP_STORE_VERSION changes, the saved tables are thrown away and rebuilt from the books the
  * host app loads next (the host app holds the real USFM, so the saved counts are only a cache).
  */
@@ -60,6 +63,11 @@ export class LookupStore {
     private storage: TKeyValueStorage;
     /** mutating calls run one at a time, so overlapping loads can't count a book twice */
     private queue: Promise<any> = Promise.resolve();
+    /**
+     * verses changed in this session, by book and reference: the counts of the version the saved book
+     * table has (taken out of the combined table) and of the version counted in its place
+     */
+    private live = new Map<string, { bookId: string, original: LookupSuggester | null, current: LookupSuggester | null }>();
 
     constructor(storage: TKeyValueStorage, groupName: string, options: Partial<TLookupSuggesterOptions> = {}) {
         this.storage = storage;
@@ -108,9 +116,51 @@ export class LookupStore {
         return this.index.books[bookId]?.sha !== sha;
     }
 
+    /**
+     * Counts a verse the user changed in this session in place of the version counted before. Nothing is
+     * saved: the host app saves the verse in its USFM, and the book is counted again when that loads.
+     *
+     * @param bookId - the verse's book
+     * @param ref - the verse reference, e.g. "1:4"
+     * @param current - the verse as it is now (null when the user has no alignment left in it)
+     * @param original - the verse before this session's changes, as the book's saved counts have it.
+     *   Used only the first time a verse changes, and only when the book has saved counts.
+     */
+    updateVerse(bookId: string, ref: string, current: TAlignedVerse | null, original: TAlignedVerse | null): Promise<void> {
+        return this.run(async () => {
+            const key = `${bookId} ${ref}`;
+            let entry = this.live.get(key);
+            if (!entry) {
+                const counted = this.index.books[bookId] && original ? buildBookCounts([original]) : null;
+                if (counted) this.combined.addCounts(counted, -1);
+                entry = { bookId, original: counted, current: null };
+                this.live.set(key, entry);
+            }
+            if (entry.current) this.combined.addCounts(entry.current, -1);
+            entry.current = current ? buildBookCounts([current]) : null;
+            if (entry.current) this.combined.addCounts(entry.current);
+        });
+    }
+
+    /** number of verses changed in this session that are counted in memory only */
+    liveVerseCount(): number {
+        return this.live.size;
+    }
+
+    /** puts back the saved counts of a book's verses changed in this session (call inside run) */
+    private revertLive(bookId: string) {
+        for (const [key, entry] of this.live) {
+            if (entry.bookId !== bookId) continue;
+            if (entry.current) this.combined.addCounts(entry.current, -1);
+            if (entry.original) this.combined.addCounts(entry.original);
+            this.live.delete(key);
+        }
+    }
+
     /** saves a book's counts, replacing any saved before */
     setBook(bookId: string, counts: LookupSuggester, entry: Omit<TLookupBookEntry, 'savedAt'>): Promise<void> {
         return this.run(async () => {
+            this.revertLive(bookId);
             await this.subtractSaved(bookId);
             await this.storage.setItem(lookupBookKey(this.groupName, bookId), counts.serialize());
             this.combined.addCounts(counts);
@@ -122,6 +172,7 @@ export class LookupStore {
     /** removes a book's counts */
     removeBook(bookId: string): Promise<boolean> {
         return this.run(async () => {
+            this.revertLive(bookId);
             if (!this.index.books[bookId]) return false;
             await this.subtractSaved(bookId);
             await this.remove(lookupBookKey(this.groupName, bookId));

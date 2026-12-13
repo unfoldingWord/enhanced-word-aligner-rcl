@@ -133,3 +133,72 @@ describe('LookupStore', () => {
         expect(await new LookupStore(storage, 'g2').load()).toEqual([]);
     });
 });
+
+describe('LookupStore.updateVerse', () => {
+    // verse 1 of book A realigned: "a servant" now goes with Paul's neighbor only as "servant"
+    const editedA0: TAlignedVerse = { ...bookA[0], alignments: [[[0], [0]], [[1], [2]], [[2], [3, 4]]] };
+
+    async function savedStore() {
+        const storage = memoryStorage();
+        const store = new LookupStore(storage, 'g');
+        await store.setBook('a', buildBookCounts(bookA), { sha: 'A1', alignedVerses: 2 });
+        await store.setBook('b', buildBookCounts(bookB), { sha: 'B1', alignedVerses: 2 });
+        return { storage, store };
+    }
+
+    test('counts the changed verse in place of its saved version', async () => {
+        const { store } = await savedStore();
+        await store.updateVerse('a', '1:1', editedA0, bookA[0]);
+        expect(canonical(store.combined)).toEqual(canonical(buildBookCounts([editedA0, bookA[1], ...bookB])));
+        expect(store.liveVerseCount()).toBe(1);
+    });
+
+    test('later changes replace earlier ones, and the first original is kept', async () => {
+        const { store } = await savedStore();
+        await store.updateVerse('a', '1:1', editedA0, bookA[0]);
+        // the host passes the edited verse back as the verse shown; it must not be taken as the original
+        await store.updateVerse('a', '1:1', bookA[0], editedA0);
+        expect(canonical(store.combined)).toEqual(canonical(buildBookCounts([...bookA, ...bookB])));
+    });
+
+    test('a verse with no alignment left takes its counts out', async () => {
+        const { store } = await savedStore();
+        await store.updateVerse('a', '1:1', null, bookA[0]);
+        expect(canonical(store.combined)).toEqual(canonical(buildBookCounts([bookA[1], ...bookB])));
+    });
+
+    test('a newly aligned verse is added', async () => {
+        const { store } = await savedStore();
+        const fresh: TAlignedVerse = { source: [GOD], target: tgt('God'), alignments: [[[0], [0]]] };
+        await store.updateVerse('a', '2:1', fresh, null);
+        expect(canonical(store.combined)).toEqual(canonical(buildBookCounts([...bookA, ...bookB, fresh])));
+    });
+
+    test('nothing is subtracted for a book without saved counts', async () => {
+        const { store } = await savedStore();
+        await store.updateVerse('c', '1:1', editedA0, bookA[0]);
+        expect(canonical(store.combined)).toEqual(canonical(buildBookCounts([...bookA, ...bookB, editedA0])));
+    });
+
+    test('saving the book again replaces the session changes exactly', async () => {
+        const { store } = await savedStore();
+        await store.updateVerse('a', '1:1', editedA0, bookA[0]);
+        await store.setBook('a', buildBookCounts([editedA0, bookA[1]]), { sha: 'A2', alignedVerses: 2 });
+        expect(canonical(store.combined)).toEqual(canonical(buildBookCounts([editedA0, bookA[1], ...bookB])));
+        expect(store.liveVerseCount()).toBe(0);
+    });
+
+    test('removing the book removes its session changes too', async () => {
+        const { store } = await savedStore();
+        await store.updateVerse('a', '1:1', editedA0, bookA[0]);
+        await store.removeBook('a');
+        expect(canonical(store.combined)).toEqual(canonical(buildBookCounts(bookB)));
+    });
+
+    test('nothing is saved', async () => {
+        const { storage, store } = await savedStore();
+        const before = structuredClone([...storage.data]);
+        await store.updateVerse('a', '1:1', editedA0, bookA[0]);
+        expect([...storage.data]).toEqual(before);
+    });
+});
