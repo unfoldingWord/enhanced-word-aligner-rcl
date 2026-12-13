@@ -116,6 +116,25 @@ This is item 2 of the rewrite plan's recommended order.
 - Gap-filled precision is now 59–68%. That is above 50%, so it most likely still gains. Turn gap filling off only if the eval says so.
 - **Cost:** none to the code.
 
+**Step 1 results (2026-12-13): gap filling kept as it is.**
+- **What was tried:** `gapConfidence` turned out not to be a cutoff. It only labels gap-filled suggestions; nothing filters on it. So the settings tried were:
+  - gap filling off;
+  - the most target words a gap may take, 1 or 2 against the current 3. This limit was hard-coded; it is now the option `maxGapTargets`, with default 3, so behavior is unchanged. A run at the defaults equals the baseline exactly.
+- **Scores** (literal Bibles not used for tuning / tuning books / UST; books and groups are counted on the held-out literal books):
+
+  | Setting | Verse by verse, alone | With other books | `EVAL_MANUAL=0.5`, alone | `EVAL_MANUAL=0.5`, with other books | Book holdout: literal / UST |
+  |---|---|---|---|---|---|
+  | baseline (on, up to 3) | 42.0 / 30.4 / 10.1 | 39.1 / 35.6 / 12.4 | 43.3 / 31.7 / 12.5 | 40.7 / 37.0 / 14.3 | 27.1 / 11.5 |
+  | off | 40.1 / 29.3 / 10.2 | 38.2 / 34.4 / 12.3 | 41.0 / 30.4 / 12.4 | 39.5 / 35.6 / 14.1 | 26.7 / 11.5 |
+  | up to 1 | 41.3 / 29.7 / 10.2 | 38.8 / 34.9 / 12.4 | 42.4 / 30.8 / 12.4 | 40.2 / 36.0 / 14.3 | 27.0 / 11.5 |
+  | up to 2 | 41.9 / 30.2 / 10.2 | 39.0 / 35.4 / 12.4 | 43.1 / 31.4 / 12.5 | 40.6 / 36.7 / 14.3 | 27.1 / 11.5 |
+
+  - **Off:** precision rises about 2 points, but the score falls 0.4–2.3 in the literal Bibles. More literal books (24–32) and groups (9–13) get worse than better.
+  - **Up to 2:** within 0.2 of the baseline everywhere, which is noise by the rules. More books get better than worse (27/16 alone, 27/12 with other books), but the totals still go slightly down, so the losses are in larger books.
+  - **UST:** changes by at most 0.1 in every setting, so gap filling is not what holds UST back.
+- **Kept:** `fillGaps` on and `maxGapTargets` 3.
+- Results: `eval/results/*-gapfill-{off,max1,max2}.json`.
+
 ## Step 2: One calibrated cutoff instead of per-kind constants
 
 **Problem:** the confidence values of the different kinds are on unrelated scales. Phrase lookup gives a probability times a position score. Word-level candidates are multiplied by `wordModelWeight` 0.3. Gap filling uses a fixed 0.05, and co-occurrence uses score × 0.1. `minConfidence` 0.04 is one cutoff across all of them. So the cutoff can't follow the rule that actually decides the score: suggest a link when it is right more than half the time.
@@ -246,6 +265,7 @@ Asked for 2026-12-13, to explore after the steps above. Nothing here has been tr
 - UST precision is 63–67%, against 83–87% for the literal Bibles.
 - Settings that help the literal Bibles can hurt UST. Lowering `minConfidence` from 0.04 to 0.02 raised the held-out literal books by 1.3–1.9 points and lowered UST by about 1. So from now on, every step reports UST apart from the literal Bibles (`MEANING_BASED_BIBLES` in `eval/evalUtils.ts`). A step is judged on the literal Bibles, and must not make UST worse.
 - **The test set is small:** 3 books (Joshua, Judges, 2 Samuel), one language (English), the OT only. Any finding about UST needs more meaning-based data before it is trusted. If other simplified texts have alignments (in other languages, or the NT), add them to `trainingData/` and to `MEANING_BASED_BIBLES`.
+  - **Known extra data, not usable yet (user, 2026-12-13):** English UST Ephesians (`src/__tests__/fixtures/alignments/full_books/translationMemoryEphUST.json`, 153 verses, aligned in 2021) and similar older books first need to be updated to the latest content before they go into `trainingData/`.
 
 **Measure first:**
 - Run the miss diagnostic (`eval/diagnoseLookup.test.ts`) on the UST books alone. Compare the kinds of misses, the size of answer groups (source words and target words per alignment), and how far target words are from the source word's relative position, against the literal Bibles.

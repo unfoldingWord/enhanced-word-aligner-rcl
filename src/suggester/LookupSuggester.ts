@@ -56,10 +56,12 @@ export interface TLookupSuggesterOptions {
     minAttachProb: number;
     /**
      * after attaching leftovers, a single unaligned source word between two alignments (suggested or the
-     * user's) is aligned to the 1-3 unaligned target words between their targets, when the order agrees
-     * and those words are next to each other (false turns it off)
+     * user's) is aligned to the 1 to maxGapTargets unaligned target words between their targets, when the
+     * order agrees and those words are next to each other (false turns it off)
      */
     fillGaps: boolean;
+    /** most target words a gap may give its source word */
+    maxGapTargets: number;
     /** confidence given to gap-filled suggestions */
     gapConfidence: number;
     /**
@@ -85,6 +87,7 @@ export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions = {
     morphWeight: 0.8,
     minAttachProb: 0.02,
     fillGaps: true,
+    maxGapTargets: 3,
     gapConfidence: 0.05,
     spanBonus: 0.6,
 };
@@ -451,7 +454,7 @@ export class LookupSuggester implements ISuggesterEngine {
             for (let i = left.srcEnd + 1; i < right.srcStart; i++) if (!usedSource.has(i)) src.push(i);
             const tgt: number[] = [];
             for (let j = left.tgtEnd + 1; j < right.tgtStart; j++) if (!usedTarget.has(j)) tgt.push(j);
-            if (src.length !== 1 || !tgt.length || tgt.length > 3) continue;
+            if (src.length !== 1 || !tgt.length || tgt.length > this.options.maxGapTargets) continue;
             if (tgt[tgt.length - 1] - tgt[0] + 1 !== tgt.length) continue; // only words next to each other
             src.forEach(i => usedSource.add(i));
             tgt.forEach(j => usedTarget.add(j));
