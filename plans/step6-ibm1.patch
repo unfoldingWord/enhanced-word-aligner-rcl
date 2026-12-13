@@ -1,0 +1,128 @@
+diff --git a/src/suggester/cooccurrence.ts b/src/suggester/cooccurrence.ts
+index d588f8a..9ff06c1 100644
+--- a/src/suggester/cooccurrence.ts
++++ b/src/suggester/cooccurrence.ts
+@@ -39,6 +39,14 @@ export interface TCooccurrenceOptions {
+      * (their suggestions are of kind coocKnown)
+      */
+     knownMinScore: number;
++    /**
++     * how a pair is scored: dice (verses together over the book's other verses), or ibm1 (the chance,
++     * in this verse, that the target word belongs to the source word rather than another source word or
++     * none, from an IBM Model 1 table trained on the book's text by EM)
++     */
++    model: 'dice' | 'ibm1';
++    /** EM passes for the ibm1 model */
++    emIterations: number;
+ }
+ 
+ export const DEFAULT_COOCCURRENCE_OPTIONS: TCooccurrenceOptions = {
+@@ -53,8 +61,13 @@ export const DEFAULT_COOCCURRENCE_OPTIONS: TCooccurrenceOptions = {
+     // (plans/alignment-suggestions-improvement.md, Step 5)
+     onlyUnseen: false,
+     knownMinScore: 0.6,
++    model: 'dice',
++    emIterations: 5,
+ };
+ 
++const NULL_SOURCE = '\u0000';
++const pairKey = (source: string, word: string) => `${source}\u0001${word}`;
++
+ /** the key a source word is indexed by: Strong's number without Hebrew prefixes, else lemma, else text */
+ export function cooccurrenceKey(token: TSourceToken): string {
+     const [strong, bare, lemma, surface] = sourceKeys(token);
+@@ -68,6 +81,10 @@ export class CooccurrenceIndex {
+     /** normalized target word -> ids of the verses it occurs in */
+     targetVerses: Map<string, Set<number>> = new Map();
+     verseCount = 0;
++    /** each verse's source keys and target words, kept for the ibm1 model */
++    private verses: { source: string[]; target: string[] }[] = [];
++    /** ibm1 table: pairKey(source key, target word) -> probability of the word given the source */
++    private translation: Map<string, number> | null = null;
+ 
+     constructor(options: Partial<TCooccurrenceOptions> = {}) {
+         this.options = { ...DEFAULT_COOCCURRENCE_OPTIONS, ...options };
+@@ -82,6 +99,13 @@ export class CooccurrenceIndex {
+     /** adds one verse's text; alignments are not needed */
+     addVerse(source: TSourceToken[], target: TTargetToken[]) {
+         const id = this.verseCount++;
++        this.translation = null;
++        if (this.options.model === 'ibm1') {
++            this.verses.push({
++                source: source.map(cooccurrenceKey).filter(Boolean),
++                target: target.map(t => normalizeTarget(t.text)).filter(Boolean),
++            });
++        }
+         for (const token of source) {
+             const key = cooccurrenceKey(token);
+             if (key) this.addTo(this.sourceVerses, key, id);
+@@ -92,6 +116,49 @@ export class CooccurrenceIndex {
+         }
+     }
+ 
++    /** trains the ibm1 table by EM over the book's verses (each target word from one source word or none) */
++    private train(): Map<string, number> {
++        let t = new Map<string, number>();
++        const uniform = 1;
++        for (let pass = 0; pass < this.options.emIterations; pass++) {
++            const counts = new Map<string, number>();
++            const totals = new Map<string, number>();
++            for (const { source, target } of this.verses) {
++                const sources = [NULL_SOURCE, ...source];
++                for (const word of target) {
++                    let denom = 0;
++                    for (const s of sources) denom += pass ? (t.get(pairKey(s, word)) || 0) : uniform;
++                    if (denom <= 0) continue;
++                    for (const s of sources) {
++                        const p = (pass ? (t.get(pairKey(s, word)) || 0) : uniform) / denom;
++                        if (!p) continue;
++                        const k = pairKey(s, word);
++                        counts.set(k, (counts.get(k) || 0) + p);
++                        totals.set(s, (totals.get(s) || 0) + p);
++                    }
++                }
++            }
++            t = new Map();
++            for (const [k, c] of counts) t.set(k, c / totals.get(k.slice(0, k.indexOf('\u0001')))!);
++        }
++        return t;
++    }
++
++    /**
++     * ibm1 scores for one verse: for each target word, the chance it belongs to each source word
++     * (normalized over the verse's source words and none)
++     */
++    private posteriors(keys: string[], words: string[]): number[][] {
++        const t = this.translation || (this.translation = this.train());
++        return keys.map(() => new Array(words.length).fill(0)).map((row, i) => row.map((_, j) => {
++            const word = words[j];
++            if (!word || !keys[i]) return 0;
++            let denom = t.get(pairKey(NULL_SOURCE, word)) || 0;
++            for (const k of keys) if (k) denom += t.get(pairKey(k, word)) || 0;
++            return denom > 0 ? (t.get(pairKey(keys[i], word)) || 0) / denom : 0;
++        }));
++    }
++
+     private positionScore(i: number, j: number, nSource: number, nTarget: number): number {
+         const { positionSigma, positionFloor } = this.options;
+         const d = j / Math.max(1, nTarget - 1) - i / Math.max(1, nSource - 1);
+@@ -130,6 +197,7 @@ export class CooccurrenceIndex {
+         const usedSource = new Set([...manual.flatMap(a => a[0]), ...suggestions.flatMap(a => a.source)]);
+         const usedTarget = new Set([...manual.flatMap(a => a[1]), ...suggestions.flatMap(a => a.target)]);
+         const norm = target.map(t => normalizeTarget(t.text));
++        const post = o.model === 'ibm1' ? this.posteriors(source.map(cooccurrenceKey), norm) : null;
+         const pairs: { i: number; j: number; score: number; known: boolean }[] = [];
+         source.forEach((token, i) => {
+             if (usedSource.has(i)) return;
+@@ -141,8 +209,9 @@ export class CooccurrenceIndex {
+             norm.forEach((word, j) => {
+                 if (!word || usedTarget.has(j)) return;
+                 const d = this.dice(key, word);
+-                if (d.dice < o.minDice || d.sourceVerses < o.minSourceVerses || d.together < o.minTogether) return;
+-                const score = d.dice * this.positionScore(i, j, source.length, target.length);
++                const value = post ? post[i][j] : d.dice;
++                if (value < o.minDice || d.sourceVerses < o.minSourceVerses || d.together < o.minTogether) return;
++                const score = value * this.positionScore(i, j, source.length, target.length);
+                 if (score >= minScore) pairs.push({ i, j, score, known });
+             });
+         });

@@ -390,6 +390,34 @@ Option B (IBM Model 1) was set aside because its table can't be added and subtra
 - Do this step only if Step 5 shows that better evidence for unseen pairs is worth having, but Dice is too noisy.
 - Drop it if it gains less than 0.5 over Step 5 held-out, or breaks a limit.
 
+**Step 6 results (2026-12-13): not adopted (user's decision).** The code is in `plans/step6-ibm1.patch` (against `dac46f1`); `src` is unchanged.
+
+- **What was built:**
+  - `CooccurrenceIndex` option `model: 'ibm1'`: IBM Model 1 trained by EM (`emIterations` 5) on the current book's text, aligned or not.
+  - It scores a pair by the chance, in the verse, that the target word belongs to the source word rather than to another source word of the verse or to none. That replaces Dice in the fallback.
+  - The lookup history wasn't used as a starting point.
+- **Precision by score band** (alone) is much better than Dice for words with history. At confidence 0.04–0.1, `coocKnown` links are right 63–89% of the time, giving +5360 net links, against about +1150 for Dice at its 0.6 gate.
+- **Gain** (all books, alone / with other books; cutoffs 0.4 for words without history and 0.5 for words with history; precision about the same):
+
+  | Run | Dice | Model 1 |
+  |---|---|---|
+  | Verse by verse | 29.0 / 29.4 | 29.5 / 29.8 |
+  | `EVAL_MANUAL=0.5` | 30.4 / 30.9 | 30.9 / 31.3 |
+
+  - Literal +0.4 to +0.7, meaning-based +0.3 to +0.4.
+  - Books: 51–57 better, 13–14 worse.
+  - 3 EM passes is weaker; 10 is no better than 5.
+  - Cutoffs 0.3–0.4 (without history) and 0.4–0.5 (with history) are about equal.
+- **Cost** (Node, largest books; `eval/results/limits-ibm1.json`):
+  - training 0.6–1.3 s when the book loads (Dice: 12–24 ms);
+  - heap +13 to +20 MB;
+  - slowest verse up to 16.6 ms (Dice: up to 7 ms).
+
+  At an estimated 4x slower in a browser, this breaks the 2 s build and 20 ms per verse limits.
+- **Decision:** the gain is about the plan's minimum of 0.5, and the cost breaks the limits.
+  - **If taken up again:** score each verse in one pass (the patch's `posteriors` loops source × target × source), train on number ids and typed arrays instead of text keys, and possibly train after the book opens.
+- Results: `eval/results/sequential-ibm1.json`, `sequential-manual0.5-ibm1.json`. `eval/__tests__/measureLimits.test.ts` now takes co-occurrence options (`EVAL_COOC`) and includes the time to train a model in `coocBuildMs`.
+
 ## Step 7: Limits, browser check and release
 
 This is item 4 of the rewrite plan's recommended order, and item 1 of its "not done" list.

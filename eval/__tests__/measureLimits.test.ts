@@ -5,7 +5,7 @@
  *   bookSavedMB      - one book's saved table (JSON), the largest; groupSavedMB - all the group's tables
  *   combineMs        - adding every book's saved table into the combined one (LookupSuggester.load + addCounts)
  *   heapMB           - heap held by the combined table and the largest book's co-occurrence index
- *   coocBuildMs      - building the co-occurrence index for the largest book
+ *   coocBuildMs      - building the co-occurrence index for the largest book (and training its model, if any)
  *   suggestMs        - suggesting each verse of the largest book with the combined table and the index:
  *                      mean, 95th percentile and slowest, which verse was slowest and its time when
  *                      suggested again (a much lower time means the process was paused, not the verse slow)
@@ -14,7 +14,7 @@
  *
  *   EVAL_LIMITS=1 node --expose-gc node_modules/.bin/jest eval/__tests__/measureLimits.test.ts --coverage=false
  *
- * Environment: EVAL_GROUPS (space-separated group names; default all), EVAL_OUT (default
+ * Environment: EVAL_COOC (co-occurrence options as JSON), EVAL_GROUPS (space-separated group names; default all), EVAL_OUT (default
  * eval/results/limits.json). Uses only functions that existed before the improvement plan (af676dd), so the
  * same file can measure that version for comparison.
  */
@@ -26,6 +26,8 @@ import { buildBookCounts } from '../../src/suggester/lookupStore';
 import { alignedVerses, listGroups, versesInOrder } from '../evalUtils';
 
 const env = process.env;
+/** co-occurrence options (EVAL_COOC as JSON), e.g. {"knownMinScore":0.5} */
+const coocOptions = env.EVAL_COOC ? JSON.parse(env.EVAL_COOC) : {};
 
 function heapMB(): number {
     if ((global as any).gc) (global as any).gc();
@@ -71,9 +73,13 @@ const round = (x: number, d = 1) => Math.round(x * 10 ** d) / 10 ** d;
 
             const book = versesInOrder(largest);
             start = performance.now();
-            const cooc = new CooccurrenceIndex();
+            const cooc = new CooccurrenceIndex(coocOptions);
             for (const v of book) cooc.addVerse(v.verse.source, v.verse.target);
-            const coocBuildMs = performance.now() - start;
+            let coocBuildMs = performance.now() - start;
+            // a model trained on first use (ibm1) is trained here, as part of building
+            start = performance.now();
+            cooc.extend(book[0].verse.source, book[0].verse.target, [], []);
+            coocBuildMs += performance.now() - start;
             const heap = heapMB() - heapBefore;
 
             const suggestOne = (v: typeof book[number]) => {
