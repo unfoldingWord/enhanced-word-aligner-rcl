@@ -141,7 +141,7 @@ export class CooccurrenceIndex {
             if (usedSource.has(p.i) || usedTarget.has(p.j)) continue;
             usedSource.add(p.i);
             usedTarget.add(p.j);
-            added.push({ source: [p.i], target: [p.j], confidence: p.score * o.confidenceScale });
+            added.push({ source: [p.i], target: [p.j], confidence: p.score * o.confidenceScale, kind: 'cooc' });
         }
         return [...suggestions, ...added];
     }

@@ -120,7 +120,7 @@ describe('LookupSuggester', () => {
         const ephraimite = src('אֶפְרָתִי', 'H0673', 'אֶפְרָתִי');
         const result = new LookupSuggester().suggest([son, zuph, ephraimite], tgt('the son of Zuph an Ephraimite'),
             [[[0], [1, 2]], [[1], [3]]]);
-        expect(result).toEqual([{ source: [2], target: [4, 5], confidence: 0.05 }]);
+        expect(result).toEqual([{ source: [2], target: [4, 5], confidence: 0.05, kind: 'gap' }]);
     });
 
     test('gap filling takes only target words next to each other', () => {

@@ -57,6 +57,57 @@ These are the rewrite plan's rules, plus two more.
 
 **Stop:** none. This step only measures.
 
+**Step 0 results (2026-12-13).** All runs below are at HEAD after `af676dd`, with `EVAL_COOC=1` for verse by verse.
+
+- **Baseline reproduced.** Verse by verse gives the same raw link counts as `sequential-lookup-gapfix.json` for all 59 books. Book holdout is 24.8, as before.
+  - New baseline files: `eval/results/sequential-v2.0.2-baseline.json`, `sequential-manual0.5-v2.0.2-baseline.json` and `bookHoldout-v2.0.2-baseline.json`. They also hold the literal/UST totals and the calibration tables.
+  - **Not done:** fresh miss shares from `eval/diagnoseLookup.test.ts`.
+- **Literal and meaning-based Bibles are now reported apart** (asked for 2026-12-13). UST is a meaning-based text: 3 English OT books, 1,666 of the 24,570 held-out test verses. It scores about a quarter of the literal Bibles' score, which pulled the mixed totals down 2–5 points. `isMeaningBased` and `MEANING_BASED_BIBLES` are in `eval/evalUtils.ts`. Results files now have `(literal)`, `(literal, not tuning)` and `(UST)` totals. See "Later: Suggestions for meaning-based texts".
+- **HEAD against `2266ef3`** (the user's best build). Both were run with HEAD's `eval/` in a worktree. The only suggester change between them is the gap filling fix.
+
+  | Run | Mixed totals: `2266ef3` → HEAD | Literal, not tuning: `2266ef3` → HEAD | UST: `2266ef3` → HEAD |
+  |---|---|---|---|
+  | Verse by verse, alone | 36.8 → 37.0 | 41.7 → 42.0 | 9.9 → 10.1 |
+  | Verse by verse, with other books | 34.4 → 34.6 | 38.8 → 39.1 | 12.2 → 12.4 |
+  | `EVAL_MANUAL=0.5`, alone | 38.3 → 38.5 | 43.0 → 43.3 | 12.3 → 12.5 |
+  | `EVAL_MANUAL=0.5`, with other books | 36.2 → 36.3 | 40.5 → 40.7 | 14.2 → 14.3 |
+  | Book holdout | 24.6 → 24.8 | 26.9 → 27.1 | 11.1 → 11.5 |
+
+  - Precision is up 0.5–0.7 points in each run.
+  - By book: 39 better and 5 worse alone, and 40 better and 3 worse with other books. No book changed by more than 0.8.
+  - HEAD is at least as good as `2266ef3` everywhere, so HEAD is now the baseline. Results: `eval/results/*-2266ef3.json`.
+- **In-app check:** fixed and confirmed in the app by the user (see above).
+- **Calibration report.**
+  - **How it works:** each suggestion now carries `kind` (`phrase`, `word`, `gap` or `cooc`) and `attached` (leftover target words added by `attachLeftovers`). These are optional fields in `TScoredAlignment`; the aligner ignores them, and suggestions are unchanged (raw counts equal the baseline).
+  - **Where:** verse-by-verse mode tallies every suggested link by kind and confidence band, under `calibration` in the results files.
+  - **Literal Bibles, not tuning, with other books** (precision, share of links):
+
+    | Kind | Precision | Links | Lowest band | Highest band |
+    |---|---|---|---|---|
+    | phrase | 89.8% | 145,951 | 78.0% at 0.04–0.06 | 96.7% at 0.8–1 |
+    | word | 83.6% | 44,534 | 73.1% at 0.02–0.04 | 92.8% at 0.2–0.3 |
+    | co-occurrence | 86.8% | 2,500 | 75.2% at 0.02–0.04 | 95.8% at 0.1–0.15 |
+    | gap | 59.8% | 20,713 | (always 0.05) | |
+    | attached leftover | 62.5% | 23,533 | 46.5% at 0.8–1 (101 links) | 65.8% at 0.2–0.3 |
+
+  - **UST, with other books:** attached leftovers are right 47.0% of the time (net −361 links; alone 42.0%, net −674). Gap filling is right 52.3% of the time, close to break-even. Word-level is right 59.5%, phrase lookup 78.9%.
+  - Alone, and with `EVAL_MANUAL=0.5`, the pattern is the same.
+- **What this means for the next steps (inferred from the tables):**
+  - In the literal Bibles, almost no band of any kind is right less than half the time. So the losses don't come from suggesting weak links, and raising a cutoff can't gain. Step 2 has to look the other way, at links now cut off.
+  - The co-occurrence fallback is right 75–96% of the time even at confidences of 0.02–0.1. Its reported confidence (score × 0.1) understates it badly next to the other kinds.
+  - An attached leftover word's confidence is its suggestion's confidence, not its own, so it tells little: its precision is flat at 59–66% across bands.
+- **Cutoff check (for Step 2; not adopted).** `minConfidence` lowered from 0.04, verse by verse. Results: `eval/results/sequential-minConfidence0.02.json` and `sequential-minConfidence0.json`.
+
+  | `minConfidence` | Literal, not tuning: alone / with others | Tuning books: alone / with others | UST: alone / with others |
+  |---|---|---|---|
+  | 0.04 (now) | 42.0 / 39.1 | 30.4 / 35.6 | 10.1 / 12.4 |
+  | 0.02 | 43.3 / 41.0 | 30.3 / 35.7 | 9.2 / 11.4 |
+  | 0 | 43.3 / 41.1 | 29.5 / 35.6 | 8.2 / 10.1 |
+
+  - At 0.02, 36 literal books are better and 9 worse alone, and 40 better and 4 worse with other books.
+  - **The catch:** the tuning books show no gain (−0.1 and +0.1), and UST loses about 1 point. The rules say to pick settings on the tuning books, so this can't be adopted as it stands.
+  - **Open question for Step 2:** why do the tuning books differ? They may be unrepresentative for this setting, or the gain may be noise in a few large books. Check per language group before deciding.
+
 ## Step 1: Re-measure gap filling
 
 This is item 2 of the rewrite plan's recommended order.
@@ -80,6 +131,13 @@ This is item 2 of the rewrite plan's recommended order.
 - This changes ordering in greedy assignment, so it can also move "lost" links either way.
 
 **Stop:** keep it if held-out verse-by-verse gains at least 0.3 with most groups better; otherwise keep only the calibration report.
+
+**Revised after Step 0 (2026-12-13):**
+- The calibration report shows almost no band under 50% in the literal Bibles. Dropping weak links will gain little there.
+- The gain has to come from:
+  - the candidates now cut off (lowering `minConfidence` to 0.02 gained 1.3–1.9 on held-out literal books, but not on the tuning books, and cost UST about 1 point);
+  - putting co-occurrence on the same scale as the other kinds, since its confidence understates it.
+- A cutoff per kind, from calibration, may let lower phrase and word links through without letting in the weak attached and gap links that hurt UST.
 
 ## Step 3: Word-order model learned per language group
 
@@ -172,6 +230,34 @@ This is item 4 of the rewrite plan's recommended order, and item 1 of its "not d
   - Update the rewrite plan's baseline pointer and `CLAUDE.md` (which names the baseline file).
   - Update the memory note on the regression baseline if the user picks a new best build.
   - If any UI text changes (for example showing calibrated confidence), add the locale keys to gateway-edit's `src/common/translation.json` too.
+
+## Later: Suggestions for meaning-based texts such as UST
+
+Asked for 2026-12-13, to explore after the steps above. Nothing here has been tried.
+
+**Where it stands** (Step 0 runs, 2026-12-13):
+
+| Run | Literal Bibles (not tuning) | UST |
+|---|---|---|
+| Verse by verse, alone | 42.0 | 10.1 |
+| Verse by verse, with other books | 39.1 | 12.4 |
+| Book holdout | 27.1 | 11.5 |
+
+- UST precision is 63–67%, against 83–87% for the literal Bibles.
+- Settings that help the literal Bibles can hurt UST. Lowering `minConfidence` from 0.04 to 0.02 raised the held-out literal books by 1.3–1.9 points and lowered UST by about 1. So from now on, every step reports UST apart from the literal Bibles (`MEANING_BASED_BIBLES` in `eval/evalUtils.ts`). A step is judged on the literal Bibles, and must not make UST worse.
+- **The test set is small:** 3 books (Joshua, Judges, 2 Samuel), one language (English), the OT only. Any finding about UST needs more meaning-based data before it is trusted. If other simplified texts have alignments (in other languages, or the NT), add them to `trainingData/` and to `MEANING_BASED_BIBLES`.
+
+**Measure first:**
+- Run the miss diagnostic (`eval/diagnoseLookup.test.ts`) on the UST books alone. Compare the kinds of misses, the size of answer groups (source words and target words per alignment), and how far target words are from the source word's relative position, against the literal Bibles.
+- Read the calibration table for UST: which kinds of suggestion are right less than half the time there.
+
+**Ideas to test (inferred, not checked):**
+1. **Settings each group learns for itself, not by hand per language.** For example, suggest a group's own aligned verses (each left out in turn), measure precision per kind and confidence band, and set the group's cutoff where its links stop being right more than half the time. This keeps the "same rule for every language" principle: the rule is the same, and only the data differs. It could also replace part of Step 2.
+2. **Larger phrase units.** Meaning-based alignments often link several source words to several target words. Check whether suggesting whole phrase-to-phrase blocks from the history (more `maxSourceGroup`, longer target spans) helps UST without hurting the literal Bibles. This only applies where the group's history shows large groups are common.
+3. **The literal Bible in the same language as extra evidence.** ULT and UST share the target language. A target word that ULT aligns to a source word may appear in UST's verse too. Measure first how often a UST answer link is also a known ULT pair. Using it would mean loading a second group's counts, which costs memory (see the Step 7 limits).
+4. **Fewer, surer suggestions.** For a group with low measured precision, suggest only the confident kinds (phrase lookup at high confidence, co-occurrence), and skip gap filling and leftover attachment there.
+
+**Accept a change only if** UST rises, the literal Bibles don't get worse, and it stays within the Step 7 limits.
 
 ## Order and rough size
 

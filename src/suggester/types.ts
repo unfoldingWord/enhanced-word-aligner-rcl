@@ -30,11 +30,21 @@ export interface TAlignedVerse {
     alignments: TIndexAlignment[];
 }
 
+/**
+ * how a suggestion was made: from a phrase seen in the history, from word-level counts, by filling a
+ * gap between other alignments, or by the co-occurrence fallback
+ */
+export type TSuggestionKind = 'phrase' | 'word' | 'gap' | 'cooc';
+
 /** one suggested alignment with its confidence (0..1) */
 export interface TScoredAlignment {
     source: number[];
     target: number[];
     confidence: number;
+    /** how it was made (for diagnostics; the aligner ignores it) */
+    kind?: TSuggestionKind;
+    /** target words added afterwards as leftovers next to it (attachLeftovers), a subset of target */
+    attached?: number[];
 }
 
 /** a suggestion engine; implementations must keep memory proportional to their statistics, not the verses */

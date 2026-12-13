@@ -99,6 +99,18 @@ export function splitProject(project: string, testFraction = 0.1, maxTest = 150)
  * The alignment-history group a project belongs to, as the app groups it: target language, Bible
  * (case-insensitive, since the projects spell some IDs both ways, e.g. ULT and ult) and testament.
  */
+/**
+ * Bibles whose text is a meaning-based translation, not a literal one: their alignments group words
+ * far more freely, so their scores are reported apart from the literal Bibles' (UST: unfoldingWord
+ * Simplified Text)
+ */
+export const MEANING_BASED_BIBLES = ['ust'];
+
+/** true when the project's Bible is a meaning-based translation (MEANING_BASED_BIBLES) */
+export function isMeaningBased(project: string): boolean {
+    return MEANING_BASED_BIBLES.includes((loadProject(project).resourceId || '').toLowerCase());
+}
+
 export function groupKey(project: string): string {
     const d = loadProject(project);
     return `${d.languageId}_${(d.resourceId || '').toLowerCase()}_${d.origLang === 'uhb' ? 'OT' : 'NT'}`;

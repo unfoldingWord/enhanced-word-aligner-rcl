@@ -13,6 +13,7 @@
 import {
     ISuggesterEngine,
     TAlignedVerse,
+    TSuggestionKind,
     TIndexAlignment,
     TScoredAlignment,
     TSourceToken,
@@ -136,6 +137,9 @@ interface TCandidate {
     rank?: number;
     /** source key the candidate was made from */
     key: string;
+    kind: TSuggestionKind;
+    /** target words added by attachLeftovers */
+    attached?: number[];
 }
 
 export class LookupSuggester implements ISuggesterEngine {
@@ -294,6 +298,8 @@ export class LookupSuggester implements ISuggesterEngine {
             source: c.source,
             target: [...c.target].sort((a, b) => a - b),
             confidence: c.score,
+            kind: c.kind,
+            ...(c.attached ? { attached: [...c.attached].sort((a, b) => a - b) } : {}),
         }));
     }
 
@@ -387,7 +393,7 @@ export class LookupSuggester implements ISuggesterEngine {
                         if (matches.length > 1 && matches.length === first.occurrences && ordinal + 1 !== first.occurrence) {
                             score *= o.occurrenceMismatch;
                         }
-                        candidates.push({ source: group, target: match, score, key });
+                        candidates.push({ source: group, target: match, score, key, kind: 'phrase' });
                     });
                 }
                 this.wordCandidates(key, denom, group, tokens, source.length, normTarget, usedTarget, candidates);
@@ -449,7 +455,7 @@ export class LookupSuggester implements ISuggesterEngine {
             if (tgt[tgt.length - 1] - tgt[0] + 1 !== tgt.length) continue; // only words next to each other
             src.forEach(i => usedSource.add(i));
             tgt.forEach(j => usedTarget.add(j));
-            chosen.push({ source: src, target: tgt, score: this.options.gapConfidence, key: '' });
+            chosen.push({ source: src, target: tgt, score: this.options.gapConfidence, key: '', kind: 'gap' });
         }
     }
 
@@ -474,6 +480,7 @@ export class LookupSuggester implements ISuggesterEngine {
                 }
                 if (best) {
                     best.target.push(j);
+                    (best.attached = best.attached || []).push(j);
                     usedTarget.add(j);
                     owner.set(j, best);
                     changed = true;
@@ -526,11 +533,11 @@ export class LookupSuggester implements ISuggesterEngine {
             const mean = span.reduce((a, k) => a + extendProbs[k], 0) / span.length;
             const score = Math.min(1, pAligned) * mean * o.wordModelWeight
                 * this.positionScore(group, span, nSource, normTarget.length);
-            candidates.push({ source: group, target: span, score, key });
+            candidates.push({ source: group, target: span, score, key, kind: 'word' });
             if (span.length > 1) { // the anchor word alone is also a candidate
                 const single = Math.min(1, pAligned) * probs[j] * o.wordModelWeight
                     * this.positionScore(group, [j], nSource, normTarget.length);
-                candidates.push({ source: group, target: [j], score: single, key });
+                candidates.push({ source: group, target: [j], score: single, key, kind: 'word' });
             }
         }
     }
