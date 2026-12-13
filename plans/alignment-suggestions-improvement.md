@@ -194,3 +194,4 @@ Steps 2 and 3 depend on Step 0's calibration report. Step 5 depends on Step 2. S
 2. **Does gateway-edit pass new USFM to the hook after each saved verse?** If you know, Step 0's in-app check can be skipped.
 3. **Calibrated confidence:** if Step 2 makes confidence a real chance of being right, do you want the aligner to show it (for example, dim suggestions under 70%)? That would be a change in `word-aligner-rcl` and is outside this plan unless you want it.
 4. **Is `2266ef3` still the build to beat,** or has testing of 2.0.2-beta.0 (which has the gap filling fix) replaced it?
+  - answer: no, improve upon current build
