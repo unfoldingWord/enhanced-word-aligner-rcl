@@ -435,6 +435,48 @@
       "sourceOrderFile": 0,
       "targetOrderFile": 0
     },
+    "fa_gst_1ti_book": {
+      "languageId": "fa",
+      "resourceId": "gst",
+      "bookId": "1ti",
+      "origLang": "ugnt",
+      "origBible": "v0.34_unfoldingWord",
+      "verses": 113,
+      "alignedVerses": 113,
+      "alignments": 1137,
+      "sourceWords": 1593,
+      "targetWords": 4330,
+      "sourceOrderFile": 0,
+      "targetOrderFile": 0
+    },
+    "fa_gst_2ti_book": {
+      "languageId": "fa",
+      "resourceId": "gst",
+      "bookId": "2ti",
+      "origLang": "ugnt",
+      "origBible": "v0.34_unfoldingWord",
+      "verses": 83,
+      "alignedVerses": 83,
+      "alignments": 852,
+      "sourceWords": 1235,
+      "targetWords": 3198,
+      "sourceOrderFile": 0,
+      "targetOrderFile": 0
+    },
+    "fa_gst_jas_book": {
+      "languageId": "fa",
+      "resourceId": "gst",
+      "bookId": "jas",
+      "origLang": "ugnt",
+      "origBible": "v0.34_unfoldingWord",
+      "verses": 108,
+      "alignedVerses": 108,
+      "alignments": 1111,
+      "sourceWords": 1741,
+      "targetWords": 4317,
+      "sourceOrderFile": 0,
+      "targetOrderFile": 0
+    },
     "gu_glt_1co_book": {
       "languageId": "gu",
       "resourceId": "glt",
@@ -997,12 +1039,12 @@
     }
   },
   "totals": {
-    "projects": 71,
-    "verses": 37151,
-    "alignedVerses": 36930,
-    "alignments": 443938,
-    "sourceWords": 564771,
-    "targetWords": 814005,
+    "projects": 74,
+    "verses": 37455,
+    "alignedVerses": 37234,
+    "alignments": 447038,
+    "sourceWords": 569340,
+    "targetWords": 825850,
     "sourceOrderFile": 108,
     "targetOrderFile": 9
   }

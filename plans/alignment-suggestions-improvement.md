@@ -466,7 +466,8 @@ Asked for 2026-12-13, to explore after the steps above. The first part, a switch
   - English UST: 1 Samuel, Matthew and Romans; Joshua replaced by its updated content (646 complete verses instead of 452).
   - Spanish GST: 3 John, Jonah, Ruth and Titus.
   - Hindi GST: 1 Corinthians, Esther, Ezra, Matthew and Nehemiah.
-  - `trainingData/` now has 71 books. 15 are meaning-based, in 4 Bibles: English UST, Spanish GST, Hindi GST and Tamil `irv`.
+  - Persian GST: 1 Timothy, 2 Timothy and James (added after the fix below; it doesn't change their results).
+  - `trainingData/` now has 74 books. 18 are meaning-based, in 5 Bibles: English UST, Spanish GST, Hindi GST, Persian GST and Tamil `irv`.
   - The older UST books say `UST` and the new ones `ust`. Grouping ignores case.
   - `spreadsheets/training-data.xlsx` hasn't been rebuilt (needs `openpyxl`).
 - **Fix:** `MEANING_BASED_LOOKUP_OPTIONS.kindCutoffs` is now `{ phrase: 0.02, word: 0.08 }`.
@@ -482,13 +483,14 @@ Asked for 2026-12-13, to explore after the steps above. The first part, a switch
     | All meaning-based | 8.4 / 9.0 | 10.0 / 10.5 | 10.1 / 10.7 |
 
     With `EVAL_MANUAL=0.5` the pattern is the same. Literal Bibles are unchanged.
-- **New baseline:** `eval/results/*-71books-baseline.json` (with `EVAL_MEANING_PRESET=1`). The settings-off run is `sequential-71books-meaningOff.json`.
+- **New baseline:** `eval/results/*-74books-baseline.json` (with `EVAL_MEANING_PRESET=1`). The settings-off run is `sequential-74books-meaningOff.json`. The `*-71books-baseline.json` files are the same run without Persian GST.
   - Totals over all books aren't comparable with earlier baselines, because many more test verses are now meaning-based.
-  - Verse by verse: literal (not tuning) 43.9 / 44.2, meaning-based 10.1 / 10.7. Book holdout: literal 30.0, meaning-based 4.0.
+  - Verse by verse: literal (not tuning) 43.9 / 44.2, meaning-based 9.5 / 10.2 (10.1 / 10.7 without Persian GST). Book holdout: literal 30.0, meaning-based 3.5.
 - **Findings for later work:**
   - The meaning-based settings help Hindi GST most (+2.3 / +2.8, precision about 55% → 64%).
   - Hindi GST scores lower with its group's other books than alone (1 Corinthians 5.6 → 3.3).
   - In the book holdout, Hindi GST scores about 0 (1 Corinthians 0.5, Esther −0.4). Spanish GST is skipped, because no book has 100 usable verses.
+  - Persian GST scores about 0 (alone / with other books: 1 Timothy 2.0 / 3.2, 2 Timothy 1.6 / 3.8, James −0.4 / 0.4; book holdout James 0.9). Precision is 54–58%, against 85% for Persian GLT. The meaning-based settings help a little (0.4 / 1.4 → 0.9 / 2.2).
 
 **Where it stands** (Step 0 runs, 2026-12-13):
 
