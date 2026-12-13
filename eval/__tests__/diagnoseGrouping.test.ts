@@ -17,6 +17,9 @@
  *   neighbor - (from the answer, so not usable as a gate) whether S's targets equal the answer's targets
  *              for i+1: exact, partial, wrong
  * Only rate and conf are known when suggesting; neighbor shows what a perfect gate would gain.
+ * Merges are also tallied (merge|style|...): when word i has its own suggestion, making it and the next
+ * word's suggestion one alignment adds every source × target pair between them; by style (literal or
+ * meaning), rate, and how far apart their target words are (touching, gap<=2 words between, apart).
  *
  *   EVAL_SUGGESTERS=1 EVAL_MEANING_PRESET=1 node node_modules/.bin/jest eval/__tests__/diagnoseGrouping.test.ts --coverage=false
  *
@@ -90,7 +93,8 @@ function tally(t: TTallies, bucket: string, add: { right: number; wrong: number 
 }
 
 /** tries every join in one verse and tallies it under each bucket combination used in the report */
-function scoreJoins(t: TTallies, verse: TAlignedVerse, suggestions: TScoredAlignment[], rates: GroupingRates) {
+function scoreJoins(t: TTallies, verse: TAlignedVerse, suggestions: TScoredAlignment[], rates: GroupingRates,
+    style: string) {
     const answer = new Set(verse.alignments.flatMap(([s, tg]) => s.flatMap(i => tg.map(j => `${i}-${j}`))));
     const answerTargets = new Map<number, string>();
     verse.alignments.forEach(([s, tg]) => s.forEach(i => answerTargets.set(i, [...tg].sort((a, b) => a - b).join(','))));
@@ -105,6 +109,19 @@ function scoreJoins(t: TTallies, verse: TAlignedVerse, suggestions: TScoredAlign
         const s = suggestionOf.get(i + 1);
         if (!s || s.source.includes(i)) continue;
         const own = suggestionOf.get(i);
+        if (own) {
+            // merge: i's suggestion and the next word's become one alignment (all sources × all targets)
+            let right = 0, wrong = 0;
+            for (const a of own.source) for (const j of s.target) answer.has(`${a}-${j}`) ? right++ : wrong++;
+            for (const b of s.source) for (const j of own.target) answer.has(`${b}-${j}`) ? right++ : wrong++;
+            const lo = Math.max(...own.target) < Math.min(...s.target)
+                ? Math.min(...s.target) - Math.max(...own.target)
+                : Math.min(...own.target) - Math.max(...s.target);
+            const gap = lo === 1 ? 'touching' : lo > 1 && lo <= 3 ? 'gap<=2' : 'apart';
+            const rate = rates.bucket(GroupingRates.key(verse, i));
+            tally(t, `merge|${style}|rate ${rate}|${gap}`, { right, wrong }, { right: 0, wrong: 0 });
+            tally(t, `merge|${style}|${gap}`, { right, wrong }, { right: 0, wrong: 0 });
+        }
         const add = count(i, s.target);
         const rem = own ? count(i, own.target) : { right: 0, wrong: 0 };
         const strong = (verse.source[i].strong || '').split(':').pop();
@@ -135,7 +152,7 @@ function walkBook(project: string, others: TRefVerse[], t: TTallies) {
         if (isUsableTestVerse(v.verse)) {
             let suggestions = engine.suggest(v.verse.source, v.verse.target, []);
             suggestions = cooc.extend(v.verse.source, v.verse.target, suggestions, [], tok => !engine.hasHistory(tok));
-            scoreJoins(t, v.verse, suggestions, rates);
+            scoreJoins(t, v.verse, suggestions, rates, isMeaningBased(project) ? 'meaning' : 'literal');
         }
         if (v.verse.alignments.length) {
             engine.addVerse(v.verse);

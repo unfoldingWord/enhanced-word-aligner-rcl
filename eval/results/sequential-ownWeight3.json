@@ -1,0 +1,7351 @@
+{
+  "started": "2026-12-13T20:52:18.833Z",
+  "mode": "sequential",
+  "engines": [
+    "lookup"
+  ],
+  "maxTest": 150,
+  "lookupOptions": {},
+  "meaningPreset": true,
+  "totals": {
+    "withOthers": {
+      "verses": 28942,
+      "matchScore": 249648,
+      "matchScorePct": 29.5,
+      "precision": 80.4,
+      "recall": 39.1,
+      "f1": 52.6,
+      "wordExact": 44.1,
+      "coverage": 70.1,
+      "suggestedCorrect": 60.7
+    },
+    "withOthers @0-9": {
+      "verses": 635,
+      "matchScore": 4150,
+      "matchScorePct": 20.2,
+      "precision": 76.7,
+      "recall": 28.9,
+      "f1": 42,
+      "wordExact": 35,
+      "coverage": 61.1,
+      "suggestedCorrect": 55.5
+    },
+    "withOthers @10-49": {
+      "verses": 2384,
+      "matchScore": 17906,
+      "matchScorePct": 23,
+      "precision": 77.6,
+      "recall": 32.3,
+      "f1": 45.6,
+      "wordExact": 37,
+      "coverage": 65.4,
+      "suggestedCorrect": 55.1
+    },
+    "withOthers @50-99": {
+      "verses": 2371,
+      "matchScore": 18204,
+      "matchScorePct": 21.6,
+      "precision": 77.8,
+      "recall": 30.3,
+      "f1": 43.6,
+      "wordExact": 38,
+      "coverage": 66.2,
+      "suggestedCorrect": 55.6
+    },
+    "withOthers @100-249": {
+      "verses": 5513,
+      "matchScore": 45788,
+      "matchScorePct": 24,
+      "precision": 77.9,
+      "recall": 33.5,
+      "f1": 46.9,
+      "wordExact": 38.6,
+      "coverage": 66.9,
+      "suggestedCorrect": 55.4
+    },
+    "withOthers @250+": {
+      "verses": 18039,
+      "matchScore": 163600,
+      "matchScorePct": 34.7,
+      "precision": 82,
+      "recall": 44.4,
+      "f1": 57.6,
+      "wordExact": 48.2,
+      "coverage": 72.8,
+      "suggestedCorrect": 63.9
+    },
+    "withOthers (not tuning)": {
+      "verses": 28210,
+      "matchScore": 240750,
+      "matchScorePct": 29.3,
+      "precision": 80.3,
+      "recall": 38.8,
+      "f1": 52.3,
+      "wordExact": 44.1,
+      "coverage": 69.9,
+      "suggestedCorrect": 60.9
+    },
+    "withOthers (not tuning) @0-9": {
+      "verses": 593,
+      "matchScore": 3749,
+      "matchScorePct": 19.3,
+      "precision": 76.4,
+      "recall": 28,
+      "f1": 41,
+      "wordExact": 34.6,
+      "coverage": 60,
+      "suggestedCorrect": 55.8
+    },
+    "withOthers (not tuning) @10-49": {
+      "verses": 2226,
+      "matchScore": 15901,
+      "matchScorePct": 21.8,
+      "precision": 77,
+      "recall": 31.1,
+      "f1": 44.3,
+      "wordExact": 36.4,
+      "coverage": 64.2,
+      "suggestedCorrect": 55.1
+    },
+    "withOthers (not tuning) @50-99": {
+      "verses": 2176,
+      "matchScore": 15815,
+      "matchScorePct": 20.3,
+      "precision": 77.3,
+      "recall": 28.8,
+      "f1": 42,
+      "wordExact": 37.3,
+      "coverage": 65,
+      "suggestedCorrect": 55.5
+    },
+    "withOthers (not tuning) @100-249": {
+      "verses": 5235,
+      "matchScore": 42174,
+      "matchScorePct": 23.3,
+      "precision": 77.5,
+      "recall": 32.8,
+      "f1": 46.1,
+      "wordExact": 38.4,
+      "coverage": 66.3,
+      "suggestedCorrect": 55.7
+    },
+    "withOthers (not tuning) @250+": {
+      "verses": 17980,
+      "matchScore": 163111,
+      "matchScorePct": 34.7,
+      "precision": 82,
+      "recall": 44.5,
+      "f1": 57.7,
+      "wordExact": 48.3,
+      "coverage": 72.8,
+      "suggestedCorrect": 64
+    },
+    "withOthers (literal)": {
+      "verses": 21807,
+      "matchScore": 210355,
+      "matchScorePct": 44.6,
+      "precision": 84.6,
+      "recall": 54.5,
+      "f1": 66.3,
+      "wordExact": 51.4,
+      "coverage": 72.4,
+      "suggestedCorrect": 69.1
+    },
+    "withOthers (literal) @0-9": {
+      "verses": 454,
+      "matchScore": 3486,
+      "matchScorePct": 32.5,
+      "precision": 81,
+      "recall": 42.5,
+      "f1": 55.7,
+      "wordExact": 41.2,
+      "coverage": 63,
+      "suggestedCorrect": 63.8
+    },
+    "withOthers (literal) @10-49": {
+      "verses": 1712,
+      "matchScore": 15189,
+      "matchScorePct": 37.3,
+      "precision": 82.2,
+      "recall": 47.6,
+      "f1": 60.3,
+      "wordExact": 44.4,
+      "coverage": 68,
+      "suggestedCorrect": 63.7
+    },
+    "withOthers (literal) @50-99": {
+      "verses": 1675,
+      "matchScore": 15220,
+      "matchScorePct": 38.5,
+      "precision": 82.7,
+      "recall": 48.6,
+      "f1": 61.2,
+      "wordExact": 46.2,
+      "coverage": 68.8,
+      "suggestedCorrect": 65.5
+    },
+    "withOthers (literal) @100-249": {
+      "verses": 3908,
+      "matchScore": 37413,
+      "matchScorePct": 38.6,
+      "precision": 82.7,
+      "recall": 48.8,
+      "f1": 61.4,
+      "wordExact": 45.9,
+      "coverage": 68.7,
+      "suggestedCorrect": 64.8
+    },
+    "withOthers (literal) @250+": {
+      "verses": 14058,
+      "matchScore": 139047,
+      "matchScorePct": 49,
+      "precision": 85.8,
+      "recall": 58.6,
+      "f1": 69.6,
+      "wordExact": 55.1,
+      "coverage": 75,
+      "suggestedCorrect": 71.6
+    },
+    "withOthers (literal, not tuning)": {
+      "verses": 21099,
+      "matchScore": 201514,
+      "matchScorePct": 45,
+      "precision": 84.7,
+      "recall": 54.9,
+      "f1": 66.6,
+      "wordExact": 51.7,
+      "coverage": 72.1,
+      "suggestedCorrect": 69.8
+    },
+    "withOthers (literal, not tuning) @0-9": {
+      "verses": 414,
+      "matchScore": 3088,
+      "matchScorePct": 32.4,
+      "precision": 81.1,
+      "recall": 42.2,
+      "f1": 55.5,
+      "wordExact": 41.2,
+      "coverage": 61.5,
+      "suggestedCorrect": 65.2
+    },
+    "withOthers (literal, not tuning) @10-49": {
+      "verses": 1555,
+      "matchScore": 13186,
+      "matchScorePct": 37,
+      "precision": 82.1,
+      "recall": 47.4,
+      "f1": 60.1,
+      "wordExact": 44.3,
+      "coverage": 66.6,
+      "suggestedCorrect": 64.8
+    },
+    "withOthers (literal, not tuning) @50-99": {
+      "verses": 1482,
+      "matchScore": 12835,
+      "matchScorePct": 38.6,
+      "precision": 82.8,
+      "recall": 48.7,
+      "f1": 61.3,
+      "wordExact": 46.4,
+      "coverage": 67.2,
+      "suggestedCorrect": 67.1
+    },
+    "withOthers (literal, not tuning) @100-249": {
+      "verses": 3643,
+      "matchScore": 33823,
+      "matchScorePct": 38.6,
+      "precision": 82.6,
+      "recall": 48.9,
+      "f1": 61.4,
+      "wordExact": 46.3,
+      "coverage": 67.8,
+      "suggestedCorrect": 66
+    },
+    "withOthers (literal, not tuning) @250+": {
+      "verses": 14005,
+      "matchScore": 138582,
+      "matchScorePct": 49.1,
+      "precision": 85.9,
+      "recall": 58.8,
+      "f1": 69.8,
+      "wordExact": 55.2,
+      "coverage": 75,
+      "suggestedCorrect": 71.7
+    },
+    "withOthers (meaning)": {
+      "verses": 7135,
+      "matchScore": 39293,
+      "matchScorePct": 10.5,
+      "precision": 68.4,
+      "recall": 19.6,
+      "f1": 30.5,
+      "wordExact": 23.9,
+      "coverage": 63.8,
+      "suggestedCorrect": 34.3
+    },
+    "withOthers (meaning) @0-9": {
+      "verses": 181,
+      "matchScore": 664,
+      "matchScorePct": 6.7,
+      "precision": 65.5,
+      "recall": 14.2,
+      "f1": 23.3,
+      "wordExact": 19.4,
+      "coverage": 56.2,
+      "suggestedCorrect": 32.2
+    },
+    "withOthers (meaning) @10-49": {
+      "verses": 672,
+      "matchScore": 2717,
+      "matchScorePct": 7.3,
+      "precision": 65.3,
+      "recall": 15.6,
+      "f1": 25.2,
+      "wordExact": 17.9,
+      "coverage": 58.5,
+      "suggestedCorrect": 29.1
+    },
+    "withOthers (meaning) @50-99": {
+      "verses": 696,
+      "matchScore": 2984,
+      "matchScorePct": 6.7,
+      "precision": 65.8,
+      "recall": 13.9,
+      "f1": 23,
+      "wordExact": 18.6,
+      "coverage": 60.2,
+      "suggestedCorrect": 28.7
+    },
+    "withOthers (meaning) @100-249": {
+      "verses": 1605,
+      "matchScore": 8375,
+      "matchScorePct": 8.9,
+      "precision": 66.9,
+      "recall": 17.7,
+      "f1": 28,
+      "wordExact": 21.4,
+      "coverage": 62.9,
+      "suggestedCorrect": 31.5
+    },
+    "withOthers (meaning) @250+": {
+      "verses": 3981,
+      "matchScore": 24553,
+      "matchScorePct": 13.1,
+      "precision": 69.9,
+      "recall": 23,
+      "f1": 34.6,
+      "wordExact": 27.1,
+      "coverage": 66,
+      "suggestedCorrect": 37.1
+    }
+  },
+  "scenarios": [
+    "withOthers"
+  ],
+  "manualShare": 0,
+  "tuningProjects": [
+    "en_ult_gal_book",
+    "hi_glt_heb_book",
+    "ta_irv_heb_book",
+    "es-419_glt_est_book",
+    "ne_glt_rut_book",
+    "fa_glt_jas_book"
+  ],
+  "coocOptions": {},
+  "projects": {
+    "ar_avd_heb_book": {
+      "group": "ar_avd_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1197,
+        "otherBooksSeconds": 0.194,
+        "coocSeconds": 0.006,
+        "coocHeapMB": 0.8,
+        "coocVerses": 301,
+        "alignedVerses": 301,
+        "suggestMsPerVerse": 2.9,
+        "addMsPerVerse": 0.3,
+        "serializedMB": 3.8,
+        "verses": 293,
+        "matchScore": 2194,
+        "matchScorePct": 38.6,
+        "precision": 89.6,
+        "recall": 43.7,
+        "f1": 58.7,
+        "wordExact": 43.2,
+        "coverage": 52.3,
+        "suggestedCorrect": 82.5,
+        "raw": {
+          "verses": 293,
+          "goldLinks": 5686,
+          "predLinks": 2770,
+          "correctLinks": 2482,
+          "sourceWords": 4818,
+          "sourceExact": 2079,
+          "sourceSuggested": 2518,
+          "sourceSuggestedCorrect": 2077
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 74,
+            "matchScorePct": 34.6,
+            "precision": 84.3,
+            "recall": 42.5,
+            "f1": 56.5,
+            "wordExact": 38,
+            "coverage": 50,
+            "suggestedCorrect": 76
+          },
+          "10-49": {
+            "verses": 39,
+            "matchScore": 281,
+            "matchScorePct": 37.3,
+            "precision": 88.3,
+            "recall": 43,
+            "f1": 57.8,
+            "wordExact": 42.9,
+            "coverage": 52.9,
+            "suggestedCorrect": 80.5
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 379,
+            "matchScorePct": 37.3,
+            "precision": 91.8,
+            "recall": 40.9,
+            "f1": 56.6,
+            "wordExact": 42,
+            "coverage": 49.1,
+            "suggestedCorrect": 85.6
+          },
+          "100-249": {
+            "verses": 145,
+            "matchScore": 1135,
+            "matchScorePct": 40.1,
+            "precision": 89.2,
+            "recall": 45.6,
+            "f1": 60.3,
+            "wordExact": 44.9,
+            "coverage": 55,
+            "suggestedCorrect": 81.6
+          },
+          "250+": {
+            "verses": 49,
+            "matchScore": 325,
+            "matchScorePct": 37.2,
+            "precision": 91.1,
+            "recall": 41.2,
+            "f1": 56.7,
+            "wordExact": 40.6,
+            "coverage": 47.5,
+            "suggestedCorrect": 85.4
+          }
+        }
+      }
+    },
+    "ar_avd_jer_book": {
+      "group": "ar_avd_OT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 2524,
+        "otherBooksSeconds": 0.214,
+        "coocSeconds": 0.036,
+        "coocHeapMB": 2.4,
+        "coocVerses": 1365,
+        "alignedVerses": 1364,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.34,
+        "serializedMB": 5.9,
+        "verses": 1364,
+        "matchScore": 16975,
+        "matchScorePct": 68.7,
+        "precision": 95.8,
+        "recall": 71.9,
+        "f1": 82.1,
+        "wordExact": 69.9,
+        "coverage": 76.6,
+        "suggestedCorrect": 91.3,
+        "raw": {
+          "verses": 1364,
+          "goldLinks": 24708,
+          "predLinks": 18551,
+          "correctLinks": 17763,
+          "sourceWords": 21836,
+          "sourceExact": 15271,
+          "sourceSuggested": 16728,
+          "sourceSuggestedCorrect": 15266
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 108,
+            "matchScorePct": 74,
+            "precision": 96.6,
+            "recall": 76.7,
+            "f1": 85.5,
+            "wordExact": 71.3,
+            "coverage": 81.4,
+            "suggestedCorrect": 87.6
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 397,
+            "matchScorePct": 62,
+            "precision": 93.6,
+            "recall": 66.6,
+            "f1": 77.8,
+            "wordExact": 63,
+            "coverage": 70.5,
+            "suggestedCorrect": 89.4
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 549,
+            "matchScorePct": 64.3,
+            "precision": 95.2,
+            "recall": 67.7,
+            "f1": 79.1,
+            "wordExact": 63.9,
+            "coverage": 72,
+            "suggestedCorrect": 88.7
+          },
+          "100-249": {
+            "verses": 150,
+            "matchScore": 1474,
+            "matchScorePct": 59.8,
+            "precision": 94.4,
+            "recall": 63.6,
+            "f1": 76,
+            "wordExact": 61.5,
+            "coverage": 68.7,
+            "suggestedCorrect": 89.5
+          },
+          "250+": {
+            "verses": 1114,
+            "matchScore": 14447,
+            "matchScorePct": 70.1,
+            "precision": 96,
+            "recall": 73.2,
+            "f1": 83.1,
+            "wordExact": 71.4,
+            "coverage": 77.9,
+            "suggestedCorrect": 91.6
+          }
+        }
+      }
+    },
+    "ar_avd_luk_book": {
+      "group": "ar_avd_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 347,
+        "otherBooksSeconds": 0.048,
+        "coocSeconds": 0.019,
+        "coocHeapMB": 1.9,
+        "coocVerses": 1151,
+        "alignedVerses": 1151,
+        "suggestMsPerVerse": 2.1,
+        "addMsPerVerse": 0.3,
+        "serializedMB": 3.8,
+        "verses": 1117,
+        "matchScore": 8736,
+        "matchScorePct": 40.3,
+        "precision": 90.9,
+        "recall": 44.8,
+        "f1": 60,
+        "wordExact": 44.4,
+        "coverage": 52.1,
+        "suggestedCorrect": 85.2,
+        "raw": {
+          "verses": 1117,
+          "goldLinks": 21666,
+          "predLinks": 10682,
+          "correctLinks": 9709,
+          "sourceWords": 18990,
+          "sourceExact": 8438,
+          "sourceSuggested": 9894,
+          "sourceSuggestedCorrect": 8429
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 59,
+            "matchScorePct": 35.5,
+            "precision": 92.8,
+            "recall": 38.6,
+            "f1": 54.5,
+            "wordExact": 41.1,
+            "coverage": 45.2,
+            "suggestedCorrect": 90.9
+          },
+          "10-49": {
+            "verses": 39,
+            "matchScore": 246,
+            "matchScorePct": 35.5,
+            "precision": 92.7,
+            "recall": 38.5,
+            "f1": 54.4,
+            "wordExact": 38.2,
+            "coverage": 42.7,
+            "suggestedCorrect": 89.5
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 278,
+            "matchScorePct": 36.7,
+            "precision": 93.4,
+            "recall": 39.4,
+            "f1": 55.4,
+            "wordExact": 38.8,
+            "coverage": 43.5,
+            "suggestedCorrect": 89.1
+          },
+          "100-249": {
+            "verses": 147,
+            "matchScore": 1086,
+            "matchScorePct": 37.4,
+            "precision": 90.9,
+            "recall": 41.6,
+            "f1": 57.1,
+            "wordExact": 42.8,
+            "coverage": 49.6,
+            "suggestedCorrect": 86.1
+          },
+          "250+": {
+            "verses": 871,
+            "matchScore": 7067,
+            "matchScorePct": 41.2,
+            "precision": 90.7,
+            "recall": 45.9,
+            "f1": 61,
+            "wordExact": 45.3,
+            "coverage": 53.4,
+            "suggestedCorrect": 84.7
+          }
+        }
+      }
+    },
+    "ar_avd_psa_book": {
+      "group": "ar_avd_OT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1364,
+        "otherBooksSeconds": 0.202,
+        "coocSeconds": 0.029,
+        "coocHeapMB": 2.6,
+        "coocVerses": 2526,
+        "alignedVerses": 2524,
+        "suggestMsPerVerse": 0.3,
+        "addMsPerVerse": 0.18,
+        "serializedMB": 5.9,
+        "verses": 2463,
+        "matchScore": 15009,
+        "matchScorePct": 66.9,
+        "precision": 96.6,
+        "recall": 69.4,
+        "f1": 80.8,
+        "wordExact": 67,
+        "coverage": 73,
+        "suggestedCorrect": 91.6,
+        "raw": {
+          "verses": 2463,
+          "goldLinks": 22433,
+          "predLinks": 16115,
+          "correctLinks": 15562,
+          "sourceWords": 19136,
+          "sourceExact": 12814,
+          "sourceSuggested": 13973,
+          "sourceSuggestedCorrect": 12806
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 63,
+            "matchScorePct": 58.3,
+            "precision": 93.2,
+            "recall": 63,
+            "f1": 75.2,
+            "wordExact": 60,
+            "coverage": 69.5,
+            "suggestedCorrect": 86.4
+          },
+          "10-49": {
+            "verses": 39,
+            "matchScore": 219,
+            "matchScorePct": 56.6,
+            "precision": 97.8,
+            "recall": 57.9,
+            "f1": 72.7,
+            "wordExact": 56.3,
+            "coverage": 60.9,
+            "suggestedCorrect": 92.3
+          },
+          "50-99": {
+            "verses": 49,
+            "matchScore": 258,
+            "matchScorePct": 58.5,
+            "precision": 96.4,
+            "recall": 60.8,
+            "f1": 74.6,
+            "wordExact": 57.6,
+            "coverage": 64.3,
+            "suggestedCorrect": 89.6
+          },
+          "100-249": {
+            "verses": 145,
+            "matchScore": 795,
+            "matchScorePct": 54.7,
+            "precision": 94.7,
+            "recall": 57.9,
+            "f1": 71.9,
+            "wordExact": 54.8,
+            "coverage": 62.6,
+            "suggestedCorrect": 87.5
+          },
+          "250+": {
+            "verses": 2220,
+            "matchScore": 13674,
+            "matchScorePct": 68.2,
+            "precision": 96.7,
+            "recall": 70.6,
+            "f1": 81.6,
+            "wordExact": 68.3,
+            "coverage": 74.2,
+            "suggestedCorrect": 92
+          }
+        }
+      }
+    },
+    "ar_avd_tit_book": {
+      "group": "ar_avd_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1452,
+        "otherBooksSeconds": 0.183,
+        "coocSeconds": 0.001,
+        "coocHeapMB": 0,
+        "coocVerses": 46,
+        "alignedVerses": 46,
+        "suggestMsPerVerse": 2.9,
+        "addMsPerVerse": 0.3,
+        "serializedMB": 3.8,
+        "verses": 45,
+        "matchScore": 254,
+        "matchScorePct": 34,
+        "precision": 90.2,
+        "recall": 38.1,
+        "f1": 53.6,
+        "wordExact": 36.4,
+        "coverage": 44.2,
+        "suggestedCorrect": 82.4,
+        "raw": {
+          "verses": 45,
+          "goldLinks": 748,
+          "predLinks": 316,
+          "correctLinks": 285,
+          "sourceWords": 642,
+          "sourceExact": 234,
+          "sourceSuggested": 284,
+          "sourceSuggestedCorrect": 234
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 66,
+            "matchScorePct": 35.1,
+            "precision": 85.1,
+            "recall": 42.6,
+            "f1": 56.8,
+            "wordExact": 42.5,
+            "coverage": 51.9,
+            "suggestedCorrect": 81.9
+          },
+          "10-49": {
+            "verses": 35,
+            "matchScore": 188,
+            "matchScorePct": 33.6,
+            "precision": 92.3,
+            "recall": 36.6,
+            "f1": 52.4,
+            "wordExact": 34.4,
+            "coverage": 41.7,
+            "suggestedCorrect": 82.6
+          }
+        }
+      }
+    },
+    "bn_glt_2co_book": {
+      "group": "bn_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1347,
+        "otherBooksSeconds": 0.14,
+        "coocSeconds": 0.005,
+        "coocHeapMB": 0.5,
+        "coocVerses": 256,
+        "alignedVerses": 256,
+        "suggestMsPerVerse": 2.6,
+        "addMsPerVerse": 0.36,
+        "serializedMB": 4.1,
+        "verses": 256,
+        "matchScore": 1976,
+        "matchScorePct": 26.7,
+        "precision": 78.7,
+        "recall": 36.5,
+        "f1": 49.9,
+        "wordExact": 39.6,
+        "coverage": 65.6,
+        "suggestedCorrect": 60.2,
+        "raw": {
+          "verses": 256,
+          "goldLinks": 7413,
+          "predLinks": 3440,
+          "correctLinks": 2708,
+          "sourceWords": 4472,
+          "sourceExact": 1770,
+          "sourceSuggested": 2933,
+          "sourceSuggestedCorrect": 1766
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 86,
+            "matchScorePct": 24.5,
+            "precision": 77.9,
+            "recall": 34.2,
+            "f1": 47.5,
+            "wordExact": 35.8,
+            "coverage": 64.2,
+            "suggestedCorrect": 55.9
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 298,
+            "matchScorePct": 26.7,
+            "precision": 76,
+            "recall": 38.9,
+            "f1": 51.5,
+            "wordExact": 38.8,
+            "coverage": 68.2,
+            "suggestedCorrect": 56.9
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 403,
+            "matchScorePct": 29.1,
+            "precision": 80.4,
+            "recall": 38.5,
+            "f1": 52.1,
+            "wordExact": 44.8,
+            "coverage": 68.1,
+            "suggestedCorrect": 65.4
+          },
+          "100-249": {
+            "verses": 150,
+            "matchScore": 1121,
+            "matchScorePct": 25.4,
+            "precision": 78.6,
+            "recall": 34.8,
+            "f1": 48.2,
+            "wordExact": 37.7,
+            "coverage": 63.6,
+            "suggestedCorrect": 59.2
+          },
+          "250+": {
+            "verses": 6,
+            "matchScore": 68,
+            "matchScorePct": 48.9,
+            "precision": 87,
+            "recall": 57.6,
+            "f1": 69.3,
+            "wordExact": 57.6,
+            "coverage": 79.8,
+            "suggestedCorrect": 72.2
+          }
+        }
+      }
+    },
+    "bn_glt_eph_book": {
+      "group": "bn_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1448,
+        "otherBooksSeconds": 0.16,
+        "coocSeconds": 0.003,
+        "coocHeapMB": 0.3,
+        "coocVerses": 155,
+        "alignedVerses": 155,
+        "suggestMsPerVerse": 2.7,
+        "addMsPerVerse": 0.3,
+        "serializedMB": 4.1,
+        "verses": 155,
+        "matchScore": 1170,
+        "matchScorePct": 31.7,
+        "precision": 83.4,
+        "recall": 39.6,
+        "f1": 53.7,
+        "wordExact": 39.6,
+        "coverage": 62.6,
+        "suggestedCorrect": 63.3,
+        "raw": {
+          "verses": 155,
+          "goldLinks": 3686,
+          "predLinks": 1752,
+          "correctLinks": 1461,
+          "sourceWords": 2416,
+          "sourceExact": 957,
+          "sourceSuggested": 1513,
+          "sourceSuggestedCorrect": 957
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 64,
+            "matchScorePct": 29.1,
+            "precision": 83.3,
+            "recall": 36.4,
+            "f1": 50.7,
+            "wordExact": 41.4,
+            "coverage": 55.6,
+            "suggestedCorrect": 74.4
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 304,
+            "matchScorePct": 27.7,
+            "precision": 81.9,
+            "recall": 35.5,
+            "f1": 49.5,
+            "wordExact": 34,
+            "coverage": 61.9,
+            "suggestedCorrect": 54.9
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 356,
+            "matchScorePct": 30.7,
+            "precision": 82.4,
+            "recall": 39.1,
+            "f1": 53,
+            "wordExact": 40.1,
+            "coverage": 61,
+            "suggestedCorrect": 65.7
+          },
+          "100-249": {
+            "verses": 55,
+            "matchScore": 446,
+            "matchScorePct": 36.9,
+            "precision": 85.4,
+            "recall": 44.5,
+            "f1": 58.5,
+            "wordExact": 43.4,
+            "coverage": 66.1,
+            "suggestedCorrect": 65.6
+          }
+        }
+      }
+    },
+    "bn_glt_luk_book": {
+      "group": "bn_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 457,
+        "otherBooksSeconds": 0.057,
+        "coocSeconds": 0.025,
+        "coocHeapMB": 1.8,
+        "coocVerses": 1151,
+        "alignedVerses": 1146,
+        "suggestMsPerVerse": 1.6,
+        "addMsPerVerse": 0.23,
+        "serializedMB": 4.1,
+        "verses": 228,
+        "matchScore": 1610,
+        "matchScorePct": 28.3,
+        "precision": 79,
+        "recall": 38.5,
+        "f1": 51.8,
+        "wordExact": 39.6,
+        "coverage": 60.1,
+        "suggestedCorrect": 65,
+        "raw": {
+          "verses": 228,
+          "goldLinks": 5688,
+          "predLinks": 2772,
+          "correctLinks": 2191,
+          "sourceWords": 3818,
+          "sourceExact": 1511,
+          "sourceSuggested": 2294,
+          "sourceSuggestedCorrect": 1490
+        },
+        "stages": {
+          "0-9": {
+            "verses": 9,
+            "matchScore": 35,
+            "matchScorePct": 17.5,
+            "precision": 79.7,
+            "recall": 23.5,
+            "f1": 36.3,
+            "wordExact": 25.4,
+            "coverage": 38.8,
+            "suggestedCorrect": 65.4
+          },
+          "10-49": {
+            "verses": 29,
+            "matchScore": 237,
+            "matchScorePct": 35.2,
+            "precision": 83,
+            "recall": 44.3,
+            "f1": 57.8,
+            "wordExact": 45.2,
+            "coverage": 63.7,
+            "suggestedCorrect": 69.7
+          },
+          "50-99": {
+            "verses": 28,
+            "matchScore": 152,
+            "matchScorePct": 27.4,
+            "precision": 77.7,
+            "recall": 38.4,
+            "f1": 51.4,
+            "wordExact": 40.7,
+            "coverage": 61.4,
+            "suggestedCorrect": 63.6
+          },
+          "100-249": {
+            "verses": 95,
+            "matchScore": 687,
+            "matchScorePct": 27,
+            "precision": 79.4,
+            "recall": 36.5,
+            "f1": 50,
+            "wordExact": 37,
+            "coverage": 57.2,
+            "suggestedCorrect": 64
+          },
+          "250+": {
+            "verses": 67,
+            "matchScore": 499,
+            "matchScorePct": 29.1,
+            "precision": 77.4,
+            "recall": 41.1,
+            "f1": 53.7,
+            "wordExact": 42,
+            "coverage": 64.5,
+            "suggestedCorrect": 64.5
+          }
+        }
+      }
+    },
+    "bn_glt_tit_book": {
+      "group": "bn_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1557,
+        "otherBooksSeconds": 0.173,
+        "coocSeconds": 0.001,
+        "coocHeapMB": 0.1,
+        "coocVerses": 46,
+        "alignedVerses": 46,
+        "suggestMsPerVerse": 2.7,
+        "addMsPerVerse": 0.28,
+        "serializedMB": 4.1,
+        "verses": 23,
+        "matchScore": 130,
+        "matchScorePct": 22.8,
+        "precision": 77.3,
+        "recall": 32.3,
+        "f1": 45.6,
+        "wordExact": 34.9,
+        "coverage": 56.7,
+        "suggestedCorrect": 61,
+        "raw": {
+          "verses": 23,
+          "goldLinks": 569,
+          "predLinks": 238,
+          "correctLinks": 184,
+          "sourceWords": 344,
+          "sourceExact": 120,
+          "sourceSuggested": 195,
+          "sourceSuggestedCorrect": 119
+        },
+        "stages": {
+          "0-9": {
+            "verses": 6,
+            "matchScore": 30,
+            "matchScorePct": 18,
+            "precision": 74.2,
+            "recall": 27.5,
+            "f1": 40.1,
+            "wordExact": 35.1,
+            "coverage": 53.2,
+            "suggestedCorrect": 64
+          },
+          "10-49": {
+            "verses": 17,
+            "matchScore": 100,
+            "matchScorePct": 24.9,
+            "precision": 78.4,
+            "recall": 34.3,
+            "f1": 47.7,
+            "wordExact": 34.8,
+            "coverage": 58,
+            "suggestedCorrect": 60
+          }
+        }
+      }
+    },
+    "en_ult_gal_book": {
+      "group": "en_ult_NT",
+      "tuning": true,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1197,
+        "otherBooksSeconds": 0.162,
+        "coocSeconds": 0.002,
+        "coocHeapMB": 0.2,
+        "coocVerses": 149,
+        "alignedVerses": 149,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.31,
+        "serializedMB": 2.5,
+        "verses": 144,
+        "matchScore": 1923,
+        "matchScorePct": 59.5,
+        "precision": 87.9,
+        "recall": 69,
+        "f1": 77.3,
+        "wordExact": 66.4,
+        "coverage": 87.6,
+        "suggestedCorrect": 75.6,
+        "raw": {
+          "verses": 144,
+          "goldLinks": 3234,
+          "predLinks": 2539,
+          "correctLinks": 2231,
+          "sourceWords": 2158,
+          "sourceExact": 1432,
+          "sourceSuggested": 1890,
+          "sourceSuggestedCorrect": 1428
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 144,
+            "matchScorePct": 61,
+            "precision": 85,
+            "recall": 74.2,
+            "f1": 79.2,
+            "wordExact": 72.3,
+            "coverage": 90.6,
+            "suggestedCorrect": 79.9
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 573,
+            "matchScorePct": 57.5,
+            "precision": 86.5,
+            "recall": 68.1,
+            "f1": 76.2,
+            "wordExact": 65.3,
+            "coverage": 88.8,
+            "suggestedCorrect": 73.4
+          },
+          "50-99": {
+            "verses": 46,
+            "matchScore": 617,
+            "matchScorePct": 61.4,
+            "precision": 88.6,
+            "recall": 70.4,
+            "f1": 78.5,
+            "wordExact": 67.5,
+            "coverage": 87.7,
+            "suggestedCorrect": 76.5
+          },
+          "100-249": {
+            "verses": 48,
+            "matchScore": 589,
+            "matchScorePct": 59.1,
+            "precision": 89.3,
+            "recall": 67.2,
+            "f1": 76.7,
+            "wordExact": 64.7,
+            "coverage": 85.5,
+            "suggestedCorrect": 75.7
+          }
+        }
+      }
+    },
+    "en_ult_jos_book": {
+      "group": "en_ult_OT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 2450,
+        "otherBooksSeconds": 0.224,
+        "coocSeconds": 0.011,
+        "coocHeapMB": 0.9,
+        "coocVerses": 658,
+        "alignedVerses": 658,
+        "suggestMsPerVerse": 0.8,
+        "addMsPerVerse": 0.36,
+        "serializedMB": 5.8,
+        "verses": 638,
+        "matchScore": 13247,
+        "matchScorePct": 67.6,
+        "precision": 89.4,
+        "recall": 76.6,
+        "f1": 82.5,
+        "wordExact": 63.6,
+        "coverage": 93.7,
+        "suggestedCorrect": 67.8,
+        "raw": {
+          "verses": 638,
+          "goldLinks": 19603,
+          "predLinks": 16801,
+          "correctLinks": 15024,
+          "sourceWords": 9658,
+          "sourceExact": 6141,
+          "sourceSuggested": 9053,
+          "sourceSuggestedCorrect": 6141
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 166,
+            "matchScorePct": 50.8,
+            "precision": 80.5,
+            "recall": 67,
+            "f1": 73.1,
+            "wordExact": 46.1,
+            "coverage": 93.9,
+            "suggestedCorrect": 49
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 663,
+            "matchScorePct": 46.7,
+            "precision": 80.1,
+            "recall": 62.1,
+            "f1": 70,
+            "wordExact": 47,
+            "coverage": 92.2,
+            "suggestedCorrect": 51
+          },
+          "50-99": {
+            "verses": 49,
+            "matchScore": 1132,
+            "matchScorePct": 67.8,
+            "precision": 89.9,
+            "recall": 76.4,
+            "f1": 82.6,
+            "wordExact": 62.3,
+            "coverage": 94.1,
+            "suggestedCorrect": 66.2
+          },
+          "100-249": {
+            "verses": 143,
+            "matchScore": 3565,
+            "matchScorePct": 69.7,
+            "precision": 90.3,
+            "recall": 78.1,
+            "f1": 83.8,
+            "wordExact": 64.8,
+            "coverage": 96.1,
+            "suggestedCorrect": 67.4
+          },
+          "250+": {
+            "verses": 396,
+            "matchScore": 7721,
+            "matchScorePct": 69.7,
+            "precision": 90.3,
+            "recall": 78.2,
+            "f1": 83.8,
+            "wordExact": 65.9,
+            "coverage": 92.8,
+            "suggestedCorrect": 71
+          }
+        }
+      }
+    },
+    "en_ult_luk_book": {
+      "group": "en_ult_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 195,
+        "otherBooksSeconds": 0.022,
+        "coocSeconds": 0.019,
+        "coocHeapMB": 1.5,
+        "coocVerses": 1151,
+        "alignedVerses": 1151,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.32,
+        "serializedMB": 2.5,
+        "verses": 1150,
+        "matchScore": 16948,
+        "matchScorePct": 60.8,
+        "precision": 88.1,
+        "recall": 70.4,
+        "f1": 78.3,
+        "wordExact": 66.8,
+        "coverage": 87.6,
+        "suggestedCorrect": 76.1,
+        "raw": {
+          "verses": 1150,
+          "goldLinks": 27854,
+          "predLinks": 22264,
+          "correctLinks": 19606,
+          "sourceWords": 19441,
+          "sourceExact": 12981,
+          "sourceSuggested": 17027,
+          "sourceSuggestedCorrect": 12952
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 102,
+            "matchScorePct": 42.1,
+            "precision": 84.9,
+            "recall": 51.2,
+            "f1": 63.9,
+            "wordExact": 50,
+            "coverage": 69.9,
+            "suggestedCorrect": 71.6
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 512,
+            "matchScorePct": 55,
+            "precision": 86.7,
+            "recall": 65,
+            "f1": 74.3,
+            "wordExact": 60.9,
+            "coverage": 84.2,
+            "suggestedCorrect": 72.3
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 584,
+            "matchScorePct": 57.7,
+            "precision": 87.7,
+            "recall": 67.1,
+            "f1": 76,
+            "wordExact": 61.6,
+            "coverage": 84.3,
+            "suggestedCorrect": 72.9
+          },
+          "100-249": {
+            "verses": 150,
+            "matchScore": 1958,
+            "matchScorePct": 52,
+            "precision": 85.5,
+            "recall": 62.5,
+            "f1": 72.2,
+            "wordExact": 58.6,
+            "coverage": 81.7,
+            "suggestedCorrect": 71.3
+          },
+          "250+": {
+            "verses": 900,
+            "matchScore": 13792,
+            "matchScorePct": 63,
+            "precision": 88.5,
+            "recall": 72.3,
+            "f1": 79.6,
+            "wordExact": 68.8,
+            "coverage": 89,
+            "suggestedCorrect": 77.1
+          }
+        }
+      }
+    },
+    "en_ult_psa_book": {
+      "group": "en_ult_OT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 658,
+        "otherBooksSeconds": 0.1,
+        "coocSeconds": 0.029,
+        "coocHeapMB": 2.3,
+        "coocVerses": 2578,
+        "alignedVerses": 2450,
+        "suggestMsPerVerse": 0.3,
+        "addMsPerVerse": 0.21,
+        "serializedMB": 5.8,
+        "verses": 2389,
+        "matchScore": 17802,
+        "matchScorePct": 43.6,
+        "precision": 81,
+        "recall": 56.9,
+        "f1": 66.8,
+        "wordExact": 41,
+        "coverage": 83.7,
+        "suggestedCorrect": 48.9,
+        "raw": {
+          "verses": 2389,
+          "goldLinks": 40855,
+          "predLinks": 28724,
+          "correctLinks": 23263,
+          "sourceWords": 18664,
+          "sourceExact": 7657,
+          "sourceSuggested": 15624,
+          "sourceSuggestedCorrect": 7645
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 97,
+            "matchScorePct": 50.8,
+            "precision": 91.5,
+            "recall": 56,
+            "f1": 69.5,
+            "wordExact": 43.2,
+            "coverage": 76.8,
+            "suggestedCorrect": 56.2
+          },
+          "10-49": {
+            "verses": 38,
+            "matchScore": 340,
+            "matchScorePct": 51.3,
+            "precision": 89,
+            "recall": 58.5,
+            "f1": 70.6,
+            "wordExact": 47.7,
+            "coverage": 82.4,
+            "suggestedCorrect": 57.9
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 420,
+            "matchScorePct": 48.3,
+            "precision": 89.5,
+            "recall": 54.8,
+            "f1": 68,
+            "wordExact": 43.4,
+            "coverage": 78.8,
+            "suggestedCorrect": 55
+          },
+          "100-249": {
+            "verses": 145,
+            "matchScore": 851,
+            "matchScorePct": 31.6,
+            "precision": 76.9,
+            "recall": 45.1,
+            "f1": 56.9,
+            "wordExact": 33.3,
+            "coverage": 76,
+            "suggestedCorrect": 43.8
+          },
+          "250+": {
+            "verses": 2146,
+            "matchScore": 16094,
+            "matchScorePct": 44.2,
+            "precision": 80.9,
+            "recall": 57.8,
+            "f1": 67.4,
+            "wordExact": 41.4,
+            "coverage": 84.5,
+            "suggestedCorrect": 48.9
+          }
+        }
+      }
+    },
+    "en_ult_tit_book": {
+      "group": "en_ult_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1300,
+        "otherBooksSeconds": 0.159,
+        "coocSeconds": 0.001,
+        "coocHeapMB": 0,
+        "coocVerses": 46,
+        "alignedVerses": 46,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.33,
+        "serializedMB": 2.5,
+        "verses": 46,
+        "matchScore": 445,
+        "matchScorePct": 44,
+        "precision": 83.1,
+        "recall": 55.2,
+        "f1": 66.3,
+        "wordExact": 53.7,
+        "coverage": 78.1,
+        "suggestedCorrect": 68.7,
+        "raw": {
+          "verses": 46,
+          "goldLinks": 1012,
+          "predLinks": 673,
+          "correctLinks": 559,
+          "sourceWords": 659,
+          "sourceExact": 354,
+          "sourceSuggested": 515,
+          "sourceSuggestedCorrect": 354
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 113,
+            "matchScorePct": 45.6,
+            "precision": 82.7,
+            "recall": 57.7,
+            "f1": 68,
+            "wordExact": 58.8,
+            "coverage": 82.5,
+            "suggestedCorrect": 71.2
+          },
+          "10-49": {
+            "verses": 36,
+            "matchScore": 332,
+            "matchScorePct": 43.5,
+            "precision": 83.2,
+            "recall": 54.5,
+            "f1": 65.9,
+            "wordExact": 52.1,
+            "coverage": 76.8,
+            "suggestedCorrect": 67.9
+          }
+        }
+      }
+    },
+    "en_ust_1sa_book": {
+      "group": "en_ust_OT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 1965,
+        "otherBooksSeconds": 0.353,
+        "coocSeconds": 0.027,
+        "coocHeapMB": 1.5,
+        "coocVerses": 806,
+        "alignedVerses": 806,
+        "suggestMsPerVerse": 4.5,
+        "addMsPerVerse": 0.5,
+        "serializedMB": 11.3,
+        "verses": 804,
+        "matchScore": 5124,
+        "matchScorePct": 12.4,
+        "precision": 69.3,
+        "recall": 22.3,
+        "f1": 33.7,
+        "wordExact": 23.2,
+        "coverage": 67.3,
+        "suggestedCorrect": 34,
+        "raw": {
+          "verses": 804,
+          "goldLinks": 41209,
+          "predLinks": 13286,
+          "correctLinks": 9205,
+          "sourceWords": 13233,
+          "sourceExact": 3064,
+          "sourceSuggested": 8904,
+          "sourceSuggestedCorrect": 3028
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 70,
+            "matchScorePct": 17.4,
+            "precision": 74.6,
+            "recall": 26.3,
+            "f1": 38.9,
+            "wordExact": 23.1,
+            "coverage": 63.6,
+            "suggestedCorrect": 36.3
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 196,
+            "matchScorePct": 9.4,
+            "precision": 69.8,
+            "recall": 16.6,
+            "f1": 26.8,
+            "wordExact": 21.6,
+            "coverage": 59.3,
+            "suggestedCorrect": 36.4
+          },
+          "50-99": {
+            "verses": 49,
+            "matchScore": 357,
+            "matchScorePct": 15,
+            "precision": 74.3,
+            "recall": 22.9,
+            "f1": 35,
+            "wordExact": 22.3,
+            "coverage": 60.2,
+            "suggestedCorrect": 36.6
+          },
+          "100-249": {
+            "verses": 150,
+            "matchScore": 951,
+            "matchScorePct": 11.6,
+            "precision": 68.1,
+            "recall": 21.9,
+            "f1": 33.1,
+            "wordExact": 20.5,
+            "coverage": 66.3,
+            "suggestedCorrect": 30.5
+          },
+          "250+": {
+            "verses": 555,
+            "matchScore": 3550,
+            "matchScorePct": 12.6,
+            "precision": 69.1,
+            "recall": 22.8,
+            "f1": 34.3,
+            "wordExact": 24.1,
+            "coverage": 68.7,
+            "suggestedCorrect": 34.6
+          }
+        }
+      }
+    },
+    "en_ust_2sa_book": {
+      "group": "en_ust_OT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 2079,
+        "otherBooksSeconds": 0.429,
+        "coocSeconds": 0.022,
+        "coocHeapMB": 1.3,
+        "coocVerses": 700,
+        "alignedVerses": 692,
+        "suggestMsPerVerse": 4.3,
+        "addMsPerVerse": 0.5,
+        "serializedMB": 11.3,
+        "verses": 639,
+        "matchScore": 4324,
+        "matchScorePct": 13.4,
+        "precision": 71.5,
+        "recall": 22.2,
+        "f1": 33.9,
+        "wordExact": 24.3,
+        "coverage": 67.1,
+        "suggestedCorrect": 36.2,
+        "raw": {
+          "verses": 639,
+          "goldLinks": 32368,
+          "predLinks": 10042,
+          "correctLinks": 7183,
+          "sourceWords": 10079,
+          "sourceExact": 2446,
+          "sourceSuggested": 6766,
+          "sourceSuggestedCorrect": 2446
+        },
+        "stages": {
+          "0-9": {
+            "verses": 9,
+            "matchScore": 62,
+            "matchScorePct": 12.7,
+            "precision": 69.1,
+            "recall": 22.9,
+            "f1": 34.4,
+            "wordExact": 24,
+            "coverage": 69.9,
+            "suggestedCorrect": 34.3
+          },
+          "10-49": {
+            "verses": 38,
+            "matchScore": 202,
+            "matchScorePct": 9.4,
+            "precision": 69.8,
+            "recall": 16.7,
+            "f1": 27,
+            "wordExact": 21.4,
+            "coverage": 60.7,
+            "suggestedCorrect": 35.2
+          },
+          "50-99": {
+            "verses": 47,
+            "matchScore": 299,
+            "matchScorePct": 11.4,
+            "precision": 70.6,
+            "recall": 19.5,
+            "f1": 30.6,
+            "wordExact": 23.3,
+            "coverage": 65,
+            "suggestedCorrect": 35.8
+          },
+          "100-249": {
+            "verses": 147,
+            "matchScore": 1040,
+            "matchScorePct": 14.4,
+            "precision": 71.4,
+            "recall": 24,
+            "f1": 35.9,
+            "wordExact": 25.1,
+            "coverage": 67,
+            "suggestedCorrect": 37.4
+          },
+          "250+": {
+            "verses": 398,
+            "matchScore": 2721,
+            "matchScorePct": 13.7,
+            "precision": 71.9,
+            "recall": 22.5,
+            "f1": 34.3,
+            "wordExact": 24.4,
+            "coverage": 67.9,
+            "suggestedCorrect": 35.8
+          }
+        }
+      }
+    },
+    "en_ust_jdg_book": {
+      "group": "en_ust_OT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 2155,
+        "otherBooksSeconds": 0.417,
+        "coocSeconds": 0.011,
+        "coocHeapMB": 1.1,
+        "coocVerses": 616,
+        "alignedVerses": 616,
+        "suggestMsPerVerse": 4.2,
+        "addMsPerVerse": 0.46,
+        "serializedMB": 11.3,
+        "verses": 586,
+        "matchScore": 4640,
+        "matchScorePct": 16.6,
+        "precision": 72.1,
+        "recall": 27.1,
+        "f1": 39.4,
+        "wordExact": 26.7,
+        "coverage": 67.9,
+        "suggestedCorrect": 36,
+        "raw": {
+          "verses": 586,
+          "goldLinks": 27910,
+          "predLinks": 10508,
+          "correctLinks": 7574,
+          "sourceWords": 9350,
+          "sourceExact": 2492,
+          "sourceSuggested": 6350,
+          "sourceSuggestedCorrect": 2285
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 97,
+            "matchScorePct": 17.2,
+            "precision": 79.8,
+            "recall": 23.1,
+            "f1": 35.8,
+            "wordExact": 22.2,
+            "coverage": 70.1,
+            "suggestedCorrect": 31.7
+          },
+          "10-49": {
+            "verses": 39,
+            "matchScore": 420,
+            "matchScorePct": 20.3,
+            "precision": 73.3,
+            "recall": 31.9,
+            "f1": 44.5,
+            "wordExact": 27.3,
+            "coverage": 74.4,
+            "suggestedCorrect": 36.7
+          },
+          "50-99": {
+            "verses": 48,
+            "matchScore": 346,
+            "matchScorePct": 15,
+            "precision": 69.5,
+            "recall": 26.7,
+            "f1": 38.6,
+            "wordExact": 23.9,
+            "coverage": 67.8,
+            "suggestedCorrect": 34.7
+          },
+          "100-249": {
+            "verses": 145,
+            "matchScore": 1001,
+            "matchScorePct": 13.2,
+            "precision": 70.5,
+            "recall": 22.6,
+            "f1": 34.2,
+            "wordExact": 21.9,
+            "coverage": 65.7,
+            "suggestedCorrect": 33.3
+          },
+          "250+": {
+            "verses": 344,
+            "matchScore": 2776,
+            "matchScorePct": 18.1,
+            "precision": 72.7,
+            "recall": 29,
+            "f1": 41.5,
+            "wordExact": 29.1,
+            "coverage": 68.1,
+            "suggestedCorrect": 37.3
+          }
+        }
+      }
+    },
+    "en_ust_jos_book": {
+      "group": "en_ust_OT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 2114,
+        "otherBooksSeconds": 0.438,
+        "coocSeconds": 0.014,
+        "coocHeapMB": 1,
+        "coocVerses": 657,
+        "alignedVerses": 657,
+        "suggestMsPerVerse": 4.2,
+        "addMsPerVerse": 0.44,
+        "serializedMB": 11.3,
+        "verses": 646,
+        "matchScore": 5020,
+        "matchScorePct": 15.9,
+        "precision": 72.1,
+        "recall": 26,
+        "f1": 38.2,
+        "wordExact": 26.2,
+        "coverage": 69.9,
+        "suggestedCorrect": 36.5,
+        "raw": {
+          "verses": 646,
+          "goldLinks": 31511,
+          "predLinks": 11366,
+          "correctLinks": 8193,
+          "sourceWords": 9880,
+          "sourceExact": 2590,
+          "sourceSuggested": 6910,
+          "sourceSuggestedCorrect": 2524
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 79,
+            "matchScorePct": 18.4,
+            "precision": 73.9,
+            "recall": 28.4,
+            "f1": 41,
+            "wordExact": 28.5,
+            "coverage": 67.9,
+            "suggestedCorrect": 41.1
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 337,
+            "matchScorePct": 15.1,
+            "precision": 72.6,
+            "recall": 24.2,
+            "f1": 36.3,
+            "wordExact": 23.7,
+            "coverage": 67.6,
+            "suggestedCorrect": 34.9
+          },
+          "50-99": {
+            "verses": 49,
+            "matchScore": 494,
+            "matchScorePct": 18.9,
+            "precision": 77.4,
+            "recall": 26.7,
+            "f1": 39.7,
+            "wordExact": 28.8,
+            "coverage": 67.2,
+            "suggestedCorrect": 40.4
+          },
+          "100-249": {
+            "verses": 148,
+            "matchScore": 1236,
+            "matchScorePct": 13.7,
+            "precision": 71.7,
+            "recall": 22.6,
+            "f1": 34.4,
+            "wordExact": 24.5,
+            "coverage": 69.2,
+            "suggestedCorrect": 34
+          },
+          "250+": {
+            "verses": 399,
+            "matchScore": 2874,
+            "matchScorePct": 16.7,
+            "precision": 71.4,
+            "recall": 27.8,
+            "f1": 40,
+            "wordExact": 26.9,
+            "coverage": 71,
+            "suggestedCorrect": 37.2
+          }
+        }
+      }
+    },
+    "en_ust_mat_book": {
+      "group": "en_ust_NT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 433,
+        "otherBooksSeconds": 0.069,
+        "coocSeconds": 0.021,
+        "coocHeapMB": 1.6,
+        "coocVerses": 1066,
+        "alignedVerses": 1066,
+        "suggestMsPerVerse": 3.6,
+        "addMsPerVerse": 0.4,
+        "serializedMB": 5.6,
+        "verses": 1061,
+        "matchScore": 8751,
+        "matchScorePct": 16.3,
+        "precision": 73.5,
+        "recall": 25.4,
+        "f1": 37.8,
+        "wordExact": 27.7,
+        "coverage": 64,
+        "suggestedCorrect": 37.6,
+        "raw": {
+          "verses": 1061,
+          "goldLinks": 53772,
+          "predLinks": 18603,
+          "correctLinks": 13677,
+          "sourceWords": 18236,
+          "sourceExact": 5057,
+          "sourceSuggested": 11662,
+          "sourceSuggestedCorrect": 4381
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 104,
+            "matchScorePct": 40.3,
+            "precision": 90,
+            "recall": 45.3,
+            "f1": 60.3,
+            "wordExact": 42.1,
+            "coverage": 36.5,
+            "suggestedCorrect": 74.1
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 347,
+            "matchScorePct": 17.1,
+            "precision": 71.6,
+            "recall": 28.4,
+            "f1": 40.7,
+            "wordExact": 25.5,
+            "coverage": 62,
+            "suggestedCorrect": 32
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 311,
+            "matchScorePct": 10.9,
+            "precision": 70.1,
+            "recall": 19,
+            "f1": 29.9,
+            "wordExact": 23.1,
+            "coverage": 62,
+            "suggestedCorrect": 31.5
+          },
+          "100-249": {
+            "verses": 149,
+            "matchScore": 1016,
+            "matchScorePct": 11.7,
+            "precision": 70.6,
+            "recall": 20.1,
+            "f1": 31.3,
+            "wordExact": 24.4,
+            "coverage": 61.5,
+            "suggestedCorrect": 34.5
+          },
+          "250+": {
+            "verses": 812,
+            "matchScore": 6973,
+            "matchScorePct": 17.4,
+            "precision": 74.2,
+            "recall": 26.8,
+            "f1": 39.4,
+            "wordExact": 28.6,
+            "coverage": 65,
+            "suggestedCorrect": 38.5
+          }
+        }
+      }
+    },
+    "en_ust_rom_book": {
+      "group": "en_ust_NT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 1066,
+        "otherBooksSeconds": 0.177,
+        "coocSeconds": 0.007,
+        "coocHeapMB": 0.7,
+        "coocVerses": 433,
+        "alignedVerses": 433,
+        "suggestMsPerVerse": 4,
+        "addMsPerVerse": 0.43,
+        "serializedMB": 5.5,
+        "verses": 433,
+        "matchScore": 2739,
+        "matchScorePct": 8.5,
+        "precision": 69.8,
+        "recall": 14.9,
+        "f1": 24.6,
+        "wordExact": 20.1,
+        "coverage": 63.9,
+        "suggestedCorrect": 29.2,
+        "raw": {
+          "verses": 433,
+          "goldLinks": 32373,
+          "predLinks": 6903,
+          "correctLinks": 4821,
+          "sourceWords": 7116,
+          "sourceExact": 1432,
+          "sourceSuggested": 4545,
+          "sourceSuggestedCorrect": 1327
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 35,
+            "matchScorePct": 7.4,
+            "precision": 65.2,
+            "recall": 15.9,
+            "f1": 25.6,
+            "wordExact": 17.9,
+            "coverage": 60.9,
+            "suggestedCorrect": 29.5
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 95,
+            "matchScorePct": 4.3,
+            "precision": 60.2,
+            "recall": 12.6,
+            "f1": 20.8,
+            "wordExact": 15,
+            "coverage": 52.1,
+            "suggestedCorrect": 25.6
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 263,
+            "matchScorePct": 7.4,
+            "precision": 70.5,
+            "recall": 12.7,
+            "f1": 21.5,
+            "wordExact": 13.8,
+            "coverage": 60,
+            "suggestedCorrect": 21.5
+          },
+          "100-249": {
+            "verses": 150,
+            "matchScore": 1026,
+            "matchScorePct": 7.7,
+            "precision": 69.2,
+            "recall": 13.9,
+            "f1": 23.1,
+            "wordExact": 19.9,
+            "coverage": 65.9,
+            "suggestedCorrect": 28.4
+          },
+          "250+": {
+            "verses": 183,
+            "matchScore": 1320,
+            "matchScorePct": 10.3,
+            "precision": 71.9,
+            "recall": 16.9,
+            "f1": 27.4,
+            "wordExact": 23,
+            "coverage": 65.8,
+            "suggestedCorrect": 32.1
+          }
+        }
+      }
+    },
+    "es-419_glt_3jn_book": {
+      "group": "es-419_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 46,
+        "otherBooksSeconds": 0.005,
+        "coocSeconds": 0.001,
+        "coocHeapMB": -0.1,
+        "coocVerses": 15,
+        "alignedVerses": 15,
+        "suggestMsPerVerse": 0.4,
+        "addMsPerVerse": 0.47,
+        "serializedMB": 0.2,
+        "verses": 15,
+        "matchScore": 99,
+        "matchScorePct": 29.7,
+        "precision": 80,
+        "recall": 39.6,
+        "f1": 53,
+        "wordExact": 37.9,
+        "coverage": 61.2,
+        "suggestedCorrect": 61.9,
+        "raw": {
+          "verses": 15,
+          "goldLinks": 333,
+          "predLinks": 165,
+          "correctLinks": 132,
+          "sourceWords": 219,
+          "sourceExact": 83,
+          "sourceSuggested": 134,
+          "sourceSuggestedCorrect": 83
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 59,
+            "matchScorePct": 25.8,
+            "precision": 75.7,
+            "recall": 38,
+            "f1": 50.6,
+            "wordExact": 31.3,
+            "coverage": 60.4,
+            "suggestedCorrect": 51.7
+          },
+          "10-49": {
+            "verses": 5,
+            "matchScore": 40,
+            "matchScorePct": 38.5,
+            "precision": 90,
+            "recall": 43.3,
+            "f1": 58.5,
+            "wordExact": 50.7,
+            "coverage": 62.7,
+            "suggestedCorrect": 80.9
+          }
+        }
+      }
+    },
+    "es-419_glt_est_book": {
+      "group": "es-419_glt_OT",
+      "tuning": true,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 48,
+        "otherBooksSeconds": 0.006,
+        "coocSeconds": 0.004,
+        "coocHeapMB": 0.4,
+        "coocVerses": 167,
+        "alignedVerses": 167,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.47,
+        "serializedMB": 0.9,
+        "verses": 156,
+        "matchScore": 3087,
+        "matchScorePct": 45.6,
+        "precision": 86.7,
+        "recall": 53.9,
+        "f1": 66.5,
+        "wordExact": 43.8,
+        "coverage": 85.2,
+        "suggestedCorrect": 51.5,
+        "raw": {
+          "verses": 156,
+          "goldLinks": 6770,
+          "predLinks": 4209,
+          "correctLinks": 3648,
+          "sourceWords": 2831,
+          "sourceExact": 1241,
+          "sourceSuggested": 2412,
+          "sourceSuggestedCorrect": 1241
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 93,
+            "matchScorePct": 24.3,
+            "precision": 82.1,
+            "recall": 31.1,
+            "f1": 45.1,
+            "wordExact": 19.6,
+            "coverage": 69.9,
+            "suggestedCorrect": 28
+          },
+          "10-49": {
+            "verses": 39,
+            "matchScore": 719,
+            "matchScorePct": 42.3,
+            "precision": 85.9,
+            "recall": 50.6,
+            "f1": 63.7,
+            "wordExact": 38.9,
+            "coverage": 83.5,
+            "suggestedCorrect": 46.6
+          },
+          "50-99": {
+            "verses": 48,
+            "matchScore": 894,
+            "matchScorePct": 44,
+            "precision": 83.8,
+            "recall": 54.6,
+            "f1": 66.1,
+            "wordExact": 45,
+            "coverage": 86.3,
+            "suggestedCorrect": 52.1
+          },
+          "100-249": {
+            "verses": 59,
+            "matchScore": 1381,
+            "matchScorePct": 52,
+            "precision": 89.7,
+            "recall": 58.7,
+            "f1": 71,
+            "wordExact": 49.6,
+            "coverage": 87.6,
+            "suggestedCorrect": 56.7
+          }
+        }
+      }
+    },
+    "es-419_glt_jon_book": {
+      "group": "es-419_glt_OT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 167,
+        "otherBooksSeconds": 0.027,
+        "coocSeconds": 0.001,
+        "coocHeapMB": 0,
+        "coocVerses": 48,
+        "alignedVerses": 48,
+        "suggestMsPerVerse": 0.6,
+        "addMsPerVerse": 0.38,
+        "serializedMB": 0.9,
+        "verses": 48,
+        "matchScore": 502,
+        "matchScorePct": 37.5,
+        "precision": 82.1,
+        "recall": 47.9,
+        "f1": 60.5,
+        "wordExact": 34.6,
+        "coverage": 74.9,
+        "suggestedCorrect": 46.2,
+        "raw": {
+          "verses": 48,
+          "goldLinks": 1340,
+          "predLinks": 782,
+          "correctLinks": 642,
+          "sourceWords": 688,
+          "sourceExact": 238,
+          "sourceSuggested": 515,
+          "sourceSuggestedCorrect": 238
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 76,
+            "matchScorePct": 23.1,
+            "precision": 69.8,
+            "recall": 40.7,
+            "f1": 51.4,
+            "wordExact": 25.4,
+            "coverage": 76.3,
+            "suggestedCorrect": 33.3
+          },
+          "10-49": {
+            "verses": 38,
+            "matchScore": 426,
+            "matchScorePct": 42.1,
+            "precision": 86.1,
+            "recall": 50.2,
+            "f1": 63.4,
+            "wordExact": 37.6,
+            "coverage": 74.4,
+            "suggestedCorrect": 50.5
+          }
+        }
+      }
+    },
+    "es-419_glt_tit_book": {
+      "group": "es-419_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 15,
+        "otherBooksSeconds": 0.001,
+        "coocSeconds": 0.001,
+        "coocHeapMB": 0.1,
+        "coocVerses": 46,
+        "alignedVerses": 46,
+        "suggestMsPerVerse": 0.3,
+        "addMsPerVerse": 0.39,
+        "serializedMB": 0.2,
+        "verses": 46,
+        "matchScore": 288,
+        "matchScorePct": 29.1,
+        "precision": 78.3,
+        "recall": 40.2,
+        "f1": 53.1,
+        "wordExact": 40.4,
+        "coverage": 60.8,
+        "suggestedCorrect": 66.3,
+        "raw": {
+          "verses": 46,
+          "goldLinks": 991,
+          "predLinks": 508,
+          "correctLinks": 398,
+          "sourceWords": 659,
+          "sourceExact": 266,
+          "sourceSuggested": 401,
+          "sourceSuggestedCorrect": 266
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 69,
+            "matchScorePct": 29.7,
+            "precision": 78,
+            "recall": 41.4,
+            "f1": 54.1,
+            "wordExact": 43.1,
+            "coverage": 65,
+            "suggestedCorrect": 66.3
+          },
+          "10-49": {
+            "verses": 36,
+            "matchScore": 219,
+            "matchScorePct": 28.9,
+            "precision": 78.4,
+            "recall": 39.8,
+            "f1": 52.8,
+            "wordExact": 39.5,
+            "coverage": 59.5,
+            "suggestedCorrect": 66.3
+          }
+        }
+      }
+    },
+    "es-419_gst_3jn_book": {
+      "group": "es-419_gst_NT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 46,
+        "otherBooksSeconds": 0.006,
+        "coocSeconds": 0,
+        "coocHeapMB": 0,
+        "coocVerses": 15,
+        "alignedVerses": 15,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.4,
+        "serializedMB": 0.4,
+        "verses": 15,
+        "matchScore": 3,
+        "matchScorePct": 0.4,
+        "precision": 51.1,
+        "recall": 8.6,
+        "f1": 14.7,
+        "wordExact": 10,
+        "coverage": 50.7,
+        "suggestedCorrect": 19.8,
+        "raw": {
+          "verses": 15,
+          "goldLinks": 824,
+          "predLinks": 139,
+          "correctLinks": 71,
+          "sourceWords": 219,
+          "sourceExact": 22,
+          "sourceSuggested": 111,
+          "sourceSuggestedCorrect": 22
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": -12,
+            "matchScorePct": -2.1,
+            "precision": 42.9,
+            "recall": 6.2,
+            "f1": 10.8,
+            "wordExact": 5.6,
+            "coverage": 49.3,
+            "suggestedCorrect": 11.3
+          },
+          "10-49": {
+            "verses": 5,
+            "matchScore": 15,
+            "matchScorePct": 6.1,
+            "precision": 63.6,
+            "recall": 14.3,
+            "f1": 23.3,
+            "wordExact": 18.7,
+            "coverage": 53.3,
+            "suggestedCorrect": 35
+          }
+        }
+      }
+    },
+    "es-419_gst_jon_book": {
+      "group": "es-419_gst_OT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 85,
+        "otherBooksSeconds": 0.01,
+        "coocSeconds": 0.001,
+        "coocHeapMB": 0.2,
+        "coocVerses": 48,
+        "alignedVerses": 48,
+        "suggestMsPerVerse": 0.6,
+        "addMsPerVerse": 0.48,
+        "serializedMB": 0.8,
+        "verses": 47,
+        "matchScore": 158,
+        "matchScorePct": 6.9,
+        "precision": 66.4,
+        "recall": 13.9,
+        "f1": 23,
+        "wordExact": 13.8,
+        "coverage": 54.8,
+        "suggestedCorrect": 25.2,
+        "raw": {
+          "verses": 47,
+          "goldLinks": 2299,
+          "predLinks": 482,
+          "correctLinks": 320,
+          "sourceWords": 673,
+          "sourceExact": 93,
+          "sourceSuggested": 369,
+          "sourceSuggestedCorrect": 93
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 11,
+            "matchScorePct": 1.9,
+            "precision": 54.9,
+            "recall": 10.9,
+            "f1": 18.2,
+            "wordExact": 4.7,
+            "coverage": 52.7,
+            "suggestedCorrect": 9
+          },
+          "10-49": {
+            "verses": 37,
+            "matchScore": 147,
+            "matchScorePct": 8.5,
+            "precision": 69.9,
+            "recall": 14.9,
+            "f1": 24.6,
+            "wordExact": 16.9,
+            "coverage": 55.6,
+            "suggestedCorrect": 30.4
+          }
+        }
+      }
+    },
+    "es-419_gst_rut_book": {
+      "group": "es-419_gst_OT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 48,
+        "otherBooksSeconds": 0.008,
+        "coocSeconds": 0.002,
+        "coocHeapMB": 0.2,
+        "coocVerses": 85,
+        "alignedVerses": 85,
+        "suggestMsPerVerse": 0.6,
+        "addMsPerVerse": 0.42,
+        "serializedMB": 0.8,
+        "verses": 77,
+        "matchScore": 345,
+        "matchScorePct": 9.5,
+        "precision": 70,
+        "recall": 16.7,
+        "f1": 27,
+        "wordExact": 14.6,
+        "coverage": 53.3,
+        "suggestedCorrect": 27.3,
+        "raw": {
+          "verses": 77,
+          "goldLinks": 3625,
+          "predLinks": 863,
+          "correctLinks": 604,
+          "sourceWords": 1180,
+          "sourceExact": 172,
+          "sourceSuggested": 629,
+          "sourceSuggestedCorrect": 172
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 33,
+            "matchScorePct": 8.9,
+            "precision": 64.6,
+            "recall": 19.8,
+            "f1": 30.3,
+            "wordExact": 12.8,
+            "coverage": 58.9,
+            "suggestedCorrect": 21.7
+          },
+          "10-49": {
+            "verses": 36,
+            "matchScore": 108,
+            "matchScorePct": 6.5,
+            "precision": 63.8,
+            "recall": 15.1,
+            "f1": 24.4,
+            "wordExact": 12.7,
+            "coverage": 50.4,
+            "suggestedCorrect": 25.1
+          },
+          "50-99": {
+            "verses": 31,
+            "matchScore": 204,
+            "matchScorePct": 12.7,
+            "precision": 78.3,
+            "recall": 17.6,
+            "f1": 28.7,
+            "wordExact": 17.4,
+            "coverage": 55.1,
+            "suggestedCorrect": 31.7
+          }
+        }
+      }
+    },
+    "es-419_gst_tit_book": {
+      "group": "es-419_gst_NT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 15,
+        "otherBooksSeconds": 0.001,
+        "coocSeconds": 0.001,
+        "coocHeapMB": 0.1,
+        "coocVerses": 46,
+        "alignedVerses": 46,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.26,
+        "serializedMB": 0.4,
+        "verses": 46,
+        "matchScore": 23,
+        "matchScorePct": 0.9,
+        "precision": 53.2,
+        "recall": 7.5,
+        "f1": 13.1,
+        "wordExact": 9,
+        "coverage": 41,
+        "suggestedCorrect": 21.9,
+        "raw": {
+          "verses": 46,
+          "goldLinks": 2552,
+          "predLinks": 361,
+          "correctLinks": 192,
+          "sourceWords": 659,
+          "sourceExact": 59,
+          "sourceSuggested": 270,
+          "sourceSuggestedCorrect": 59
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": -6,
+            "matchScorePct": -0.9,
+            "precision": 46.6,
+            "recall": 6.2,
+            "f1": 10.9,
+            "wordExact": 8.8,
+            "coverage": 46.9,
+            "suggestedCorrect": 18.7
+          },
+          "10-49": {
+            "verses": 36,
+            "matchScore": 29,
+            "matchScorePct": 1.5,
+            "precision": 55.3,
+            "recall": 8,
+            "f1": 14,
+            "wordExact": 9,
+            "coverage": 39.1,
+            "suggestedCorrect": 23.1
+          }
+        }
+      }
+    },
+    "fa_glt_1ti_book": {
+      "group": "fa_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 786,
+        "otherBooksSeconds": 0.095,
+        "coocSeconds": 0.001,
+        "coocHeapMB": 0.3,
+        "coocVerses": 113,
+        "alignedVerses": 113,
+        "suggestMsPerVerse": 1.2,
+        "addMsPerVerse": 0.26,
+        "serializedMB": 2.3,
+        "verses": 111,
+        "matchScore": 867,
+        "matchScorePct": 33.5,
+        "precision": 79.7,
+        "recall": 45,
+        "f1": 57.5,
+        "wordExact": 42.6,
+        "coverage": 70.9,
+        "suggestedCorrect": 60.1,
+        "raw": {
+          "verses": 111,
+          "goldLinks": 2586,
+          "predLinks": 1461,
+          "correctLinks": 1164,
+          "sourceWords": 1568,
+          "sourceExact": 668,
+          "sourceSuggested": 1111,
+          "sourceSuggestedCorrect": 668
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 66,
+            "matchScorePct": 26.9,
+            "precision": 78,
+            "recall": 37.6,
+            "f1": 50.7,
+            "wordExact": 38,
+            "coverage": 68.3,
+            "suggestedCorrect": 55.7
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 319,
+            "matchScorePct": 38.5,
+            "precision": 81.8,
+            "recall": 49.5,
+            "f1": 61.7,
+            "wordExact": 47.7,
+            "coverage": 74.9,
+            "suggestedCorrect": 63.7
+          },
+          "50-99": {
+            "verses": 49,
+            "matchScore": 364,
+            "matchScorePct": 31.4,
+            "precision": 78,
+            "recall": 43.7,
+            "f1": 56,
+            "wordExact": 40.3,
+            "coverage": 68.3,
+            "suggestedCorrect": 59
+          },
+          "100-249": {
+            "verses": 12,
+            "matchScore": 118,
+            "matchScorePct": 33.4,
+            "precision": 80.7,
+            "recall": 43.9,
+            "f1": 56.9,
+            "wordExact": 40.4,
+            "coverage": 70.7,
+            "suggestedCorrect": 57.1
+          }
+        }
+      }
+    },
+    "fa_glt_jas_book": {
+      "group": "fa_glt_NT",
+      "tuning": true,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 791,
+        "otherBooksSeconds": 0.091,
+        "coocSeconds": 0.002,
+        "coocHeapMB": 0.2,
+        "coocVerses": 108,
+        "alignedVerses": 108,
+        "suggestMsPerVerse": 1.4,
+        "addMsPerVerse": 0.28,
+        "serializedMB": 2.3,
+        "verses": 107,
+        "matchScore": 983,
+        "matchScorePct": 35,
+        "precision": 81.6,
+        "recall": 45.2,
+        "f1": 58.2,
+        "wordExact": 44.9,
+        "coverage": 69.3,
+        "suggestedCorrect": 64.8,
+        "raw": {
+          "verses": 107,
+          "goldLinks": 2809,
+          "predLinks": 1557,
+          "correctLinks": 1270,
+          "sourceWords": 1725,
+          "sourceExact": 774,
+          "sourceSuggested": 1195,
+          "sourceSuggestedCorrect": 774
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 75,
+            "matchScorePct": 38.5,
+            "precision": 86.4,
+            "recall": 45.6,
+            "f1": 59.7,
+            "wordExact": 46.3,
+            "coverage": 66.7,
+            "suggestedCorrect": 69.5
+          },
+          "10-49": {
+            "verses": 39,
+            "matchScore": 376,
+            "matchScorePct": 37.8,
+            "precision": 82.4,
+            "recall": 48,
+            "f1": 60.7,
+            "wordExact": 46.8,
+            "coverage": 70.7,
+            "suggestedCorrect": 66.2
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 434,
+            "matchScorePct": 31,
+            "precision": 78.9,
+            "recall": 42.3,
+            "f1": 55.1,
+            "wordExact": 42.2,
+            "coverage": 68.3,
+            "suggestedCorrect": 61.7
+          },
+          "100-249": {
+            "verses": 8,
+            "matchScore": 98,
+            "matchScorePct": 45,
+            "precision": 90.2,
+            "recall": 50.5,
+            "f1": 64.7,
+            "wordExact": 51.1,
+            "coverage": 70.7,
+            "suggestedCorrect": 72.3
+          }
+        }
+      }
+    },
+    "fa_glt_mrk_book": {
+      "group": "fa_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 221,
+        "otherBooksSeconds": 0.028,
+        "coocSeconds": 0.01,
+        "coocHeapMB": 1.1,
+        "coocVerses": 678,
+        "alignedVerses": 678,
+        "suggestMsPerVerse": 1,
+        "addMsPerVerse": 0.29,
+        "serializedMB": 2.3,
+        "verses": 463,
+        "matchScore": 4307,
+        "matchScorePct": 39.1,
+        "precision": 80,
+        "recall": 52.1,
+        "f1": 63.1,
+        "wordExact": 48.1,
+        "coverage": 73.3,
+        "suggestedCorrect": 65.1,
+        "raw": {
+          "verses": 463,
+          "goldLinks": 11017,
+          "predLinks": 7183,
+          "correctLinks": 5745,
+          "sourceWords": 7821,
+          "sourceExact": 3760,
+          "sourceSuggested": 5736,
+          "sourceSuggestedCorrect": 3735
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 69,
+            "matchScorePct": 31.1,
+            "precision": 76.7,
+            "recall": 44.6,
+            "f1": 56.4,
+            "wordExact": 40.7,
+            "coverage": 65.3,
+            "suggestedCorrect": 62.4
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 223,
+            "matchScorePct": 26.7,
+            "precision": 73,
+            "recall": 42.4,
+            "f1": 53.6,
+            "wordExact": 38.6,
+            "coverage": 67.5,
+            "suggestedCorrect": 56.7
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 422,
+            "matchScorePct": 36.5,
+            "precision": 78.6,
+            "recall": 50.2,
+            "f1": 61.3,
+            "wordExact": 47.9,
+            "coverage": 71.7,
+            "suggestedCorrect": 64.8
+          },
+          "100-249": {
+            "verses": 150,
+            "matchScore": 1285,
+            "matchScorePct": 36.9,
+            "precision": 78.9,
+            "recall": 50.4,
+            "f1": 61.5,
+            "wordExact": 46,
+            "coverage": 71,
+            "suggestedCorrect": 64.5
+          },
+          "250+": {
+            "verses": 213,
+            "matchScore": 2308,
+            "matchScorePct": 43.3,
+            "precision": 82,
+            "recall": 55.5,
+            "f1": 66.2,
+            "wordExact": 51.5,
+            "coverage": 76.7,
+            "suggestedCorrect": 66.9
+          }
+        }
+      }
+    },
+    "fa_gst_1ti_book": {
+      "group": "fa_gst_NT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 191,
+        "otherBooksSeconds": 0.03,
+        "coocSeconds": 0.003,
+        "coocHeapMB": 0.2,
+        "coocVerses": 113,
+        "alignedVerses": 113,
+        "suggestMsPerVerse": 1.3,
+        "addMsPerVerse": 0.4,
+        "serializedMB": 1.7,
+        "verses": 113,
+        "matchScore": 203,
+        "matchScorePct": 2.9,
+        "precision": 58.7,
+        "recall": 9.6,
+        "f1": 16.5,
+        "wordExact": 13.9,
+        "coverage": 54,
+        "suggestedCorrect": 25.8,
+        "raw": {
+          "verses": 113,
+          "goldLinks": 7111,
+          "predLinks": 1161,
+          "correctLinks": 682,
+          "sourceWords": 1593,
+          "sourceExact": 222,
+          "sourceSuggested": 861,
+          "sourceSuggestedCorrect": 222
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 42,
+            "matchScorePct": 6.4,
+            "precision": 72.8,
+            "recall": 10.2,
+            "f1": 17.9,
+            "wordExact": 21.1,
+            "coverage": 45.8,
+            "suggestedCorrect": 46.2
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 121,
+            "matchScorePct": 5.2,
+            "precision": 65.9,
+            "recall": 10.8,
+            "f1": 18.6,
+            "wordExact": 16.1,
+            "coverage": 54.4,
+            "suggestedCorrect": 29.7
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 38,
+            "matchScorePct": 1.2,
+            "precision": 53.8,
+            "recall": 8.8,
+            "f1": 15.1,
+            "wordExact": 12.3,
+            "coverage": 53.6,
+            "suggestedCorrect": 22.9
+          },
+          "100-249": {
+            "verses": 13,
+            "matchScore": 2,
+            "matchScorePct": 0.2,
+            "precision": 50.5,
+            "recall": 8.9,
+            "f1": 15.1,
+            "wordExact": 9.1,
+            "coverage": 59.8,
+            "suggestedCorrect": 15.3
+          }
+        }
+      }
+    },
+    "fa_gst_2ti_book": {
+      "group": "fa_gst_NT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 221,
+        "otherBooksSeconds": 0.034,
+        "coocSeconds": 0.002,
+        "coocHeapMB": 0.2,
+        "coocVerses": 83,
+        "alignedVerses": 83,
+        "suggestMsPerVerse": 1.4,
+        "addMsPerVerse": 0.31,
+        "serializedMB": 1.7,
+        "verses": 82,
+        "matchScore": 205,
+        "matchScorePct": 3.8,
+        "precision": 62.6,
+        "recall": 9.4,
+        "f1": 16.3,
+        "wordExact": 14.9,
+        "coverage": 53.8,
+        "suggestedCorrect": 27.8,
+        "raw": {
+          "verses": 82,
+          "goldLinks": 5422,
+          "predLinks": 813,
+          "correctLinks": 509,
+          "sourceWords": 1218,
+          "sourceExact": 182,
+          "sourceSuggested": 655,
+          "sourceSuggestedCorrect": 182
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 43,
+            "matchScorePct": 4.9,
+            "precision": 64.6,
+            "recall": 10.9,
+            "f1": 18.7,
+            "wordExact": 17,
+            "coverage": 59.3,
+            "suggestedCorrect": 28.7
+          },
+          "10-49": {
+            "verses": 39,
+            "matchScore": 82,
+            "matchScorePct": 3.8,
+            "precision": 62.6,
+            "recall": 9.4,
+            "f1": 16.3,
+            "wordExact": 12.5,
+            "coverage": 49.1,
+            "suggestedCorrect": 25.5
+          },
+          "50-99": {
+            "verses": 33,
+            "matchScore": 80,
+            "matchScorePct": 3.3,
+            "precision": 61.8,
+            "recall": 8.8,
+            "f1": 15.4,
+            "wordExact": 16.7,
+            "coverage": 56.5,
+            "suggestedCorrect": 29.5
+          }
+        }
+      }
+    },
+    "fa_gst_jas_book": {
+      "group": "fa_gst_NT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 196,
+        "otherBooksSeconds": 0.031,
+        "coocSeconds": 0.004,
+        "coocHeapMB": 0.2,
+        "coocVerses": 108,
+        "alignedVerses": 108,
+        "suggestMsPerVerse": 1.3,
+        "addMsPerVerse": 0.38,
+        "serializedMB": 1.7,
+        "verses": 108,
+        "matchScore": 28,
+        "matchScorePct": 0.3,
+        "precision": 51.4,
+        "recall": 6.4,
+        "f1": 11.4,
+        "wordExact": 10.5,
+        "coverage": 48.5,
+        "suggestedCorrect": 21.7,
+        "raw": {
+          "verses": 108,
+          "goldLinks": 8260,
+          "predLinks": 1036,
+          "correctLinks": 532,
+          "sourceWords": 1741,
+          "sourceExact": 183,
+          "sourceSuggested": 844,
+          "sourceSuggestedCorrect": 183
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 6,
+            "matchScorePct": 0.7,
+            "precision": 55,
+            "recall": 4,
+            "f1": 7.5,
+            "wordExact": 11.4,
+            "coverage": 45.5,
+            "suggestedCorrect": 25
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 2,
+            "matchScorePct": 0.1,
+            "precision": 50.2,
+            "recall": 6.7,
+            "f1": 11.8,
+            "wordExact": 10.4,
+            "coverage": 50.1,
+            "suggestedCorrect": 20.7
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 7,
+            "matchScorePct": 0.2,
+            "precision": 50.7,
+            "recall": 6.3,
+            "f1": 11.2,
+            "wordExact": 9.9,
+            "coverage": 48,
+            "suggestedCorrect": 20.6
+          },
+          "100-249": {
+            "verses": 8,
+            "matchScore": 13,
+            "matchScorePct": 2.9,
+            "precision": 58.4,
+            "recall": 10.1,
+            "f1": 17.2,
+            "wordExact": 14.3,
+            "coverage": 46.6,
+            "suggestedCorrect": 30.6
+          }
+        }
+      }
+    },
+    "gu_glt_1co_book": {
+      "group": "gu_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1151,
+        "otherBooksSeconds": 0.148,
+        "coocSeconds": 0.006,
+        "coocHeapMB": 0.7,
+        "coocVerses": 437,
+        "alignedVerses": 437,
+        "suggestMsPerVerse": 2.6,
+        "addMsPerVerse": 0.28,
+        "serializedMB": 4.3,
+        "verses": 408,
+        "matchScore": 2459,
+        "matchScorePct": 21.5,
+        "precision": 74.1,
+        "recall": 33,
+        "f1": 45.7,
+        "wordExact": 31.4,
+        "coverage": 62.5,
+        "suggestedCorrect": 50.3,
+        "raw": {
+          "verses": 408,
+          "goldLinks": 11457,
+          "predLinks": 5105,
+          "correctLinks": 3782,
+          "sourceWords": 6339,
+          "sourceExact": 1992,
+          "sourceSuggested": 3959,
+          "sourceSuggestedCorrect": 1991
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 52,
+            "matchScorePct": 18.3,
+            "precision": 73.6,
+            "recall": 28.5,
+            "f1": 41.1,
+            "wordExact": 31,
+            "coverage": 59.2,
+            "suggestedCorrect": 52.4
+          },
+          "10-49": {
+            "verses": 38,
+            "matchScore": 246,
+            "matchScorePct": 20.7,
+            "precision": 74.9,
+            "recall": 31.1,
+            "f1": 44,
+            "wordExact": 28.3,
+            "coverage": 59.7,
+            "suggestedCorrect": 47.4
+          },
+          "50-99": {
+            "verses": 45,
+            "matchScore": 264,
+            "matchScorePct": 21.6,
+            "precision": 75.4,
+            "recall": 32.1,
+            "f1": 45,
+            "wordExact": 30.7,
+            "coverage": 58.7,
+            "suggestedCorrect": 52
+          },
+          "100-249": {
+            "verses": 139,
+            "matchScore": 754,
+            "matchScorePct": 19.1,
+            "precision": 70.9,
+            "recall": 32.5,
+            "f1": 44.6,
+            "wordExact": 29.3,
+            "coverage": 62.8,
+            "suggestedCorrect": 46.7
+          },
+          "250+": {
+            "verses": 176,
+            "matchScore": 1143,
+            "matchScorePct": 23.7,
+            "precision": 76.3,
+            "recall": 34.4,
+            "f1": 47.4,
+            "wordExact": 34.2,
+            "coverage": 64.1,
+            "suggestedCorrect": 53.4
+          }
+        }
+      }
+    },
+    "gu_glt_luk_book": {
+      "group": "gu_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 437,
+        "otherBooksSeconds": 0.05,
+        "coocSeconds": 0.02,
+        "coocHeapMB": 1.7,
+        "coocVerses": 1151,
+        "alignedVerses": 1151,
+        "suggestMsPerVerse": 2.3,
+        "addMsPerVerse": 0.33,
+        "serializedMB": 4.3,
+        "verses": 1102,
+        "matchScore": 9944,
+        "matchScorePct": 31.7,
+        "precision": 81.5,
+        "recall": 41.1,
+        "f1": 54.6,
+        "wordExact": 41.2,
+        "coverage": 66.9,
+        "suggestedCorrect": 61.1,
+        "raw": {
+          "verses": 1102,
+          "goldLinks": 31323,
+          "predLinks": 15792,
+          "correctLinks": 12868,
+          "sourceWords": 18394,
+          "sourceExact": 7580,
+          "sourceSuggested": 12307,
+          "sourceSuggestedCorrect": 7525
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 25,
+            "matchScorePct": 11.8,
+            "precision": 70.5,
+            "recall": 20.3,
+            "f1": 31.5,
+            "wordExact": 21.9,
+            "coverage": 34.9,
+            "suggestedCorrect": 62.7
+          },
+          "10-49": {
+            "verses": 39,
+            "matchScore": 291,
+            "matchScorePct": 29.5,
+            "precision": 83.9,
+            "recall": 36.4,
+            "f1": 50.8,
+            "wordExact": 41,
+            "coverage": 59.9,
+            "suggestedCorrect": 68.5
+          },
+          "50-99": {
+            "verses": 46,
+            "matchScore": 242,
+            "matchScorePct": 24.2,
+            "precision": 78.3,
+            "recall": 33.5,
+            "f1": 46.9,
+            "wordExact": 34.7,
+            "coverage": 53.5,
+            "suggestedCorrect": 64.8
+          },
+          "100-249": {
+            "verses": 138,
+            "matchScore": 995,
+            "matchScorePct": 25,
+            "precision": 80.2,
+            "recall": 33.2,
+            "f1": 47,
+            "wordExact": 34.3,
+            "coverage": 57.9,
+            "suggestedCorrect": 58.6
+          },
+          "250+": {
+            "verses": 869,
+            "matchScore": 8391,
+            "matchScorePct": 33.4,
+            "precision": 81.7,
+            "recall": 43,
+            "f1": 56.3,
+            "wordExact": 42.8,
+            "coverage": 69.6,
+            "suggestedCorrect": 61.1
+          }
+        }
+      }
+    },
+    "hi_glt_1co_book": {
+      "group": "hi_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 2331,
+        "otherBooksSeconds": 0.349,
+        "coocSeconds": 0.01,
+        "coocHeapMB": 0.7,
+        "coocVerses": 437,
+        "alignedVerses": 437,
+        "suggestMsPerVerse": 1.8,
+        "addMsPerVerse": 0.35,
+        "serializedMB": 5.1,
+        "verses": 436,
+        "matchScore": 4220,
+        "matchScorePct": 32.5,
+        "precision": 76.9,
+        "recall": 46.5,
+        "f1": 58,
+        "wordExact": 41.5,
+        "coverage": 82.2,
+        "suggestedCorrect": 50.5,
+        "raw": {
+          "verses": 436,
+          "goldLinks": 12978,
+          "predLinks": 7842,
+          "correctLinks": 6031,
+          "sourceWords": 6810,
+          "sourceExact": 2829,
+          "sourceSuggested": 5596,
+          "sourceSuggestedCorrect": 2825
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 84,
+            "matchScorePct": 26.8,
+            "precision": 75.6,
+            "recall": 39.6,
+            "f1": 52,
+            "wordExact": 40.8,
+            "coverage": 80.5,
+            "suggestedCorrect": 50.7
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 429,
+            "matchScorePct": 33.6,
+            "precision": 78,
+            "recall": 46.8,
+            "f1": 58.5,
+            "wordExact": 39.5,
+            "coverage": 86.9,
+            "suggestedCorrect": 45.4
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 483,
+            "matchScorePct": 34.2,
+            "precision": 77.1,
+            "recall": 48.6,
+            "f1": 59.6,
+            "wordExact": 44.8,
+            "coverage": 82.7,
+            "suggestedCorrect": 54.1
+          },
+          "100-249": {
+            "verses": 150,
+            "matchScore": 1376,
+            "matchScorePct": 28.6,
+            "precision": 74.3,
+            "recall": 43.7,
+            "f1": 55,
+            "wordExact": 38.9,
+            "coverage": 82.5,
+            "suggestedCorrect": 47.2
+          },
+          "250+": {
+            "verses": 186,
+            "matchScore": 1848,
+            "matchScorePct": 35.8,
+            "precision": 78.9,
+            "recall": 48.8,
+            "f1": 60.3,
+            "wordExact": 43.4,
+            "coverage": 80.7,
+            "suggestedCorrect": 53.6
+          }
+        }
+      }
+    },
+    "hi_glt_heb_book": {
+      "group": "hi_glt_NT",
+      "tuning": true,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 2465,
+        "otherBooksSeconds": 0.339,
+        "coocSeconds": 0.006,
+        "coocHeapMB": 0.6,
+        "coocVerses": 303,
+        "alignedVerses": 303,
+        "suggestMsPerVerse": 1.9,
+        "addMsPerVerse": 0.41,
+        "serializedMB": 5.1,
+        "verses": 301,
+        "matchScore": 2848,
+        "matchScorePct": 25.7,
+        "precision": 76.7,
+        "recall": 36.9,
+        "f1": 49.8,
+        "wordExact": 30,
+        "coverage": 77.5,
+        "suggestedCorrect": 38.4,
+        "raw": {
+          "verses": 301,
+          "goldLinks": 11075,
+          "predLinks": 5328,
+          "correctLinks": 4088,
+          "sourceWords": 4920,
+          "sourceExact": 1478,
+          "sourceSuggested": 3812,
+          "sourceSuggestedCorrect": 1463
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 86,
+            "matchScorePct": 23.6,
+            "precision": 71.1,
+            "recall": 39.8,
+            "f1": 51,
+            "wordExact": 29.7,
+            "coverage": 84.4,
+            "suggestedCorrect": 35.2
+          },
+          "10-49": {
+            "verses": 39,
+            "matchScore": 335,
+            "matchScorePct": 23.4,
+            "precision": 74.7,
+            "recall": 35.3,
+            "f1": 47.9,
+            "wordExact": 28.8,
+            "coverage": 79.9,
+            "suggestedCorrect": 35.7
+          },
+          "50-99": {
+            "verses": 49,
+            "matchScore": 440,
+            "matchScorePct": 23.8,
+            "precision": 75.9,
+            "recall": 34.9,
+            "f1": 47.8,
+            "wordExact": 28.4,
+            "coverage": 77.2,
+            "suggestedCorrect": 35.8
+          },
+          "100-249": {
+            "verses": 150,
+            "matchScore": 1522,
+            "matchScorePct": 27.2,
+            "precision": 77.7,
+            "recall": 38.1,
+            "f1": 51.1,
+            "wordExact": 30.2,
+            "coverage": 77.2,
+            "suggestedCorrect": 38.9
+          },
+          "250+": {
+            "verses": 53,
+            "matchScore": 465,
+            "matchScorePct": 25.3,
+            "precision": 77.3,
+            "recall": 35.9,
+            "f1": 49,
+            "wordExact": 32.2,
+            "coverage": 75.2,
+            "suggestedCorrect": 42.3
+          }
+        }
+      }
+    },
+    "hi_glt_jhn_book": {
+      "group": "hi_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1889,
+        "otherBooksSeconds": 0.276,
+        "coocSeconds": 0.017,
+        "coocHeapMB": 1.2,
+        "coocVerses": 879,
+        "alignedVerses": 879,
+        "suggestMsPerVerse": 2.1,
+        "addMsPerVerse": 0.41,
+        "serializedMB": 5.1,
+        "verses": 868,
+        "matchScore": 10829,
+        "matchScorePct": 41.9,
+        "precision": 78.9,
+        "recall": 57.2,
+        "f1": 66.3,
+        "wordExact": 48.6,
+        "coverage": 88.1,
+        "suggestedCorrect": 55,
+        "raw": {
+          "verses": 868,
+          "goldLinks": 25839,
+          "predLinks": 18749,
+          "correctLinks": 14789,
+          "sourceWords": 15433,
+          "sourceExact": 7494,
+          "sourceSuggested": 13593,
+          "sourceSuggestedCorrect": 7473
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 78,
+            "matchScorePct": 43.3,
+            "precision": 80.5,
+            "recall": 57.2,
+            "f1": 66.9,
+            "wordExact": 52.8,
+            "coverage": 85.4,
+            "suggestedCorrect": 61.9
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 471,
+            "matchScorePct": 45.1,
+            "precision": 80,
+            "recall": 60.1,
+            "f1": 68.6,
+            "wordExact": 50.6,
+            "coverage": 88.1,
+            "suggestedCorrect": 57.1
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 570,
+            "matchScorePct": 39,
+            "precision": 78,
+            "recall": 54.3,
+            "f1": 64,
+            "wordExact": 47.9,
+            "coverage": 87.1,
+            "suggestedCorrect": 54.7
+          },
+          "100-249": {
+            "verses": 144,
+            "matchScore": 1696,
+            "matchScorePct": 42.2,
+            "precision": 78.9,
+            "recall": 57.7,
+            "f1": 66.7,
+            "wordExact": 50.4,
+            "coverage": 87.5,
+            "suggestedCorrect": 57.2
+          },
+          "250+": {
+            "verses": 624,
+            "matchScore": 8014,
+            "matchScorePct": 41.9,
+            "precision": 78.9,
+            "recall": 57.2,
+            "f1": 66.3,
+            "wordExact": 48,
+            "coverage": 88.3,
+            "suggestedCorrect": 54.3
+          }
+        }
+      }
+    },
+    "hi_glt_luk_book": {
+      "group": "hi_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1619,
+        "otherBooksSeconds": 0.246,
+        "coocSeconds": 0.023,
+        "coocHeapMB": 1.7,
+        "coocVerses": 1151,
+        "alignedVerses": 1149,
+        "suggestMsPerVerse": 1.6,
+        "addMsPerVerse": 0.39,
+        "serializedMB": 5.1,
+        "verses": 459,
+        "matchScore": 3715,
+        "matchScorePct": 38.3,
+        "precision": 76.8,
+        "recall": 54.9,
+        "f1": 64,
+        "wordExact": 48.3,
+        "coverage": 80.4,
+        "suggestedCorrect": 58.6,
+        "raw": {
+          "verses": 459,
+          "goldLinks": 9701,
+          "predLinks": 6927,
+          "correctLinks": 5321,
+          "sourceWords": 6283,
+          "sourceExact": 3033,
+          "sourceSuggested": 5054,
+          "sourceSuggestedCorrect": 2960
+        },
+        "stages": {
+          "0-9": {
+            "verses": 6,
+            "matchScore": 12,
+            "matchScorePct": 9.6,
+            "precision": 58.3,
+            "recall": 33.6,
+            "f1": 42.6,
+            "wordExact": 23.8,
+            "coverage": 61.3,
+            "suggestedCorrect": 38.8
+          },
+          "10-49": {
+            "verses": 20,
+            "matchScore": 125,
+            "matchScorePct": 32.7,
+            "precision": 71.5,
+            "recall": 54.5,
+            "f1": 61.9,
+            "wordExact": 46,
+            "coverage": 77.9,
+            "suggestedCorrect": 58.6
+          },
+          "50-99": {
+            "verses": 16,
+            "matchScore": 108,
+            "matchScorePct": 33,
+            "precision": 72.7,
+            "recall": 52.9,
+            "f1": 61.2,
+            "wordExact": 43,
+            "coverage": 77.8,
+            "suggestedCorrect": 52.9
+          },
+          "100-249": {
+            "verses": 58,
+            "matchScore": 526,
+            "matchScorePct": 35.2,
+            "precision": 75.7,
+            "recall": 51.7,
+            "f1": 61.4,
+            "wordExact": 40.1,
+            "coverage": 81.4,
+            "suggestedCorrect": 47.2
+          },
+          "250+": {
+            "verses": 359,
+            "matchScore": 2944,
+            "matchScorePct": 39.9,
+            "precision": 77.8,
+            "recall": 55.9,
+            "f1": 65.1,
+            "wordExact": 50.4,
+            "coverage": 80.9,
+            "suggestedCorrect": 60.9
+          }
+        }
+      }
+    },
+    "hi_gst_1co_book": {
+      "group": "hi_gst_NT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 1036,
+        "otherBooksSeconds": 0.192,
+        "coocSeconds": 0.012,
+        "coocHeapMB": 0.8,
+        "coocVerses": 437,
+        "alignedVerses": 437,
+        "suggestMsPerVerse": 3.1,
+        "addMsPerVerse": 0.48,
+        "serializedMB": 5.7,
+        "verses": 407,
+        "matchScore": 1358,
+        "matchScorePct": 4.2,
+        "precision": 61,
+        "recall": 11.7,
+        "f1": 19.6,
+        "wordExact": 13.1,
+        "coverage": 66.1,
+        "suggestedCorrect": 18.3,
+        "raw": {
+          "verses": 407,
+          "goldLinks": 32183,
+          "predLinks": 6192,
+          "correctLinks": 3775,
+          "sourceWords": 6274,
+          "sourceExact": 825,
+          "sourceSuggested": 4148,
+          "sourceSuggestedCorrect": 759
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": -5,
+            "matchScorePct": -0.7,
+            "precision": 48.2,
+            "recall": 10,
+            "f1": 16.6,
+            "wordExact": 23,
+            "coverage": 74.7,
+            "suggestedCorrect": 29.2
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 98,
+            "matchScorePct": 3,
+            "precision": 57.6,
+            "recall": 11.4,
+            "f1": 19,
+            "wordExact": 10.7,
+            "coverage": 71.8,
+            "suggestedCorrect": 14.9
+          },
+          "50-99": {
+            "verses": 41,
+            "matchScore": -1,
+            "matchScorePct": 0,
+            "precision": 49.9,
+            "recall": 5.1,
+            "f1": 9.3,
+            "wordExact": 8.3,
+            "coverage": 68.1,
+            "suggestedCorrect": 10.7
+          },
+          "100-249": {
+            "verses": 146,
+            "matchScore": 470,
+            "matchScorePct": 4,
+            "precision": 60.3,
+            "recall": 11.6,
+            "f1": 19.5,
+            "wordExact": 12.3,
+            "coverage": 65.7,
+            "suggestedCorrect": 17.6
+          },
+          "250+": {
+            "verses": 170,
+            "matchScore": 796,
+            "matchScorePct": 7.3,
+            "precision": 65.5,
+            "recall": 15.4,
+            "f1": 24.9,
+            "wordExact": 15.2,
+            "coverage": 63.9,
+            "suggestedCorrect": 21.1
+          }
+        }
+      }
+    },
+    "hi_gst_est_book": {
+      "group": "hi_gst_OT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 685,
+        "otherBooksSeconds": 0.109,
+        "coocSeconds": 0.005,
+        "coocHeapMB": 0.4,
+        "coocVerses": 167,
+        "alignedVerses": 167,
+        "suggestMsPerVerse": 2.3,
+        "addMsPerVerse": 0.56,
+        "serializedMB": 4.1,
+        "verses": 150,
+        "matchScore": 487,
+        "matchScorePct": 4.3,
+        "precision": 59.4,
+        "recall": 13.7,
+        "f1": 22.3,
+        "wordExact": 13.1,
+        "coverage": 65.8,
+        "suggestedCorrect": 19.7,
+        "raw": {
+          "verses": 150,
+          "goldLinks": 11247,
+          "predLinks": 2603,
+          "correctLinks": 1545,
+          "sourceWords": 2708,
+          "sourceExact": 356,
+          "sourceSuggested": 1781,
+          "sourceSuggestedCorrect": 350
+        },
+        "stages": {
+          "0-9": {
+            "verses": 9,
+            "matchScore": 10,
+            "matchScorePct": 1.7,
+            "precision": 55.7,
+            "recall": 8.6,
+            "f1": 14.9,
+            "wordExact": 6.3,
+            "coverage": 47.9,
+            "suggestedCorrect": 13.2
+          },
+          "10-49": {
+            "verses": 37,
+            "matchScore": 35,
+            "matchScorePct": 1.2,
+            "precision": 53,
+            "recall": 10.5,
+            "f1": 17.5,
+            "wordExact": 9.4,
+            "coverage": 63.2,
+            "suggestedCorrect": 14.9
+          },
+          "50-99": {
+            "verses": 46,
+            "matchScore": 122,
+            "matchScorePct": 3.8,
+            "precision": 57.3,
+            "recall": 14.7,
+            "f1": 23.4,
+            "wordExact": 13.7,
+            "coverage": 69.2,
+            "suggestedCorrect": 19.3
+          },
+          "100-249": {
+            "verses": 58,
+            "matchScore": 320,
+            "matchScorePct": 7.1,
+            "precision": 64.5,
+            "recall": 15.8,
+            "f1": 25.4,
+            "wordExact": 16,
+            "coverage": 67,
+            "suggestedCorrect": 23.4
+          }
+        }
+      }
+    },
+    "hi_gst_ezr_book": {
+      "group": "hi_gst_OT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 572,
+        "otherBooksSeconds": 0.097,
+        "coocSeconds": 0.01,
+        "coocHeapMB": 0.6,
+        "coocVerses": 280,
+        "alignedVerses": 280,
+        "suggestMsPerVerse": 1.6,
+        "addMsPerVerse": 0.32,
+        "serializedMB": 4.1,
+        "verses": 263,
+        "matchScore": 920,
+        "matchScorePct": 7.8,
+        "precision": 65.6,
+        "recall": 16.5,
+        "f1": 26.4,
+        "wordExact": 19,
+        "coverage": 58.5,
+        "suggestedCorrect": 32.3,
+        "raw": {
+          "verses": 263,
+          "goldLinks": 11758,
+          "predLinks": 2958,
+          "correctLinks": 1939,
+          "sourceWords": 3499,
+          "sourceExact": 665,
+          "sourceSuggested": 2048,
+          "sourceSuggestedCorrect": 662
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 21,
+            "matchScorePct": 2.9,
+            "precision": 58.1,
+            "recall": 10.3,
+            "f1": 17.5,
+            "wordExact": 12.4,
+            "coverage": 58.8,
+            "suggestedCorrect": 21
+          },
+          "10-49": {
+            "verses": 39,
+            "matchScore": 143,
+            "matchScorePct": 29.8,
+            "precision": 86.7,
+            "recall": 35.2,
+            "f1": 50.1,
+            "wordExact": 29.1,
+            "coverage": 48.4,
+            "suggestedCorrect": 60.2
+          },
+          "50-99": {
+            "verses": 44,
+            "matchScore": 157,
+            "matchScorePct": 8.8,
+            "precision": 66.2,
+            "recall": 18,
+            "f1": 28.3,
+            "wordExact": 20.1,
+            "coverage": 58.5,
+            "suggestedCorrect": 34.4
+          },
+          "100-249": {
+            "verses": 142,
+            "matchScore": 481,
+            "matchScorePct": 5.8,
+            "precision": 62.5,
+            "recall": 14.5,
+            "f1": 23.5,
+            "wordExact": 15.8,
+            "coverage": 57.9,
+            "suggestedCorrect": 27.1
+          },
+          "250+": {
+            "verses": 28,
+            "matchScore": 118,
+            "matchScorePct": 27.3,
+            "precision": 76.8,
+            "recall": 39.1,
+            "f1": 51.8,
+            "wordExact": 44.9,
+            "coverage": 78.3,
+            "suggestedCorrect": 57.4
+          }
+        }
+      }
+    },
+    "hi_gst_mat_book": {
+      "group": "hi_gst_NT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 437,
+        "otherBooksSeconds": 0.072,
+        "coocSeconds": 0.026,
+        "coocHeapMB": 1.8,
+        "coocVerses": 1065,
+        "alignedVerses": 1036,
+        "suggestMsPerVerse": 2.5,
+        "addMsPerVerse": 0.45,
+        "serializedMB": 5.7,
+        "verses": 964,
+        "matchScore": 3067,
+        "matchScorePct": 6.6,
+        "precision": 61.3,
+        "recall": 18,
+        "f1": 27.8,
+        "wordExact": 26.6,
+        "coverage": 66.8,
+        "suggestedCorrect": 38.1,
+        "raw": {
+          "verses": 964,
+          "goldLinks": 46340,
+          "predLinks": 13599,
+          "correctLinks": 8333,
+          "sourceWords": 16343,
+          "sourceExact": 4350,
+          "sourceSuggested": 10918,
+          "sourceSuggestedCorrect": 4162
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 73,
+            "matchScorePct": 34.9,
+            "precision": 86.1,
+            "recall": 41.6,
+            "f1": 56.1,
+            "wordExact": 47.2,
+            "coverage": 61.6,
+            "suggestedCorrect": 76.5
+          },
+          "10-49": {
+            "verses": 39,
+            "matchScore": 83,
+            "matchScorePct": 4.2,
+            "precision": 57.4,
+            "recall": 16.4,
+            "f1": 25.5,
+            "wordExact": 23.5,
+            "coverage": 60.5,
+            "suggestedCorrect": 38
+          },
+          "50-99": {
+            "verses": 44,
+            "matchScore": 150,
+            "matchScorePct": 4.2,
+            "precision": 63.6,
+            "recall": 9.7,
+            "f1": 16.8,
+            "wordExact": 18.5,
+            "coverage": 58.5,
+            "suggestedCorrect": 27.1
+          },
+          "100-249": {
+            "verses": 134,
+            "matchScore": 249,
+            "matchScorePct": 4,
+            "precision": 56.9,
+            "recall": 16.6,
+            "f1": 25.7,
+            "wordExact": 24.9,
+            "coverage": 61.7,
+            "suggestedCorrect": 38.5
+          },
+          "250+": {
+            "verses": 737,
+            "matchScore": 2512,
+            "matchScorePct": 7.3,
+            "precision": 61.9,
+            "recall": 19,
+            "f1": 29.1,
+            "wordExact": 27.3,
+            "coverage": 68.7,
+            "suggestedCorrect": 38.1
+          }
+        }
+      }
+    },
+    "hi_gst_neh_book": {
+      "group": "hi_gst_OT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 447,
+        "otherBooksSeconds": 0.081,
+        "coocSeconds": 0.012,
+        "coocHeapMB": 0.8,
+        "coocVerses": 406,
+        "alignedVerses": 405,
+        "suggestMsPerVerse": 1.5,
+        "addMsPerVerse": 0.39,
+        "serializedMB": 4.1,
+        "verses": 385,
+        "matchScore": 951,
+        "matchScorePct": 5.1,
+        "precision": 60.4,
+        "recall": 14.7,
+        "f1": 23.6,
+        "wordExact": 17.8,
+        "coverage": 63.6,
+        "suggestedCorrect": 27.9,
+        "raw": {
+          "verses": 385,
+          "goldLinks": 18736,
+          "predLinks": 4561,
+          "correctLinks": 2756,
+          "sourceWords": 4944,
+          "sourceExact": 880,
+          "sourceSuggested": 3145,
+          "sourceSuggestedCorrect": 878
+        },
+        "stages": {
+          "0-9": {
+            "verses": 8,
+            "matchScore": -12,
+            "matchScorePct": -2.5,
+            "precision": 43.2,
+            "recall": 7.8,
+            "f1": 13.2,
+            "wordExact": 10.1,
+            "coverage": 48.6,
+            "suggestedCorrect": 20.9
+          },
+          "10-49": {
+            "verses": 36,
+            "matchScore": 223,
+            "matchScorePct": 8.5,
+            "precision": 65.7,
+            "recall": 17.8,
+            "f1": 28,
+            "wordExact": 16.1,
+            "coverage": 68.5,
+            "suggestedCorrect": 23.5
+          },
+          "50-99": {
+            "verses": 44,
+            "matchScore": 120,
+            "matchScorePct": 4.1,
+            "precision": 60.3,
+            "recall": 12.2,
+            "f1": 20.3,
+            "wordExact": 14.2,
+            "coverage": 61.9,
+            "suggestedCorrect": 22.9
+          },
+          "100-249": {
+            "verses": 146,
+            "matchScore": 376,
+            "matchScorePct": 5.9,
+            "precision": 61.9,
+            "recall": 15.3,
+            "f1": 24.5,
+            "wordExact": 17.6,
+            "coverage": 59,
+            "suggestedCorrect": 29.8
+          },
+          "250+": {
+            "verses": 151,
+            "matchScore": 244,
+            "matchScorePct": 3.9,
+            "precision": 57.7,
+            "recall": 14.5,
+            "f1": 23.2,
+            "wordExact": 20.7,
+            "coverage": 69.1,
+            "suggestedCorrect": 29.8
+          }
+        }
+      }
+    },
+    "id_glt_1ti_book": {
+      "group": "id_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 61,
+        "otherBooksSeconds": 0.007,
+        "coocSeconds": 0.002,
+        "coocHeapMB": 0.1,
+        "coocVerses": 113,
+        "alignedVerses": 86,
+        "suggestMsPerVerse": 0.4,
+        "addMsPerVerse": 0.29,
+        "serializedMB": 0.6,
+        "verses": 85,
+        "matchScore": 743,
+        "matchScorePct": 38.3,
+        "precision": 83.3,
+        "recall": 47.9,
+        "f1": 60.8,
+        "wordExact": 43.5,
+        "coverage": 70.3,
+        "suggestedCorrect": 61.9,
+        "raw": {
+          "verses": 85,
+          "goldLinks": 1941,
+          "predLinks": 1115,
+          "correctLinks": 929,
+          "sourceWords": 1207,
+          "sourceExact": 525,
+          "sourceSuggested": 848,
+          "sourceSuggestedCorrect": 525
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 77,
+            "matchScorePct": 33.2,
+            "precision": 85.3,
+            "recall": 40.1,
+            "f1": 54.6,
+            "wordExact": 40.8,
+            "coverage": 62.7,
+            "suggestedCorrect": 65.2
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 341,
+            "matchScorePct": 38.4,
+            "precision": 82.5,
+            "recall": 48.8,
+            "f1": 61.3,
+            "wordExact": 42.2,
+            "coverage": 72.2,
+            "suggestedCorrect": 58.5
+          },
+          "50-99": {
+            "verses": 35,
+            "matchScore": 325,
+            "matchScorePct": 39.5,
+            "precision": 83.8,
+            "recall": 49,
+            "f1": 61.8,
+            "wordExact": 45.6,
+            "coverage": 70.2,
+            "suggestedCorrect": 65
+          }
+        }
+      }
+    },
+    "id_glt_3jn_book": {
+      "group": "id_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 132,
+        "otherBooksSeconds": 0.016,
+        "coocSeconds": 0,
+        "coocHeapMB": 0,
+        "coocVerses": 15,
+        "alignedVerses": 15,
+        "suggestMsPerVerse": 0.5,
+        "addMsPerVerse": 0.33,
+        "serializedMB": 0.6,
+        "verses": 12,
+        "matchScore": 117,
+        "matchScorePct": 36.7,
+        "precision": 85,
+        "recall": 44.5,
+        "f1": 58.4,
+        "wordExact": 38.5,
+        "coverage": 69.8,
+        "suggestedCorrect": 55.1,
+        "raw": {
+          "verses": 12,
+          "goldLinks": 319,
+          "predLinks": 167,
+          "correctLinks": 142,
+          "sourceWords": 182,
+          "sourceExact": 70,
+          "sourceSuggested": 127,
+          "sourceSuggestedCorrect": 70
+        },
+        "stages": {
+          "0-9": {
+            "verses": 7,
+            "matchScore": 62,
+            "matchScorePct": 30.1,
+            "precision": 84.4,
+            "recall": 36.9,
+            "f1": 51.3,
+            "wordExact": 31.8,
+            "coverage": 64.5,
+            "suggestedCorrect": 49.3
+          },
+          "10-49": {
+            "verses": 5,
+            "matchScore": 55,
+            "matchScorePct": 48.7,
+            "precision": 85.7,
+            "recall": 58.4,
+            "f1": 69.5,
+            "wordExact": 48,
+            "coverage": 77.3,
+            "suggestedCorrect": 62.1
+          }
+        }
+      }
+    },
+    "id_glt_tit_book": {
+      "group": "id_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 101,
+        "otherBooksSeconds": 0.011,
+        "coocSeconds": 0.001,
+        "coocHeapMB": 0.1,
+        "coocVerses": 46,
+        "alignedVerses": 46,
+        "suggestMsPerVerse": 0.5,
+        "addMsPerVerse": 0.28,
+        "serializedMB": 0.6,
+        "verses": 46,
+        "matchScore": 361,
+        "matchScorePct": 34.2,
+        "precision": 81.7,
+        "recall": 44.1,
+        "f1": 57.3,
+        "wordExact": 41.9,
+        "coverage": 67.1,
+        "suggestedCorrect": 62.4,
+        "raw": {
+          "verses": 46,
+          "goldLinks": 1055,
+          "predLinks": 569,
+          "correctLinks": 465,
+          "sourceWords": 659,
+          "sourceExact": 276,
+          "sourceSuggested": 442,
+          "sourceSuggestedCorrect": 276
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 89,
+            "matchScorePct": 35,
+            "precision": 81.6,
+            "recall": 45.3,
+            "f1": 58.3,
+            "wordExact": 45.6,
+            "coverage": 69.4,
+            "suggestedCorrect": 65.8
+          },
+          "10-49": {
+            "verses": 36,
+            "matchScore": 272,
+            "matchScorePct": 34,
+            "precision": 81.8,
+            "recall": 43.7,
+            "f1": 57,
+            "wordExact": 40.7,
+            "coverage": 66.3,
+            "suggestedCorrect": 61.3
+          }
+        }
+      }
+    },
+    "ne_glt_1jn_book": {
+      "group": "ne_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 606,
+        "otherBooksSeconds": 0.076,
+        "coocSeconds": 0.002,
+        "coocHeapMB": 0.2,
+        "coocVerses": 105,
+        "alignedVerses": 105,
+        "suggestMsPerVerse": 1.8,
+        "addMsPerVerse": 0.46,
+        "serializedMB": 2.1,
+        "verses": 105,
+        "matchScore": 709,
+        "matchScorePct": 26.9,
+        "precision": 70.8,
+        "recall": 45.8,
+        "f1": 55.6,
+        "wordExact": 41.6,
+        "coverage": 67.9,
+        "suggestedCorrect": 61.2,
+        "raw": {
+          "verses": 105,
+          "goldLinks": 2636,
+          "predLinks": 1707,
+          "correctLinks": 1208,
+          "sourceWords": 2137,
+          "sourceExact": 890,
+          "sourceSuggested": 1450,
+          "sourceSuggestedCorrect": 888
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 45,
+            "matchScorePct": 17.6,
+            "precision": 66,
+            "recall": 36.5,
+            "f1": 47,
+            "wordExact": 33.3,
+            "coverage": 58.5,
+            "suggestedCorrect": 57
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 219,
+            "matchScorePct": 21.8,
+            "precision": 67.7,
+            "recall": 41.7,
+            "f1": 51.6,
+            "wordExact": 35.9,
+            "coverage": 63.5,
+            "suggestedCorrect": 56.5
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 400,
+            "matchScorePct": 31.6,
+            "precision": 73,
+            "recall": 50,
+            "f1": 59.3,
+            "wordExact": 46.5,
+            "coverage": 72.4,
+            "suggestedCorrect": 63.9
+          },
+          "100-249": {
+            "verses": 5,
+            "matchScore": 45,
+            "matchScorePct": 40.9,
+            "precision": 78.5,
+            "recall": 56.4,
+            "f1": 65.6,
+            "wordExact": 56.2,
+            "coverage": 75.3,
+            "suggestedCorrect": 74.6
+          }
+        }
+      }
+    },
+    "ne_glt_2co_book": {
+      "group": "ne_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 455,
+        "otherBooksSeconds": 0.055,
+        "coocSeconds": 0.004,
+        "coocHeapMB": 0.5,
+        "coocVerses": 256,
+        "alignedVerses": 256,
+        "suggestMsPerVerse": 1.3,
+        "addMsPerVerse": 0.39,
+        "serializedMB": 2.1,
+        "verses": 256,
+        "matchScore": 1685,
+        "matchScorePct": 25.7,
+        "precision": 80,
+        "recall": 34.3,
+        "f1": 48,
+        "wordExact": 36.5,
+        "coverage": 55.2,
+        "suggestedCorrect": 66.1,
+        "raw": {
+          "verses": 256,
+          "goldLinks": 6545,
+          "predLinks": 2809,
+          "correctLinks": 2247,
+          "sourceWords": 4472,
+          "sourceExact": 1632,
+          "sourceSuggested": 2470,
+          "sourceSuggestedCorrect": 1632
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 76,
+            "matchScorePct": 26.8,
+            "precision": 78.8,
+            "recall": 36.6,
+            "f1": 50,
+            "wordExact": 41.5,
+            "coverage": 58,
+            "suggestedCorrect": 71.5
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 263,
+            "matchScorePct": 27.4,
+            "precision": 79,
+            "recall": 37.3,
+            "f1": 50.7,
+            "wordExact": 38.7,
+            "coverage": 57,
+            "suggestedCorrect": 67.9
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 333,
+            "matchScorePct": 27.7,
+            "precision": 81.6,
+            "recall": 35.8,
+            "f1": 49.8,
+            "wordExact": 38.8,
+            "coverage": 56.2,
+            "suggestedCorrect": 69
+          },
+          "100-249": {
+            "verses": 150,
+            "matchScore": 949,
+            "matchScorePct": 23.9,
+            "precision": 79.3,
+            "recall": 32.4,
+            "f1": 46,
+            "wordExact": 34,
+            "coverage": 53.7,
+            "suggestedCorrect": 63.4
+          },
+          "250+": {
+            "verses": 6,
+            "matchScore": 64,
+            "matchScorePct": 47.4,
+            "precision": 92.1,
+            "recall": 51.9,
+            "f1": 66.4,
+            "wordExact": 55.6,
+            "coverage": 69.7,
+            "suggestedCorrect": 79.7
+          }
+        }
+      }
+    },
+    "ne_glt_eph_book": {
+      "group": "ne_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 556,
+        "otherBooksSeconds": 0.07,
+        "coocSeconds": 0.002,
+        "coocHeapMB": 0.3,
+        "coocVerses": 155,
+        "alignedVerses": 155,
+        "suggestMsPerVerse": 1.3,
+        "addMsPerVerse": 0.32,
+        "serializedMB": 2.1,
+        "verses": 150,
+        "matchScore": 900,
+        "matchScorePct": 29.3,
+        "precision": 79.6,
+        "recall": 39.4,
+        "f1": 52.7,
+        "wordExact": 40.2,
+        "coverage": 58,
+        "suggestedCorrect": 69.2,
+        "raw": {
+          "verses": 150,
+          "goldLinks": 3072,
+          "predLinks": 1520,
+          "correctLinks": 1210,
+          "sourceWords": 2330,
+          "sourceExact": 936,
+          "sourceSuggested": 1351,
+          "sourceSuggestedCorrect": 935
+        },
+        "stages": {
+          "0-9": {
+            "verses": 8,
+            "matchScore": 62,
+            "matchScorePct": 36.9,
+            "precision": 89.7,
+            "recall": 41.7,
+            "f1": 56.9,
+            "wordExact": 46.9,
+            "coverage": 59.2,
+            "suggestedCorrect": 79.2
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 286,
+            "matchScorePct": 29.7,
+            "precision": 81.9,
+            "recall": 38.1,
+            "f1": 52,
+            "wordExact": 39.9,
+            "coverage": 60,
+            "suggestedCorrect": 66.4
+          },
+          "50-99": {
+            "verses": 48,
+            "matchScore": 276,
+            "matchScorePct": 28.6,
+            "precision": 79,
+            "recall": 39,
+            "f1": 52.2,
+            "wordExact": 39.6,
+            "coverage": 56.5,
+            "suggestedCorrect": 70
+          },
+          "100-249": {
+            "verses": 54,
+            "matchScore": 276,
+            "matchScorePct": 28.2,
+            "precision": 76.6,
+            "recall": 40.6,
+            "f1": 53.1,
+            "wordExact": 39.9,
+            "coverage": 57.5,
+            "suggestedCorrect": 69.2
+          }
+        }
+      }
+    },
+    "ne_glt_gal_book": {
+      "group": "ne_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 562,
+        "otherBooksSeconds": 0.075,
+        "coocSeconds": 0.003,
+        "coocHeapMB": 0.3,
+        "coocVerses": 149,
+        "alignedVerses": 149,
+        "suggestMsPerVerse": 1.3,
+        "addMsPerVerse": 0.27,
+        "serializedMB": 2.1,
+        "verses": 148,
+        "matchScore": 1023,
+        "matchScorePct": 29.6,
+        "precision": 84.6,
+        "recall": 36.2,
+        "f1": 50.7,
+        "wordExact": 37.5,
+        "coverage": 57.9,
+        "suggestedCorrect": 64.8,
+        "raw": {
+          "verses": 148,
+          "goldLinks": 3453,
+          "predLinks": 1477,
+          "correctLinks": 1250,
+          "sourceWords": 2201,
+          "sourceExact": 825,
+          "sourceSuggested": 1274,
+          "sourceSuggestedCorrect": 825
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 67,
+            "matchScorePct": 29.5,
+            "precision": 84.5,
+            "recall": 36.1,
+            "f1": 50.6,
+            "wordExact": 35.2,
+            "coverage": 54.7,
+            "suggestedCorrect": 64.4
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 291,
+            "matchScorePct": 28.8,
+            "precision": 82.6,
+            "recall": 36.5,
+            "f1": 50.6,
+            "wordExact": 36.9,
+            "coverage": 60.1,
+            "suggestedCorrect": 61.4
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 341,
+            "matchScorePct": 28.9,
+            "precision": 85.3,
+            "recall": 34.9,
+            "f1": 49.5,
+            "wordExact": 37.1,
+            "coverage": 55.6,
+            "suggestedCorrect": 66.8
+          },
+          "100-249": {
+            "verses": 48,
+            "matchScore": 324,
+            "matchScorePct": 31.3,
+            "precision": 86,
+            "recall": 37.4,
+            "f1": 52.1,
+            "wordExact": 39.1,
+            "coverage": 59.2,
+            "suggestedCorrect": 66
+          }
+        }
+      }
+    },
+    "ne_glt_rut_book": {
+      "group": "ne_glt_OT",
+      "tuning": true,
+      "style": "literal",
+      "withOthers": {
+        "skipped": "no other books in the group"
+      }
+    },
+    "ne_glt_tit_book": {
+      "group": "ne_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 665,
+        "otherBooksSeconds": 0.089,
+        "coocSeconds": 0.001,
+        "coocHeapMB": 0.1,
+        "coocVerses": 46,
+        "alignedVerses": 46,
+        "suggestMsPerVerse": 1.4,
+        "addMsPerVerse": 0.33,
+        "serializedMB": 2.1,
+        "verses": 46,
+        "matchScore": 246,
+        "matchScorePct": 25.1,
+        "precision": 82.4,
+        "recall": 31.9,
+        "f1": 46,
+        "wordExact": 33.8,
+        "coverage": 49.6,
+        "suggestedCorrect": 68.2,
+        "raw": {
+          "verses": 46,
+          "goldLinks": 980,
+          "predLinks": 380,
+          "correctLinks": 313,
+          "sourceWords": 659,
+          "sourceExact": 223,
+          "sourceSuggested": 327,
+          "sourceSuggestedCorrect": 223
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 60,
+            "matchScorePct": 26,
+            "precision": 81.3,
+            "recall": 33.8,
+            "f1": 47.7,
+            "wordExact": 35.6,
+            "coverage": 49.4,
+            "suggestedCorrect": 72.2
+          },
+          "10-49": {
+            "verses": 36,
+            "matchScore": 186,
+            "matchScorePct": 24.8,
+            "precision": 82.7,
+            "recall": 31.4,
+            "f1": 45.5,
+            "wordExact": 33.3,
+            "coverage": 49.7,
+            "suggestedCorrect": 66.9
+          }
+        }
+      }
+    },
+    "or_glt_1co_book": {
+      "group": "or_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1712,
+        "otherBooksSeconds": 0.241,
+        "coocSeconds": 0.006,
+        "coocHeapMB": 0.7,
+        "coocVerses": 437,
+        "alignedVerses": 437,
+        "suggestMsPerVerse": 1.6,
+        "addMsPerVerse": 0.36,
+        "serializedMB": 4,
+        "verses": 431,
+        "matchScore": 3313,
+        "matchScorePct": 33,
+        "precision": 80.3,
+        "recall": 43.7,
+        "f1": 56.6,
+        "wordExact": 43,
+        "coverage": 67.3,
+        "suggestedCorrect": 63.7,
+        "raw": {
+          "verses": 431,
+          "goldLinks": 10041,
+          "predLinks": 5469,
+          "correctLinks": 4391,
+          "sourceWords": 6721,
+          "sourceExact": 2892,
+          "sourceSuggested": 4523,
+          "sourceSuggestedCorrect": 2881
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 83,
+            "matchScorePct": 37.1,
+            "precision": 87.4,
+            "recall": 43.3,
+            "f1": 57.9,
+            "wordExact": 46.6,
+            "coverage": 60.9,
+            "suggestedCorrect": 76.4
+          },
+          "10-49": {
+            "verses": 39,
+            "matchScore": 313,
+            "matchScorePct": 36,
+            "precision": 81.9,
+            "recall": 46.2,
+            "f1": 59.1,
+            "wordExact": 45.6,
+            "coverage": 68.1,
+            "suggestedCorrect": 66.7
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 387,
+            "matchScorePct": 34.4,
+            "precision": 79,
+            "recall": 46.9,
+            "f1": 58.9,
+            "wordExact": 45.8,
+            "coverage": 71.9,
+            "suggestedCorrect": 63.4
+          },
+          "100-249": {
+            "verses": 147,
+            "matchScore": 1181,
+            "matchScorePct": 31.9,
+            "precision": 79.5,
+            "recall": 43.1,
+            "f1": 55.9,
+            "wordExact": 41.6,
+            "coverage": 66.9,
+            "suggestedCorrect": 62.1
+          },
+          "250+": {
+            "verses": 185,
+            "matchScore": 1349,
+            "matchScorePct": 32.7,
+            "precision": 80.7,
+            "recall": 43,
+            "f1": 56.1,
+            "wordExact": 42.6,
+            "coverage": 66.5,
+            "suggestedCorrect": 63.7
+          }
+        }
+      }
+    },
+    "or_glt_eph_book": {
+      "group": "or_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1994,
+        "otherBooksSeconds": 0.276,
+        "coocSeconds": 0.003,
+        "coocHeapMB": 0.3,
+        "coocVerses": 155,
+        "alignedVerses": 155,
+        "suggestMsPerVerse": 1.9,
+        "addMsPerVerse": 0.28,
+        "serializedMB": 4,
+        "verses": 154,
+        "matchScore": 621,
+        "matchScorePct": 19.7,
+        "precision": 71,
+        "recall": 33.4,
+        "f1": 45.4,
+        "wordExact": 34.4,
+        "coverage": 54.8,
+        "suggestedCorrect": 62.8,
+        "raw": {
+          "verses": 154,
+          "goldLinks": 3148,
+          "predLinks": 1479,
+          "correctLinks": 1050,
+          "sourceWords": 2385,
+          "sourceExact": 820,
+          "sourceSuggested": 1306,
+          "sourceSuggestedCorrect": 820
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 57,
+            "matchScorePct": 26.6,
+            "precision": 78.2,
+            "recall": 36.9,
+            "f1": 50.1,
+            "wordExact": 39.5,
+            "coverage": 54.3,
+            "suggestedCorrect": 72.7
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 234,
+            "matchScorePct": 26.7,
+            "precision": 77.5,
+            "recall": 37.7,
+            "f1": 50.7,
+            "wordExact": 37.9,
+            "coverage": 56.6,
+            "suggestedCorrect": 67
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 127,
+            "matchScorePct": 12.1,
+            "precision": 64.9,
+            "recall": 26.4,
+            "f1": 37.5,
+            "wordExact": 28.3,
+            "coverage": 49.9,
+            "suggestedCorrect": 56.8
+          },
+          "100-249": {
+            "verses": 54,
+            "matchScore": 203,
+            "matchScorePct": 20.1,
+            "precision": 69.3,
+            "recall": 36.1,
+            "f1": 47.5,
+            "wordExact": 36.2,
+            "coverage": 58.1,
+            "suggestedCorrect": 62.4
+          }
+        }
+      }
+    },
+    "or_glt_jhn_book": {
+      "group": "or_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1270,
+        "otherBooksSeconds": 0.183,
+        "coocSeconds": 0.018,
+        "coocHeapMB": 1.3,
+        "coocVerses": 879,
+        "alignedVerses": 879,
+        "suggestMsPerVerse": 1.6,
+        "addMsPerVerse": 0.36,
+        "serializedMB": 4,
+        "verses": 842,
+        "matchScore": 8160,
+        "matchScorePct": 46.2,
+        "precision": 82,
+        "recall": 59.2,
+        "f1": 68.8,
+        "wordExact": 57.8,
+        "coverage": 73.1,
+        "suggestedCorrect": 70.4,
+        "raw": {
+          "verses": 842,
+          "goldLinks": 17658,
+          "predLinks": 12752,
+          "correctLinks": 10456,
+          "sourceWords": 14779,
+          "sourceExact": 8539,
+          "sourceSuggested": 10800,
+          "sourceSuggestedCorrect": 7603
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 53,
+            "matchScorePct": 36.1,
+            "precision": 77.9,
+            "recall": 50.3,
+            "f1": 61.1,
+            "wordExact": 55.3,
+            "coverage": 69.1,
+            "suggestedCorrect": 68.2
+          },
+          "10-49": {
+            "verses": 39,
+            "matchScore": 321,
+            "matchScorePct": 41.1,
+            "precision": 78,
+            "recall": 57.2,
+            "f1": 66,
+            "wordExact": 52.1,
+            "coverage": 73.9,
+            "suggestedCorrect": 63.2
+          },
+          "50-99": {
+            "verses": 48,
+            "matchScore": 390,
+            "matchScorePct": 40.1,
+            "precision": 78.5,
+            "recall": 55.2,
+            "f1": 64.8,
+            "wordExact": 53.9,
+            "coverage": 70,
+            "suggestedCorrect": 68.8
+          },
+          "100-249": {
+            "verses": 145,
+            "matchScore": 1299,
+            "matchScorePct": 43.4,
+            "precision": 81.5,
+            "recall": 56.2,
+            "f1": 66.5,
+            "wordExact": 55.2,
+            "coverage": 69.1,
+            "suggestedCorrect": 70.2
+          },
+          "250+": {
+            "verses": 600,
+            "matchScore": 6097,
+            "matchScorePct": 47.8,
+            "precision": 82.7,
+            "recall": 60.4,
+            "f1": 69.8,
+            "wordExact": 59.1,
+            "coverage": 74.3,
+            "suggestedCorrect": 71
+          }
+        }
+      }
+    },
+    "or_glt_mrk_book": {
+      "group": "or_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1471,
+        "otherBooksSeconds": 0.205,
+        "coocSeconds": 0.012,
+        "coocHeapMB": 1.2,
+        "coocVerses": 678,
+        "alignedVerses": 678,
+        "suggestMsPerVerse": 1.8,
+        "addMsPerVerse": 0.38,
+        "serializedMB": 4,
+        "verses": 677,
+        "matchScore": 5992,
+        "matchScorePct": 39.1,
+        "precision": 81.8,
+        "recall": 50.3,
+        "f1": 62.3,
+        "wordExact": 47.5,
+        "coverage": 69.4,
+        "suggestedCorrect": 67.8,
+        "raw": {
+          "verses": 677,
+          "goldLinks": 15313,
+          "predLinks": 9420,
+          "correctLinks": 7706,
+          "sourceWords": 11304,
+          "sourceExact": 5369,
+          "sourceSuggested": 7850,
+          "sourceSuggestedCorrect": 5319
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 67,
+            "matchScorePct": 32.5,
+            "precision": 80.2,
+            "recall": 43.2,
+            "f1": 56.2,
+            "wordExact": 41.9,
+            "coverage": 57.5,
+            "suggestedCorrect": 72.9
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 261,
+            "matchScorePct": 30.9,
+            "precision": 77,
+            "recall": 44.1,
+            "f1": 56.1,
+            "wordExact": 43.6,
+            "coverage": 67.3,
+            "suggestedCorrect": 64.3
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 426,
+            "matchScorePct": 36.2,
+            "precision": 80.7,
+            "recall": 47.6,
+            "f1": 59.9,
+            "wordExact": 44.6,
+            "coverage": 66.7,
+            "suggestedCorrect": 66.1
+          },
+          "100-249": {
+            "verses": 150,
+            "matchScore": 1218,
+            "matchScorePct": 35.9,
+            "precision": 80.9,
+            "recall": 47,
+            "f1": 59.5,
+            "wordExact": 44.8,
+            "coverage": 66.3,
+            "suggestedCorrect": 67
+          },
+          "250+": {
+            "verses": 427,
+            "matchScore": 4020,
+            "matchScorePct": 41.5,
+            "precision": 82.6,
+            "recall": 52.5,
+            "f1": 64.2,
+            "wordExact": 49.3,
+            "coverage": 71.4,
+            "suggestedCorrect": 68.4
+          }
+        }
+      }
+    },
+    "ru_rlob_gen_book": {
+      "group": "ru_rlob_OT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "skipped": "no other books in the group"
+      }
+    },
+    "ru_rlob_luk_book": {
+      "group": "ru_rlob_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 46,
+        "otherBooksSeconds": 0.005,
+        "coocSeconds": 0.017,
+        "coocHeapMB": 1.9,
+        "coocVerses": 1151,
+        "alignedVerses": 1151,
+        "suggestMsPerVerse": 0.8,
+        "addMsPerVerse": 0.28,
+        "serializedMB": 2.4,
+        "verses": 979,
+        "matchScore": 11538,
+        "matchScorePct": 62.1,
+        "precision": 92.8,
+        "recall": 67.3,
+        "f1": 78,
+        "wordExact": 66.8,
+        "coverage": 75.5,
+        "suggestedCorrect": 88.4,
+        "raw": {
+          "verses": 979,
+          "goldLinks": 18594,
+          "predLinks": 13474,
+          "correctLinks": 12506,
+          "sourceWords": 16410,
+          "sourceExact": 10968,
+          "sourceSuggested": 12397,
+          "sourceSuggestedCorrect": 10964
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 64,
+            "matchScorePct": 37.6,
+            "precision": 95.7,
+            "recall": 39.4,
+            "f1": 55.8,
+            "wordExact": 43.8,
+            "coverage": 45.9,
+            "suggestedCorrect": 95.5
+          },
+          "10-49": {
+            "verses": 38,
+            "matchScore": 411,
+            "matchScorePct": 59.4,
+            "precision": 95.8,
+            "recall": 62.1,
+            "f1": 75.4,
+            "wordExact": 64.8,
+            "coverage": 69.2,
+            "suggestedCorrect": 93.7
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 439,
+            "matchScorePct": 57.1,
+            "precision": 93.5,
+            "recall": 61.4,
+            "f1": 74.1,
+            "wordExact": 60.3,
+            "coverage": 67.1,
+            "suggestedCorrect": 89.9
+          },
+          "100-249": {
+            "verses": 149,
+            "matchScore": 1624,
+            "matchScorePct": 58.5,
+            "precision": 94.8,
+            "recall": 61.8,
+            "f1": 74.8,
+            "wordExact": 62.6,
+            "coverage": 67.9,
+            "suggestedCorrect": 92.2
+          },
+          "250+": {
+            "verses": 732,
+            "matchScore": 9000,
+            "matchScorePct": 63.4,
+            "precision": 92.3,
+            "recall": 69.2,
+            "f1": 79.1,
+            "wordExact": 68.5,
+            "coverage": 78.3,
+            "suggestedCorrect": 87.4
+          }
+        }
+      }
+    },
+    "ru_rlob_tit_book": {
+      "group": "ru_rlob_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1151,
+        "otherBooksSeconds": 0.134,
+        "coocSeconds": 0.001,
+        "coocHeapMB": 0,
+        "coocVerses": 46,
+        "alignedVerses": 46,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.39,
+        "serializedMB": 2.4,
+        "verses": 46,
+        "matchScore": 372,
+        "matchScorePct": 49,
+        "precision": 88.6,
+        "recall": 56.3,
+        "f1": 68.8,
+        "wordExact": 56.1,
+        "coverage": 65.7,
+        "suggestedCorrect": 85.5,
+        "raw": {
+          "verses": 46,
+          "goldLinks": 759,
+          "predLinks": 482,
+          "correctLinks": 427,
+          "sourceWords": 659,
+          "sourceExact": 370,
+          "sourceSuggested": 433,
+          "sourceSuggestedCorrect": 370
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 88,
+            "matchScorePct": 48.1,
+            "precision": 88.6,
+            "recall": 55.2,
+            "f1": 68,
+            "wordExact": 58.1,
+            "coverage": 66.3,
+            "suggestedCorrect": 87.7
+          },
+          "10-49": {
+            "verses": 36,
+            "matchScore": 284,
+            "matchScorePct": 49.3,
+            "precision": 88.6,
+            "recall": 56.6,
+            "f1": 69.1,
+            "wordExact": 55.5,
+            "coverage": 65.5,
+            "suggestedCorrect": 84.7
+          }
+        }
+      }
+    },
+    "ta_irv_1co_book": {
+      "group": "ta_irv_NT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 3330,
+        "otherBooksSeconds": 0.388,
+        "coocSeconds": 0.007,
+        "coocHeapMB": 1,
+        "coocVerses": 437,
+        "alignedVerses": 435,
+        "suggestMsPerVerse": 4.7,
+        "addMsPerVerse": 0.25,
+        "serializedMB": 8.2,
+        "verses": 47,
+        "matchScore": 94,
+        "matchScorePct": 19,
+        "precision": 79,
+        "recall": 25.8,
+        "f1": 38.9,
+        "wordExact": 41.4,
+        "coverage": 25.8,
+        "suggestedCorrect": 69.2,
+        "raw": {
+          "verses": 47,
+          "goldLinks": 496,
+          "predLinks": 162,
+          "correctLinks": 128,
+          "sourceWords": 604,
+          "sourceExact": 250,
+          "sourceSuggested": 156,
+          "sourceSuggestedCorrect": 108
+        },
+        "stages": {
+          "10-49": {
+            "verses": 5,
+            "matchScore": 13,
+            "matchScorePct": 20.3,
+            "precision": 84.2,
+            "recall": 25,
+            "f1": 38.6,
+            "wordExact": 37.5,
+            "coverage": 26.4,
+            "suggestedCorrect": 63.2
+          },
+          "50-99": {
+            "verses": 3,
+            "matchScore": 3,
+            "matchScorePct": 12.5,
+            "precision": 80,
+            "recall": 16.7,
+            "f1": 27.6,
+            "wordExact": 45.9,
+            "coverage": 13.5,
+            "suggestedCorrect": 80
+          },
+          "100-249": {
+            "verses": 12,
+            "matchScore": 24,
+            "matchScorePct": 17.1,
+            "precision": 85.3,
+            "recall": 20.7,
+            "f1": 33.3,
+            "wordExact": 40.8,
+            "coverage": 20.1,
+            "suggestedCorrect": 58.8
+          },
+          "250+": {
+            "verses": 27,
+            "matchScore": 54,
+            "matchScorePct": 20.1,
+            "precision": 76,
+            "recall": 29.5,
+            "f1": 42.5,
+            "wordExact": 42,
+            "coverage": 30.1,
+            "suggestedCorrect": 73.5
+          }
+        }
+      }
+    },
+    "ta_irv_act_book": {
+      "group": "ta_irv_NT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 2762,
+        "otherBooksSeconds": 0.292,
+        "coocSeconds": 0.017,
+        "coocHeapMB": 2.1,
+        "coocVerses": 1007,
+        "alignedVerses": 1003,
+        "suggestMsPerVerse": 4.2,
+        "addMsPerVerse": 0.26,
+        "serializedMB": 8.2,
+        "verses": 52,
+        "matchScore": 170,
+        "matchScorePct": 25.7,
+        "precision": 84.3,
+        "recall": 31.6,
+        "f1": 46,
+        "wordExact": 45,
+        "coverage": 29.6,
+        "suggestedCorrect": 77.4,
+        "raw": {
+          "verses": 52,
+          "goldLinks": 662,
+          "predLinks": 248,
+          "correctLinks": 209,
+          "sourceWords": 793,
+          "sourceExact": 357,
+          "sourceSuggested": 235,
+          "sourceSuggestedCorrect": 182
+        },
+        "stages": {
+          "10-49": {
+            "verses": 1,
+            "matchScore": 1,
+            "matchScorePct": 7.1,
+            "precision": 60,
+            "recall": 21.4,
+            "f1": 31.5,
+            "wordExact": 21.4,
+            "coverage": 35.7,
+            "suggestedCorrect": 20
+          },
+          "50-99": {
+            "verses": 4,
+            "matchScore": 15,
+            "matchScorePct": 34.9,
+            "precision": 94.1,
+            "recall": 37.2,
+            "f1": 53.3,
+            "wordExact": 41.7,
+            "coverage": 31.3,
+            "suggestedCorrect": 93.3
+          },
+          "100-249": {
+            "verses": 13,
+            "matchScore": 44,
+            "matchScorePct": 25.6,
+            "precision": 81.4,
+            "recall": 33.1,
+            "f1": 47.1,
+            "wordExact": 48.1,
+            "coverage": 31,
+            "suggestedCorrect": 76.9
+          },
+          "250+": {
+            "verses": 34,
+            "matchScore": 110,
+            "matchScorePct": 25.4,
+            "precision": 85.3,
+            "recall": 30.7,
+            "f1": 45.2,
+            "wordExact": 44.7,
+            "coverage": 28.8,
+            "suggestedCorrect": 78
+          }
+        }
+      }
+    },
+    "ta_irv_heb_book": {
+      "group": "ta_irv_NT",
+      "tuning": true,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 3462,
+        "otherBooksSeconds": 0.363,
+        "coocSeconds": 0.006,
+        "coocHeapMB": 0.8,
+        "coocVerses": 303,
+        "alignedVerses": 303,
+        "suggestMsPerVerse": 4.7,
+        "addMsPerVerse": 0.24,
+        "serializedMB": 8.2,
+        "verses": 24,
+        "matchScore": 57,
+        "matchScorePct": 18.9,
+        "precision": 75.2,
+        "recall": 28.2,
+        "f1": 41,
+        "wordExact": 42,
+        "coverage": 29.4,
+        "suggestedCorrect": 71.6,
+        "raw": {
+          "verses": 24,
+          "goldLinks": 301,
+          "predLinks": 113,
+          "correctLinks": 85,
+          "sourceWords": 371,
+          "sourceExact": 156,
+          "sourceSuggested": 109,
+          "sourceSuggestedCorrect": 78
+        },
+        "stages": {
+          "0-9": {
+            "verses": 2,
+            "matchScore": 3,
+            "matchScorePct": 10.3,
+            "precision": 71.4,
+            "recall": 17.2,
+            "f1": 27.7,
+            "wordExact": 33.3,
+            "coverage": 19.4,
+            "suggestedCorrect": 71.4
+          },
+          "10-49": {
+            "verses": 1,
+            "matchScore": 2,
+            "matchScorePct": 20,
+            "precision": 62.5,
+            "recall": 50,
+            "f1": 55.6,
+            "wordExact": 46.2,
+            "coverage": 61.5,
+            "suggestedCorrect": 62.5
+          },
+          "50-99": {
+            "verses": 2,
+            "matchScore": 4,
+            "matchScorePct": 14.8,
+            "precision": 83.3,
+            "recall": 18.5,
+            "f1": 30.3,
+            "wordExact": 41.2,
+            "coverage": 17.6,
+            "suggestedCorrect": 83.3
+          },
+          "100-249": {
+            "verses": 13,
+            "matchScore": 24,
+            "matchScorePct": 15,
+            "precision": 69.4,
+            "recall": 26.9,
+            "f1": 38.8,
+            "wordExact": 38.9,
+            "coverage": 30.6,
+            "suggestedCorrect": 67.8
+          },
+          "250+": {
+            "verses": 6,
+            "matchScore": 24,
+            "matchScorePct": 32,
+            "precision": 90,
+            "recall": 36,
+            "f1": 51.4,
+            "wordExact": 51.6,
+            "coverage": 30.5,
+            "suggestedCorrect": 79.3
+          }
+        }
+      }
+    },
+    "ta_irv_jhn_book": {
+      "group": "ta_irv_NT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 2889,
+        "otherBooksSeconds": 0.277,
+        "coocSeconds": 0.014,
+        "coocHeapMB": 1.6,
+        "coocVerses": 879,
+        "alignedVerses": 876,
+        "suggestMsPerVerse": 4.3,
+        "addMsPerVerse": 0.25,
+        "serializedMB": 8.2,
+        "verses": 119,
+        "matchScore": 433,
+        "matchScorePct": 27.1,
+        "precision": 79.6,
+        "recall": 36.4,
+        "f1": 50,
+        "wordExact": 46.6,
+        "coverage": 38.1,
+        "suggestedCorrect": 73,
+        "raw": {
+          "verses": 119,
+          "goldLinks": 1597,
+          "predLinks": 731,
+          "correctLinks": 582,
+          "sourceWords": 1886,
+          "sourceExact": 879,
+          "sourceSuggested": 719,
+          "sourceSuggestedCorrect": 525
+        },
+        "stages": {
+          "0-9": {
+            "verses": 3,
+            "matchScore": 10,
+            "matchScorePct": 29.4,
+            "precision": 85.7,
+            "recall": 35.3,
+            "f1": 50,
+            "wordExact": 37.8,
+            "coverage": 37.8,
+            "suggestedCorrect": 78.6
+          },
+          "10-49": {
+            "verses": 4,
+            "matchScore": 18,
+            "matchScorePct": 36,
+            "precision": 90.9,
+            "recall": 40,
+            "f1": 55.6,
+            "wordExact": 46.6,
+            "coverage": 37.9,
+            "suggestedCorrect": 77.3
+          },
+          "50-99": {
+            "verses": 8,
+            "matchScore": 12,
+            "matchScorePct": 13.3,
+            "precision": 68.8,
+            "recall": 24.4,
+            "f1": 36,
+            "wordExact": 36.5,
+            "coverage": 27.8,
+            "suggestedCorrect": 62.5
+          },
+          "100-249": {
+            "verses": 21,
+            "matchScore": 69,
+            "matchScorePct": 23.9,
+            "precision": 78.5,
+            "recall": 32.9,
+            "f1": 46.4,
+            "wordExact": 44.4,
+            "coverage": 35.8,
+            "suggestedCorrect": 70.2
+          },
+          "250+": {
+            "verses": 83,
+            "matchScore": 324,
+            "matchScorePct": 28.6,
+            "precision": 79.9,
+            "recall": 38.2,
+            "f1": 51.7,
+            "wordExact": 48.3,
+            "coverage": 39.6,
+            "suggestedCorrect": 74
+          }
+        }
+      }
+    },
+    "ta_irv_luk_book": {
+      "group": "ta_irv_NT",
+      "tuning": false,
+      "style": "meaning",
+      "withOthers": {
+        "otherBooksVerses": 2617,
+        "otherBooksSeconds": 0.257,
+        "coocSeconds": 0.017,
+        "coocHeapMB": 2.2,
+        "coocVerses": 1151,
+        "alignedVerses": 1148,
+        "suggestMsPerVerse": 4.1,
+        "addMsPerVerse": 0.23,
+        "serializedMB": 8.2,
+        "verses": 67,
+        "matchScore": 193,
+        "matchScorePct": 23,
+        "precision": 79,
+        "recall": 31.3,
+        "f1": 44.8,
+        "wordExact": 43,
+        "coverage": 33,
+        "suggestedCorrect": 71.9,
+        "raw": {
+          "verses": 67,
+          "goldLinks": 840,
+          "predLinks": 333,
+          "correctLinks": 263,
+          "sourceWords": 971,
+          "sourceExact": 418,
+          "sourceSuggested": 320,
+          "sourceSuggestedCorrect": 230
+        },
+        "stages": {
+          "50-99": {
+            "verses": 3,
+            "matchScore": 3,
+            "matchScorePct": 11.1,
+            "precision": 63.6,
+            "recall": 25.9,
+            "f1": 36.8,
+            "wordExact": 51.3,
+            "coverage": 25.6,
+            "suggestedCorrect": 70
+          },
+          "100-249": {
+            "verses": 10,
+            "matchScore": 33,
+            "matchScorePct": 26,
+            "precision": 83.7,
+            "recall": 32.3,
+            "f1": 46.6,
+            "wordExact": 40.3,
+            "coverage": 35.1,
+            "suggestedCorrect": 68.1
+          },
+          "250+": {
+            "verses": 54,
+            "matchScore": 157,
+            "matchScorePct": 22.9,
+            "precision": 78.8,
+            "recall": 31.3,
+            "f1": 44.8,
+            "wordExact": 43.1,
+            "coverage": 33,
+            "suggestedCorrect": 72.6
+          }
+        }
+      }
+    },
+    "te_glt_1co_book": {
+      "group": "te_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1197,
+        "otherBooksSeconds": 0.136,
+        "coocSeconds": 0.008,
+        "coocHeapMB": 0.9,
+        "coocVerses": 437,
+        "alignedVerses": 437,
+        "suggestMsPerVerse": 1.7,
+        "addMsPerVerse": 0.31,
+        "serializedMB": 4.1,
+        "verses": 434,
+        "matchScore": 2534,
+        "matchScorePct": 28.8,
+        "precision": 77.7,
+        "recall": 40.4,
+        "f1": 53.2,
+        "wordExact": 39.7,
+        "coverage": 58.7,
+        "suggestedCorrect": 67.5,
+        "raw": {
+          "verses": 434,
+          "goldLinks": 8795,
+          "predLinks": 4570,
+          "correctLinks": 3552,
+          "sourceWords": 6760,
+          "sourceExact": 2681,
+          "sourceSuggested": 3970,
+          "sourceSuggestedCorrect": 2678
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 42,
+            "matchScorePct": 19.4,
+            "precision": 71,
+            "recall": 32.7,
+            "f1": 44.8,
+            "wordExact": 32.8,
+            "coverage": 54,
+            "suggestedCorrect": 60.6
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 191,
+            "matchScorePct": 23,
+            "precision": 71,
+            "recall": 38.9,
+            "f1": 50.3,
+            "wordExact": 36.1,
+            "coverage": 58.8,
+            "suggestedCorrect": 61.4
+          },
+          "50-99": {
+            "verses": 50,
+            "matchScore": 298,
+            "matchScorePct": 29.2,
+            "precision": 78.5,
+            "recall": 40.2,
+            "f1": 53.2,
+            "wordExact": 41.2,
+            "coverage": 58.7,
+            "suggestedCorrect": 70
+          },
+          "100-249": {
+            "verses": 150,
+            "matchScore": 886,
+            "matchScorePct": 27.7,
+            "precision": 77.9,
+            "recall": 38.7,
+            "f1": 51.7,
+            "wordExact": 37.2,
+            "coverage": 56.8,
+            "suggestedCorrect": 65.4
+          },
+          "250+": {
+            "verses": 184,
+            "matchScore": 1117,
+            "matchScorePct": 31.6,
+            "precision": 79.3,
+            "recall": 42.7,
+            "f1": 55.5,
+            "wordExact": 42.7,
+            "coverage": 60.7,
+            "suggestedCorrect": 70.2
+          }
+        }
+      }
+    },
+    "te_glt_luk_book": {
+      "group": "te_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 483,
+        "otherBooksSeconds": 0.049,
+        "coocSeconds": 0.017,
+        "coocHeapMB": 2.1,
+        "coocVerses": 1151,
+        "alignedVerses": 1151,
+        "suggestMsPerVerse": 1.4,
+        "addMsPerVerse": 0.31,
+        "serializedMB": 4.2,
+        "verses": 982,
+        "matchScore": 6006,
+        "matchScorePct": 29.7,
+        "precision": 77.4,
+        "recall": 42,
+        "f1": 54.5,
+        "wordExact": 40,
+        "coverage": 59.4,
+        "suggestedCorrect": 67.3,
+        "raw": {
+          "verses": 982,
+          "goldLinks": 20195,
+          "predLinks": 10964,
+          "correctLinks": 8485,
+          "sourceWords": 15941,
+          "sourceExact": 6381,
+          "sourceSuggested": 9470,
+          "sourceSuggestedCorrect": 6376
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 21,
+            "matchScorePct": 11.3,
+            "precision": 65.7,
+            "recall": 23.7,
+            "f1": 34.8,
+            "wordExact": 26.7,
+            "coverage": 41.1,
+            "suggestedCorrect": 65
+          },
+          "10-49": {
+            "verses": 40,
+            "matchScore": 248,
+            "matchScorePct": 30,
+            "precision": 78.7,
+            "recall": 41.1,
+            "f1": 54,
+            "wordExact": 41.4,
+            "coverage": 57.5,
+            "suggestedCorrect": 72
+          },
+          "50-99": {
+            "verses": 46,
+            "matchScore": 225,
+            "matchScorePct": 29.6,
+            "precision": 78.3,
+            "recall": 41,
+            "f1": 53.8,
+            "wordExact": 40.9,
+            "coverage": 57.3,
+            "suggestedCorrect": 71.3
+          },
+          "100-249": {
+            "verses": 126,
+            "matchScore": 618,
+            "matchScorePct": 23.9,
+            "precision": 72.1,
+            "recall": 38.9,
+            "f1": 50.5,
+            "wordExact": 36.1,
+            "coverage": 59.6,
+            "suggestedCorrect": 60.7
+          },
+          "250+": {
+            "verses": 760,
+            "matchScore": 4894,
+            "matchScorePct": 30.9,
+            "precision": 78.2,
+            "recall": 42.8,
+            "f1": 55.3,
+            "wordExact": 40.7,
+            "coverage": 59.8,
+            "suggestedCorrect": 68
+          }
+        }
+      }
+    },
+    "te_glt_tit_book": {
+      "group": "te_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1588,
+        "otherBooksSeconds": 0.168,
+        "coocSeconds": 0.001,
+        "coocHeapMB": 0.1,
+        "coocVerses": 46,
+        "alignedVerses": 46,
+        "suggestMsPerVerse": 1.6,
+        "addMsPerVerse": 0.28,
+        "serializedMB": 4.1,
+        "verses": 39,
+        "matchScore": 140,
+        "matchScorePct": 20.1,
+        "precision": 74.1,
+        "recall": 30.8,
+        "f1": 43.5,
+        "wordExact": 31,
+        "coverage": 45.3,
+        "suggestedCorrect": 68.5,
+        "raw": {
+          "verses": 39,
+          "goldLinks": 697,
+          "predLinks": 290,
+          "correctLinks": 215,
+          "sourceWords": 567,
+          "sourceExact": 176,
+          "sourceSuggested": 257,
+          "sourceSuggestedCorrect": 176
+        },
+        "stages": {
+          "0-9": {
+            "verses": 9,
+            "matchScore": 42,
+            "matchScorePct": 24.4,
+            "precision": 85,
+            "recall": 29.7,
+            "f1": 44,
+            "wordExact": 31.9,
+            "coverage": 41.7,
+            "suggestedCorrect": 76.7
+          },
+          "10-49": {
+            "verses": 30,
+            "matchScore": 98,
+            "matchScorePct": 18.7,
+            "precision": 71.3,
+            "recall": 31.2,
+            "f1": 43.4,
+            "wordExact": 30.7,
+            "coverage": 46.6,
+            "suggestedCorrect": 66
+          }
+        }
+      }
+    },
+    "tg_ult_3jn_book": {
+      "group": "tg_ult_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "skipped": "no other books in the group"
+      }
+    },
+    "vi_glt_1co_book": {
+      "group": "vi_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1500,
+        "otherBooksSeconds": 0.161,
+        "coocSeconds": 0.007,
+        "coocHeapMB": 0.6,
+        "coocVerses": 437,
+        "alignedVerses": 437,
+        "suggestMsPerVerse": 0.7,
+        "addMsPerVerse": 0.31,
+        "serializedMB": 3.6,
+        "verses": 311,
+        "matchScore": 5257,
+        "matchScorePct": 57.5,
+        "precision": 88.1,
+        "recall": 66.5,
+        "f1": 75.8,
+        "wordExact": 62.2,
+        "coverage": 78.7,
+        "suggestedCorrect": 66.9,
+        "raw": {
+          "verses": 311,
+          "goldLinks": 9143,
+          "predLinks": 6895,
+          "correctLinks": 6076,
+          "sourceWords": 4674,
+          "sourceExact": 2905,
+          "sourceSuggested": 3678,
+          "sourceSuggestedCorrect": 2459
+        },
+        "stages": {
+          "0-9": {
+            "verses": 4,
+            "matchScore": 68,
+            "matchScorePct": 66.7,
+            "precision": 91.5,
+            "recall": 73.5,
+            "f1": 81.5,
+            "wordExact": 62,
+            "coverage": 86,
+            "suggestedCorrect": 62.8
+          },
+          "10-49": {
+            "verses": 37,
+            "matchScore": 796,
+            "matchScorePct": 64,
+            "precision": 91.5,
+            "recall": 70.5,
+            "f1": 79.6,
+            "wordExact": 65.5,
+            "coverage": 79.2,
+            "suggestedCorrect": 68.8
+          },
+          "50-99": {
+            "verses": 38,
+            "matchScore": 715,
+            "matchScorePct": 57.6,
+            "precision": 89.4,
+            "recall": 65.4,
+            "f1": 75.5,
+            "wordExact": 62.7,
+            "coverage": 82,
+            "suggestedCorrect": 68.9
+          },
+          "100-249": {
+            "verses": 98,
+            "matchScore": 1563,
+            "matchScorePct": 53.9,
+            "precision": 86,
+            "recall": 64.4,
+            "f1": 73.6,
+            "wordExact": 60.8,
+            "coverage": 77,
+            "suggestedCorrect": 65.6
+          },
+          "250+": {
+            "verses": 134,
+            "matchScore": 2115,
+            "matchScorePct": 57.8,
+            "precision": 88.1,
+            "recall": 66.9,
+            "f1": 76.1,
+            "wordExact": 62,
+            "coverage": 78.6,
+            "suggestedCorrect": 66.6
+          }
+        }
+      }
+    },
+    "vi_glt_heb_book": {
+      "group": "vi_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1634,
+        "otherBooksSeconds": 0.18,
+        "coocSeconds": 0.005,
+        "coocHeapMB": 0.6,
+        "coocVerses": 303,
+        "alignedVerses": 303,
+        "suggestMsPerVerse": 0.9,
+        "addMsPerVerse": 0.36,
+        "serializedMB": 3.6,
+        "verses": 233,
+        "matchScore": 3773,
+        "matchScorePct": 52.6,
+        "precision": 88.1,
+        "recall": 60.8,
+        "f1": 71.9,
+        "wordExact": 57.5,
+        "coverage": 73.2,
+        "suggestedCorrect": 63.8,
+        "raw": {
+          "verses": 233,
+          "goldLinks": 7171,
+          "predLinks": 4949,
+          "correctLinks": 4361,
+          "sourceWords": 3675,
+          "sourceExact": 2112,
+          "sourceSuggested": 2690,
+          "sourceSuggestedCorrect": 1716
+        },
+        "stages": {
+          "0-9": {
+            "verses": 6,
+            "matchScore": 79,
+            "matchScorePct": 43.6,
+            "precision": 83.2,
+            "recall": 54.7,
+            "f1": 66,
+            "wordExact": 49.5,
+            "coverage": 65,
+            "suggestedCorrect": 47.8
+          },
+          "10-49": {
+            "verses": 28,
+            "matchScore": 399,
+            "matchScorePct": 46.6,
+            "precision": 82.5,
+            "recall": 59.1,
+            "f1": 68.9,
+            "wordExact": 53.2,
+            "coverage": 75.9,
+            "suggestedCorrect": 59
+          },
+          "50-99": {
+            "verses": 38,
+            "matchScore": 604,
+            "matchScorePct": 50.9,
+            "precision": 89.4,
+            "recall": 57.7,
+            "f1": 70.1,
+            "wordExact": 56.7,
+            "coverage": 71.7,
+            "suggestedCorrect": 63.6
+          },
+          "100-249": {
+            "verses": 121,
+            "matchScore": 2007,
+            "matchScorePct": 54.2,
+            "precision": 88.8,
+            "recall": 62.1,
+            "f1": 73.1,
+            "wordExact": 58.1,
+            "coverage": 73.2,
+            "suggestedCorrect": 64.6
+          },
+          "250+": {
+            "verses": 40,
+            "matchScore": 684,
+            "matchScorePct": 54.9,
+            "precision": 89.7,
+            "recall": 62.1,
+            "f1": 73.4,
+            "wordExact": 60.6,
+            "coverage": 74,
+            "suggestedCorrect": 67.5
+          }
+        }
+      }
+    },
+    "vi_glt_luk_book": {
+      "group": "vi_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 786,
+        "otherBooksSeconds": 0.082,
+        "coocSeconds": 0.017,
+        "coocHeapMB": 1.6,
+        "coocVerses": 1151,
+        "alignedVerses": 1151,
+        "suggestMsPerVerse": 0.8,
+        "addMsPerVerse": 0.29,
+        "serializedMB": 3.6,
+        "verses": 967,
+        "matchScore": 13873,
+        "matchScorePct": 53.1,
+        "precision": 85.7,
+        "recall": 63.7,
+        "f1": 73.1,
+        "wordExact": 60.7,
+        "coverage": 72.7,
+        "suggestedCorrect": 65.1,
+        "raw": {
+          "verses": 967,
+          "goldLinks": 26127,
+          "predLinks": 19403,
+          "correctLinks": 16638,
+          "sourceWords": 15872,
+          "sourceExact": 9636,
+          "sourceSuggested": 11537,
+          "sourceSuggestedCorrect": 7507
+        },
+        "stages": {
+          "0-9": {
+            "verses": 10,
+            "matchScore": 99,
+            "matchScorePct": 39.3,
+            "precision": 90.2,
+            "recall": 44,
+            "f1": 59.1,
+            "wordExact": 54.1,
+            "coverage": 52.7,
+            "suggestedCorrect": 64.9
+          },
+          "10-49": {
+            "verses": 39,
+            "matchScore": 520,
+            "matchScorePct": 51.9,
+            "precision": 84.8,
+            "recall": 63.3,
+            "f1": 72.5,
+            "wordExact": 59.2,
+            "coverage": 71.5,
+            "suggestedCorrect": 61.4
+          },
+          "50-99": {
+            "verses": 47,
+            "matchScore": 585,
+            "matchScorePct": 53.3,
+            "precision": 86.7,
+            "recall": 62.9,
+            "f1": 72.9,
+            "wordExact": 61.1,
+            "coverage": 72,
+            "suggestedCorrect": 64.6
+          },
+          "100-249": {
+            "verses": 130,
+            "matchScore": 1762,
+            "matchScorePct": 47.3,
+            "precision": 84.6,
+            "recall": 57.8,
+            "f1": 68.7,
+            "wordExact": 57.2,
+            "coverage": 67.6,
+            "suggestedCorrect": 64.6
+          },
+          "250+": {
+            "verses": 741,
+            "matchScore": 10907,
+            "matchScorePct": 54.4,
+            "precision": 85.9,
+            "recall": 65.1,
+            "f1": 74.1,
+            "wordExact": 61.5,
+            "coverage": 73.9,
+            "suggestedCorrect": 65.4
+          }
+        }
+      }
+    },
+    "vi_glt_tit_book": {
+      "group": "vi_glt_NT",
+      "tuning": false,
+      "style": "literal",
+      "withOthers": {
+        "otherBooksVerses": 1891,
+        "otherBooksSeconds": 0.218,
+        "coocSeconds": 0.001,
+        "coocHeapMB": 0.1,
+        "coocVerses": 46,
+        "alignedVerses": 46,
+        "suggestMsPerVerse": 0.6,
+        "addMsPerVerse": 0.41,
+        "serializedMB": 3.6,
+        "verses": 33,
+        "matchScore": 425,
+        "matchScorePct": 44.3,
+        "precision": 86.3,
+        "recall": 52.7,
+        "f1": 65.4,
+        "wordExact": 51.3,
+        "coverage": 70.9,
+        "suggestedCorrect": 60.7,
+        "raw": {
+          "verses": 33,
+          "goldLinks": 959,
+          "predLinks": 585,
+          "correctLinks": 505,
+          "sourceWords": 470,
+          "sourceExact": 241,
+          "sourceSuggested": 333,
+          "sourceSuggestedCorrect": 202
+        },
+        "stages": {
+          "0-9": {
+            "verses": 9,
+            "matchScore": 134,
+            "matchScorePct": 47,
+            "precision": 88.1,
+            "recall": 54.4,
+            "f1": 67.3,
+            "wordExact": 49.3,
+            "coverage": 71.8,
+            "suggestedCorrect": 58.8
+          },
+          "10-49": {
+            "verses": 24,
+            "matchScore": 291,
+            "matchScorePct": 43.2,
+            "precision": 85.6,
+            "recall": 51.9,
+            "f1": 64.6,
+            "wordExact": 52.1,
+            "coverage": 70.4,
+            "suggestedCorrect": 61.5
+          }
+        }
+      }
+    }
+  },
+  "calibration": {
+    "withOthers": {
+      "attached": {
+        "total": {
+          "links": 25793,
+          "precision": 64.6,
+          "net": 7519
+        },
+        "0-0.02": {
+          "links": 43,
+          "precision": 37.2,
+          "net": -11
+        },
+        "0.02-0.04": {
+          "links": 1318,
+          "precision": 51.1,
+          "net": 28
+        },
+        "0.04-0.06": {
+          "links": 2022,
+          "precision": 61.1,
+          "net": 448
+        },
+        "0.06-0.08": {
+          "links": 1801,
+          "precision": 61.3,
+          "net": 407
+        },
+        "0.08-0.1": {
+          "links": 1465,
+          "precision": 61.3,
+          "net": 331
+        },
+        "0.1-0.15": {
+          "links": 3548,
+          "precision": 65.7,
+          "net": 1112
+        },
+        "0.15-0.2": {
+          "links": 3390,
+          "precision": 66.4,
+          "net": 1112
+        },
+        "0.2-0.3": {
+          "links": 4917,
+          "precision": 71,
+          "net": 2065
+        },
+        "0.3-0.4": {
+          "links": 2770,
+          "precision": 68.1,
+          "net": 1000
+        },
+        "0.4-0.6": {
+          "links": 2959,
+          "precision": 65.8,
+          "net": 933
+        },
+        "0.6-0.8": {
+          "links": 1290,
+          "precision": 52.7,
+          "net": 70
+        },
+        "0.8-1": {
+          "links": 270,
+          "precision": 54.4,
+          "net": 24
+        }
+      },
+      "cooc": {
+        "total": {
+          "links": 4012,
+          "precision": 82,
+          "net": 2570
+        },
+        "0.02-0.04": {
+          "links": 702,
+          "precision": 66.7,
+          "net": 234
+        },
+        "0.04-0.06": {
+          "links": 842,
+          "precision": 80.5,
+          "net": 514
+        },
+        "0.06-0.08": {
+          "links": 879,
+          "precision": 85.2,
+          "net": 619
+        },
+        "0.08-0.1": {
+          "links": 1450,
+          "precision": 87,
+          "net": 1074
+        },
+        "0.1-0.15": {
+          "links": 139,
+          "precision": 96.4,
+          "net": 129
+        }
+      },
+      "coocKnown": {
+        "total": {
+          "links": 3886,
+          "precision": 61.7,
+          "net": 908
+        },
+        "0.06-0.08": {
+          "links": 2765,
+          "precision": 55.9,
+          "net": 329
+        },
+        "0.08-0.1": {
+          "links": 1055,
+          "precision": 74.8,
+          "net": 523
+        },
+        "0.1-0.15": {
+          "links": 66,
+          "precision": 92.4,
+          "net": 56
+        }
+      },
+      "gap": {
+        "total": {
+          "links": 32471,
+          "precision": 64.5,
+          "net": 9441
+        },
+        "0.04-0.06": {
+          "links": 32471,
+          "precision": 64.5,
+          "net": 9441
+        }
+      },
+      "phrase": {
+        "total": {
+          "links": 260130,
+          "precision": 85.5,
+          "net": 184674
+        },
+        "0-0.02": {
+          "links": 1874,
+          "precision": 74.7,
+          "net": 926
+        },
+        "0.02-0.04": {
+          "links": 20959,
+          "precision": 66.6,
+          "net": 6975
+        },
+        "0.04-0.06": {
+          "links": 17010,
+          "precision": 72.1,
+          "net": 7522
+        },
+        "0.06-0.08": {
+          "links": 14124,
+          "precision": 77.7,
+          "net": 7838
+        },
+        "0.08-0.1": {
+          "links": 12211,
+          "precision": 80.9,
+          "net": 7557
+        },
+        "0.1-0.15": {
+          "links": 27672,
+          "precision": 83.1,
+          "net": 18324
+        },
+        "0.15-0.2": {
+          "links": 23143,
+          "precision": 84.9,
+          "net": 16149
+        },
+        "0.2-0.3": {
+          "links": 38349,
+          "precision": 87.5,
+          "net": 28763
+        },
+        "0.3-0.4": {
+          "links": 28296,
+          "precision": 90,
+          "net": 22640
+        },
+        "0.4-0.6": {
+          "links": 36631,
+          "precision": 93,
+          "net": 31471
+        },
+        "0.6-0.8": {
+          "links": 25562,
+          "precision": 95,
+          "net": 23016
+        },
+        "0.8-1": {
+          "links": 14299,
+          "precision": 97.2,
+          "net": 13493
+        }
+      },
+      "word": {
+        "total": {
+          "links": 84492,
+          "precision": 76.4,
+          "net": 44536
+        },
+        "0-0.02": {
+          "links": 23,
+          "precision": 69.6,
+          "net": 9
+        },
+        "0.02-0.04": {
+          "links": 3301,
+          "precision": 64.3,
+          "net": 943
+        },
+        "0.04-0.06": {
+          "links": 14967,
+          "precision": 71.6,
+          "net": 6469
+        },
+        "0.06-0.08": {
+          "links": 14591,
+          "precision": 73.5,
+          "net": 6847
+        },
+        "0.08-0.1": {
+          "links": 13104,
+          "precision": 72.7,
+          "net": 5952
+        },
+        "0.1-0.15": {
+          "links": 22324,
+          "precision": 79.1,
+          "net": 12982
+        },
+        "0.15-0.2": {
+          "links": 11765,
+          "precision": 83.3,
+          "net": 7839
+        },
+        "0.2-0.3": {
+          "links": 4417,
+          "precision": 89.6,
+          "net": 3495
+        }
+      }
+    },
+    "withOthers (not tuning)": {
+      "attached": {
+        "total": {
+          "links": 24343,
+          "precision": 64.3,
+          "net": 6953
+        },
+        "0-0.02": {
+          "links": 43,
+          "precision": 37.2,
+          "net": -11
+        },
+        "0.02-0.04": {
+          "links": 1247,
+          "precision": 50.4,
+          "net": 9
+        },
+        "0.04-0.06": {
+          "links": 1909,
+          "precision": 60.3,
+          "net": 395
+        },
+        "0.06-0.08": {
+          "links": 1725,
+          "precision": 61.6,
+          "net": 399
+        },
+        "0.08-0.1": {
+          "links": 1388,
+          "precision": 60.3,
+          "net": 286
+        },
+        "0.1-0.15": {
+          "links": 3379,
+          "precision": 65.8,
+          "net": 1065
+        },
+        "0.15-0.2": {
+          "links": 3237,
+          "precision": 66.4,
+          "net": 1059
+        },
+        "0.2-0.3": {
+          "links": 4686,
+          "precision": 71,
+          "net": 1968
+        },
+        "0.3-0.4": {
+          "links": 2557,
+          "precision": 67.2,
+          "net": 881
+        },
+        "0.4-0.6": {
+          "links": 2719,
+          "precision": 65.1,
+          "net": 823
+        },
+        "0.6-0.8": {
+          "links": 1197,
+          "precision": 52.4,
+          "net": 57
+        },
+        "0.8-1": {
+          "links": 256,
+          "precision": 54.3,
+          "net": 22
+        }
+      },
+      "cooc": {
+        "total": {
+          "links": 3833,
+          "precision": 81.8,
+          "net": 2435
+        },
+        "0.02-0.04": {
+          "links": 686,
+          "precision": 66.2,
+          "net": 222
+        },
+        "0.04-0.06": {
+          "links": 822,
+          "precision": 80.7,
+          "net": 504
+        },
+        "0.06-0.08": {
+          "links": 849,
+          "precision": 85.3,
+          "net": 599
+        },
+        "0.08-0.1": {
+          "links": 1347,
+          "precision": 86.7,
+          "net": 989
+        },
+        "0.1-0.15": {
+          "links": 129,
+          "precision": 96.9,
+          "net": 121
+        }
+      },
+      "coocKnown": {
+        "total": {
+          "links": 3771,
+          "precision": 61.6,
+          "net": 873
+        },
+        "0.06-0.08": {
+          "links": 2688,
+          "precision": 56.1,
+          "net": 328
+        },
+        "0.08-0.1": {
+          "links": 1022,
+          "precision": 74.2,
+          "net": 494
+        },
+        "0.1-0.15": {
+          "links": 61,
+          "precision": 91.8,
+          "net": 51
+        }
+      },
+      "gap": {
+        "total": {
+          "links": 31445,
+          "precision": 64.5,
+          "net": 9113
+        },
+        "0.04-0.06": {
+          "links": 31445,
+          "precision": 64.5,
+          "net": 9113
+        }
+      },
+      "phrase": {
+        "total": {
+          "links": 251643,
+          "precision": 85.5,
+          "net": 178419
+        },
+        "0-0.02": {
+          "links": 1850,
+          "precision": 74.4,
+          "net": 904
+        },
+        "0.02-0.04": {
+          "links": 20505,
+          "precision": 66.9,
+          "net": 6915
+        },
+        "0.04-0.06": {
+          "links": 16509,
+          "precision": 72.5,
+          "net": 7413
+        },
+        "0.06-0.08": {
+          "links": 13861,
+          "precision": 77.7,
+          "net": 7673
+        },
+        "0.08-0.1": {
+          "links": 11888,
+          "precision": 80.8,
+          "net": 7318
+        },
+        "0.1-0.15": {
+          "links": 26999,
+          "precision": 83.1,
+          "net": 17891
+        },
+        "0.15-0.2": {
+          "links": 22569,
+          "precision": 84.8,
+          "net": 15717
+        },
+        "0.2-0.3": {
+          "links": 37137,
+          "precision": 87.4,
+          "net": 27807
+        },
+        "0.3-0.4": {
+          "links": 27208,
+          "precision": 90,
+          "net": 21764
+        },
+        "0.4-0.6": {
+          "links": 35087,
+          "precision": 92.9,
+          "net": 30109
+        },
+        "0.6-0.8": {
+          "links": 24449,
+          "precision": 95.2,
+          "net": 22087
+        },
+        "0.8-1": {
+          "links": 13581,
+          "precision": 97.2,
+          "net": 12821
+        }
+      },
+      "word": {
+        "total": {
+          "links": 82003,
+          "precision": 76.2,
+          "net": 42957
+        },
+        "0-0.02": {
+          "links": 23,
+          "precision": 69.6,
+          "net": 9
+        },
+        "0.02-0.04": {
+          "links": 3152,
+          "precision": 64.1,
+          "net": 892
+        },
+        "0.04-0.06": {
+          "links": 14445,
+          "precision": 71.4,
+          "net": 6169
+        },
+        "0.06-0.08": {
+          "links": 14196,
+          "precision": 73.5,
+          "net": 6660
+        },
+        "0.08-0.1": {
+          "links": 12820,
+          "precision": 72.4,
+          "net": 5750
+        },
+        "0.1-0.15": {
+          "links": 21755,
+          "precision": 78.9,
+          "net": 12595
+        },
+        "0.15-0.2": {
+          "links": 11323,
+          "precision": 83.1,
+          "net": 7495
+        },
+        "0.2-0.3": {
+          "links": 4289,
+          "precision": 89.5,
+          "net": 3387
+        }
+      }
+    },
+    "withOthers (literal)": {
+      "attached": {
+        "total": {
+          "links": 25793,
+          "precision": 64.6,
+          "net": 7519
+        },
+        "0-0.02": {
+          "links": 43,
+          "precision": 37.2,
+          "net": -11
+        },
+        "0.02-0.04": {
+          "links": 1318,
+          "precision": 51.1,
+          "net": 28
+        },
+        "0.04-0.06": {
+          "links": 2022,
+          "precision": 61.1,
+          "net": 448
+        },
+        "0.06-0.08": {
+          "links": 1801,
+          "precision": 61.3,
+          "net": 407
+        },
+        "0.08-0.1": {
+          "links": 1465,
+          "precision": 61.3,
+          "net": 331
+        },
+        "0.1-0.15": {
+          "links": 3548,
+          "precision": 65.7,
+          "net": 1112
+        },
+        "0.15-0.2": {
+          "links": 3390,
+          "precision": 66.4,
+          "net": 1112
+        },
+        "0.2-0.3": {
+          "links": 4917,
+          "precision": 71,
+          "net": 2065
+        },
+        "0.3-0.4": {
+          "links": 2770,
+          "precision": 68.1,
+          "net": 1000
+        },
+        "0.4-0.6": {
+          "links": 2959,
+          "precision": 65.8,
+          "net": 933
+        },
+        "0.6-0.8": {
+          "links": 1290,
+          "precision": 52.7,
+          "net": 70
+        },
+        "0.8-1": {
+          "links": 270,
+          "precision": 54.4,
+          "net": 24
+        }
+      },
+      "cooc": {
+        "total": {
+          "links": 2765,
+          "precision": 87.1,
+          "net": 2051
+        },
+        "0.02-0.04": {
+          "links": 434,
+          "precision": 77.2,
+          "net": 236
+        },
+        "0.04-0.06": {
+          "links": 597,
+          "precision": 83.6,
+          "net": 401
+        },
+        "0.06-0.08": {
+          "links": 600,
+          "precision": 89.8,
+          "net": 478
+        },
+        "0.08-0.1": {
+          "links": 1040,
+          "precision": 90.9,
+          "net": 850
+        },
+        "0.1-0.15": {
+          "links": 94,
+          "precision": 95.7,
+          "net": 86
+        }
+      },
+      "coocKnown": {
+        "total": {
+          "links": 1618,
+          "precision": 77.4,
+          "net": 888
+        },
+        "0.06-0.08": {
+          "links": 1074,
+          "precision": 72.8,
+          "net": 490
+        },
+        "0.08-0.1": {
+          "links": 513,
+          "precision": 86.5,
+          "net": 375
+        },
+        "0.1-0.15": {
+          "links": 31,
+          "precision": 87.1,
+          "net": 23
+        }
+      },
+      "gap": {
+        "total": {
+          "links": 26141,
+          "precision": 68.2,
+          "net": 9519
+        },
+        "0.04-0.06": {
+          "links": 26141,
+          "precision": 68.2,
+          "net": 9519
+        }
+      },
+      "phrase": {
+        "total": {
+          "links": 194489,
+          "precision": 89.7,
+          "net": 154595
+        },
+        "0-0.02": {
+          "links": 724,
+          "precision": 78.9,
+          "net": 418
+        },
+        "0.02-0.04": {
+          "links": 12921,
+          "precision": 74.1,
+          "net": 6217
+        },
+        "0.04-0.06": {
+          "links": 11109,
+          "precision": 79.4,
+          "net": 6521
+        },
+        "0.06-0.08": {
+          "links": 8998,
+          "precision": 85.2,
+          "net": 6330
+        },
+        "0.08-0.1": {
+          "links": 8164,
+          "precision": 86.6,
+          "net": 5976
+        },
+        "0.1-0.15": {
+          "links": 19409,
+          "precision": 87.3,
+          "net": 14479
+        },
+        "0.15-0.2": {
+          "links": 16989,
+          "precision": 88.1,
+          "net": 12943
+        },
+        "0.2-0.3": {
+          "links": 28461,
+          "precision": 91,
+          "net": 23323
+        },
+        "0.3-0.4": {
+          "links": 22143,
+          "precision": 92.4,
+          "net": 18783
+        },
+        "0.4-0.6": {
+          "links": 30101,
+          "precision": 94.4,
+          "net": 26713
+        },
+        "0.6-0.8": {
+          "links": 21753,
+          "precision": 95.8,
+          "net": 19947
+        },
+        "0.8-1": {
+          "links": 13717,
+          "precision": 97.2,
+          "net": 12945
+        }
+      },
+      "word": {
+        "total": {
+          "links": 52915,
+          "precision": 83.8,
+          "net": 35783
+        },
+        "0-0.02": {
+          "links": 23,
+          "precision": 69.6,
+          "net": 9
+        },
+        "0.02-0.04": {
+          "links": 1902,
+          "precision": 71.8,
+          "net": 828
+        },
+        "0.04-0.06": {
+          "links": 9442,
+          "precision": 78.3,
+          "net": 5340
+        },
+        "0.06-0.08": {
+          "links": 8538,
+          "precision": 80.1,
+          "net": 5144
+        },
+        "0.08-0.1": {
+          "links": 6871,
+          "precision": 82.7,
+          "net": 4497
+        },
+        "0.1-0.15": {
+          "links": 14130,
+          "precision": 86.8,
+          "net": 10404
+        },
+        "0.15-0.2": {
+          "links": 8332,
+          "precision": 88.9,
+          "net": 6482
+        },
+        "0.2-0.3": {
+          "links": 3677,
+          "precision": 91.9,
+          "net": 3079
+        }
+      }
+    },
+    "withOthers (literal, not tuning)": {
+      "attached": {
+        "total": {
+          "links": 24343,
+          "precision": 64.3,
+          "net": 6953
+        },
+        "0-0.02": {
+          "links": 43,
+          "precision": 37.2,
+          "net": -11
+        },
+        "0.02-0.04": {
+          "links": 1247,
+          "precision": 50.4,
+          "net": 9
+        },
+        "0.04-0.06": {
+          "links": 1909,
+          "precision": 60.3,
+          "net": 395
+        },
+        "0.06-0.08": {
+          "links": 1725,
+          "precision": 61.6,
+          "net": 399
+        },
+        "0.08-0.1": {
+          "links": 1388,
+          "precision": 60.3,
+          "net": 286
+        },
+        "0.1-0.15": {
+          "links": 3379,
+          "precision": 65.8,
+          "net": 1065
+        },
+        "0.15-0.2": {
+          "links": 3237,
+          "precision": 66.4,
+          "net": 1059
+        },
+        "0.2-0.3": {
+          "links": 4686,
+          "precision": 71,
+          "net": 1968
+        },
+        "0.3-0.4": {
+          "links": 2557,
+          "precision": 67.2,
+          "net": 881
+        },
+        "0.4-0.6": {
+          "links": 2719,
+          "precision": 65.1,
+          "net": 823
+        },
+        "0.6-0.8": {
+          "links": 1197,
+          "precision": 52.4,
+          "net": 57
+        },
+        "0.8-1": {
+          "links": 256,
+          "precision": 54.3,
+          "net": 22
+        }
+      },
+      "cooc": {
+        "total": {
+          "links": 2586,
+          "precision": 87,
+          "net": 1916
+        },
+        "0.02-0.04": {
+          "links": 418,
+          "precision": 76.8,
+          "net": 224
+        },
+        "0.04-0.06": {
+          "links": 577,
+          "precision": 83.9,
+          "net": 391
+        },
+        "0.06-0.08": {
+          "links": 570,
+          "precision": 90.2,
+          "net": 458
+        },
+        "0.08-0.1": {
+          "links": 937,
+          "precision": 90.8,
+          "net": 765
+        },
+        "0.1-0.15": {
+          "links": 84,
+          "precision": 96.4,
+          "net": 78
+        }
+      },
+      "coocKnown": {
+        "total": {
+          "links": 1504,
+          "precision": 78.4,
+          "net": 854
+        },
+        "0.06-0.08": {
+          "links": 998,
+          "precision": 74.5,
+          "net": 490
+        },
+        "0.08-0.1": {
+          "links": 480,
+          "precision": 86,
+          "net": 346
+        },
+        "0.1-0.15": {
+          "links": 26,
+          "precision": 84.6,
+          "net": 18
+        }
+      },
+      "gap": {
+        "total": {
+          "links": 25125,
+          "precision": 68.3,
+          "net": 9185
+        },
+        "0.04-0.06": {
+          "links": 25125,
+          "precision": 68.3,
+          "net": 9185
+        }
+      },
+      "phrase": {
+        "total": {
+          "links": 186102,
+          "precision": 89.9,
+          "net": 148400
+        },
+        "0-0.02": {
+          "links": 700,
+          "precision": 78.3,
+          "net": 396
+        },
+        "0.02-0.04": {
+          "links": 12492,
+          "precision": 74.7,
+          "net": 6174
+        },
+        "0.04-0.06": {
+          "links": 10623,
+          "precision": 80.2,
+          "net": 6417
+        },
+        "0.06-0.08": {
+          "links": 8747,
+          "precision": 85.3,
+          "net": 6171
+        },
+        "0.08-0.1": {
+          "links": 7846,
+          "precision": 86.6,
+          "net": 5742
+        },
+        "0.1-0.15": {
+          "links": 18750,
+          "precision": 87.5,
+          "net": 14054
+        },
+        "0.15-0.2": {
+          "links": 16421,
+          "precision": 88.1,
+          "net": 12515
+        },
+        "0.2-0.3": {
+          "links": 27255,
+          "precision": 91,
+          "net": 22373
+        },
+        "0.3-0.4": {
+          "links": 21062,
+          "precision": 92.5,
+          "net": 17912
+        },
+        "0.4-0.6": {
+          "links": 28563,
+          "precision": 94.4,
+          "net": 25353
+        },
+        "0.6-0.8": {
+          "links": 20644,
+          "precision": 96.1,
+          "net": 19020
+        },
+        "0.8-1": {
+          "links": 12999,
+          "precision": 97.2,
+          "net": 12273
+        }
+      },
+      "word": {
+        "total": {
+          "links": 50428,
+          "precision": 83.9,
+          "net": 34206
+        },
+        "0-0.02": {
+          "links": 23,
+          "precision": 69.6,
+          "net": 9
+        },
+        "0.02-0.04": {
+          "links": 1753,
+          "precision": 72.2,
+          "net": 777
+        },
+        "0.04-0.06": {
+          "links": 8920,
+          "precision": 78.3,
+          "net": 5040
+        },
+        "0.06-0.08": {
+          "links": 8143,
+          "precision": 80.4,
+          "net": 4957
+        },
+        "0.08-0.1": {
+          "links": 6587,
+          "precision": 82.6,
+          "net": 4295
+        },
+        "0.1-0.15": {
+          "links": 13563,
+          "precision": 86.9,
+          "net": 10019
+        },
+        "0.15-0.2": {
+          "links": 7890,
+          "precision": 88.9,
+          "net": 6138
+        },
+        "0.2-0.3": {
+          "links": 3549,
+          "precision": 91.9,
+          "net": 2971
+        }
+      }
+    },
+    "withOthers (meaning)": {
+      "cooc": {
+        "total": {
+          "links": 1247,
+          "precision": 70.8,
+          "net": 519
+        },
+        "0.02-0.04": {
+          "links": 268,
+          "precision": 49.6,
+          "net": -2
+        },
+        "0.04-0.06": {
+          "links": 245,
+          "precision": 73.1,
+          "net": 113
+        },
+        "0.06-0.08": {
+          "links": 279,
+          "precision": 75.3,
+          "net": 141
+        },
+        "0.08-0.1": {
+          "links": 410,
+          "precision": 77.3,
+          "net": 224
+        },
+        "0.1-0.15": {
+          "links": 45,
+          "precision": 97.8,
+          "net": 43
+        }
+      },
+      "coocKnown": {
+        "total": {
+          "links": 2268,
+          "precision": 50.4,
+          "net": 20
+        },
+        "0.06-0.08": {
+          "links": 1691,
+          "precision": 45.2,
+          "net": -161
+        },
+        "0.08-0.1": {
+          "links": 542,
+          "precision": 63.7,
+          "net": 148
+        },
+        "0.1-0.15": {
+          "links": 35,
+          "precision": 97.1,
+          "net": 33
+        }
+      },
+      "gap": {
+        "total": {
+          "links": 6330,
+          "precision": 49.4,
+          "net": -78
+        },
+        "0.04-0.06": {
+          "links": 6330,
+          "precision": 49.4,
+          "net": -78
+        }
+      },
+      "phrase": {
+        "total": {
+          "links": 65641,
+          "precision": 72.9,
+          "net": 30079
+        },
+        "0-0.02": {
+          "links": 1150,
+          "precision": 72.1,
+          "net": 508
+        },
+        "0.02-0.04": {
+          "links": 8038,
+          "precision": 54.7,
+          "net": 758
+        },
+        "0.04-0.06": {
+          "links": 5901,
+          "precision": 58.5,
+          "net": 1001
+        },
+        "0.06-0.08": {
+          "links": 5126,
+          "precision": 64.7,
+          "net": 1508
+        },
+        "0.08-0.1": {
+          "links": 4047,
+          "precision": 69.5,
+          "net": 1581
+        },
+        "0.1-0.15": {
+          "links": 8263,
+          "precision": 73.3,
+          "net": 3845
+        },
+        "0.15-0.2": {
+          "links": 6154,
+          "precision": 76,
+          "net": 3206
+        },
+        "0.2-0.3": {
+          "links": 9888,
+          "precision": 77.5,
+          "net": 5440
+        },
+        "0.3-0.4": {
+          "links": 6153,
+          "precision": 81.3,
+          "net": 3857
+        },
+        "0.4-0.6": {
+          "links": 6530,
+          "precision": 86.4,
+          "net": 4758
+        },
+        "0.6-0.8": {
+          "links": 3809,
+          "precision": 90.3,
+          "net": 3069
+        },
+        "0.8-1": {
+          "links": 582,
+          "precision": 97.1,
+          "net": 548
+        }
+      },
+      "word": {
+        "total": {
+          "links": 31577,
+          "precision": 63.9,
+          "net": 8753
+        },
+        "0.02-0.04": {
+          "links": 1399,
+          "precision": 54.1,
+          "net": 115
+        },
+        "0.04-0.06": {
+          "links": 5525,
+          "precision": 60.2,
+          "net": 1129
+        },
+        "0.06-0.08": {
+          "links": 6053,
+          "precision": 64.1,
+          "net": 1703
+        },
+        "0.08-0.1": {
+          "links": 6233,
+          "precision": 61.7,
+          "net": 1455
+        },
+        "0.1-0.15": {
+          "links": 8194,
+          "precision": 65.7,
+          "net": 2578
+        },
+        "0.15-0.2": {
+          "links": 3433,
+          "precision": 69.8,
+          "net": 1357
+        },
+        "0.2-0.3": {
+          "links": 740,
+          "precision": 78.1,
+          "net": 416
+        }
+      }
+    }
+  }
+}

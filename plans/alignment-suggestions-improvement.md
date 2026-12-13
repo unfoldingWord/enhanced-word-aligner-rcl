@@ -492,6 +492,50 @@ Asked for 2026-12-13, to explore after the steps above. The first part, a switch
   - In the book holdout, Hindi GST scores about 0 (1 Corinthians 0.5, Esther −0.4). Spanish GST is skipped, because no book has 100 usable verses.
   - Persian GST scores about 0 (alone / with other books: 1 Timothy 2.0 / 3.2, 2 Timothy 1.6 / 3.8, James −0.4 / 0.4; book holdout James 0.9). Precision is 54–58%, against 85% for Persian GLT. The meaning-based settings help a little (0.4 / 1.4 → 0.9 / 2.2).
 
+**Exploring meaning-based Bibles (2026-12-13), with 18 books in 5 Bibles.** Nothing in `src` changed.
+- **Where the points go** (`diagnoseLookup`, verse by verse, meaning-based books against literal books in the same languages; alone):
+  - **Recall** 16.5% against 53.7%; **precision** 69% against 83%.
+  - **Missed** as "pair never seen": 40.6% of answer links against 19.7%.
+  - **Wrong links far from the right target:** 21% of suggestions against 8%.
+- **Why:** meaning-based answers are made of large alignments.
+
+  | Bible | Links from single-word source alignments | Links from 3+ source words | Target words per alignment |
+  |---|---|---|---|
+  | English ULT | 92% | 0% | |
+  | English UST | 51% | 25% | |
+  | Spanish GST | 50% | 24% | |
+  | Hindi GST | 53% | 25% | |
+  | Persian GST | 30% | 38% | 3.1 |
+  | Tamil `irv` | 63% (49% one word to one word) | | 1.1 |
+
+  - Each source × target pair counts as a link, so a 3 × 4 alignment counts 12 times. The score is dominated by large alignments that single-word suggestions can only partly cover.
+  - Tamil `irv` is shaped like a literal Bible, and its scores are the same with the meaning-based settings on or off.
+- **Merging neighboring suggestions into one alignment** (added to `diagnoseGrouping`, as `merge|...` tallies): the merged links are right 2–12% of the time, and 13–39% at the best grouping rates. Every bucket loses. Dropped.
+- **Settings tried on the meaning-based books only** (each within ±0.3 for UST and GST; most hurt Tamil):
+  - `positionSigma` 0.15 / 0.35, `positionFloor` 0.2;
+  - word cutoff 0.12, `minWordProb` 0.2, `wordModelWeight` 0.2, `smoothing` 2, `minConfidence` 0.06;
+  - `joinRate` 0.7 / 0.9, gap filling off, `maxSourceGroup` 4 / 5, `maxTargetGap` 5;
+  - `minAttachProb` 0.1 / 0.2 / 0.3 instead of 0.
+
+  None is worth adopting. The results are in `eval/results/` only as the summary here; the runs were on meaning-based books only.
+- **Hindi GST books are aligned in different styles.**
+  - **Matthew:** 50% one word to one word, 3.3 links per alignment, close to Hindi GLT.
+  - **1 Corinthians:** 22% one-to-one, 7.6 links per alignment.
+  - So other books' counts lower 1 Corinthians from 5.6 (alone) to 2.8.
+- **Counting the book's own verses more than other books'** (`EVAL_OWN_WEIGHT` in `evalSuggesters`; this changes only "with other books"). It helps every kind of Bible:
+
+  | Run | Weight 1 | Weight 2 | Weight 3 |
+  |---|---|---|---|
+  | Verse by verse, literal | 43.8 | 44.4 | 44.6 |
+  | Verse by verse, meaning-based | 10.2 | 10.5 | 10.5 |
+  | `EVAL_MANUAL=0.5`, literal / meaning-based | 45.3 / 11.4 | 45.9 / 11.8 | 46.1 / 11.8 |
+
+  - Precision is unchanged.
+  - **Books:** 49–54 of 71 better and 13–14 worse, mostly very small books (Titus, 3 John, Spanish GST; −1.8 at most).
+  - Hindi 1 Corinthians goes 2.8 → 4.2.
+  - Results: `eval/results/sequential-ownWeight{2,3}.json`.
+  - **Not built in the app yet.** The store would count the current book's table (and the live verses) that many times in the combined table.
+
 **Where it stands** (Step 0 runs, 2026-12-13):
 
 | Run | Literal Bibles (not tuning) | UST |
