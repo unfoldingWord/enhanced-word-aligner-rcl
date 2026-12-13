@@ -2,7 +2,7 @@
  * Compares alignment suggesters on trainingData/ (plans/alignment-suggester-rewrite.md, Phase 0).
  * Skipped unless EVAL_SUGGESTERS is set, so `yarn test` doesn't run it.
  *
- *   EVAL_SUGGESTERS=1 node --expose-gc node_modules/.bin/jest eval/evalSuggesters.test.ts --coverage=false
+ *   EVAL_SUGGESTERS=1 node --expose-gc node_modules/.bin/jest eval/__tests__/evalSuggesters.test.ts --coverage=false
  *
  * Options (environment variables):
  *   EVAL_MODE       verses (default), bookHoldout or sequential
@@ -16,8 +16,13 @@
  *   EVAL_TEST_FRACTION  verses mode: share of a project's complete verses held out (default 0.1)
  *   EVAL_MIN_TEST_VERSES  bookHoldout mode: usable verses a test book needs (default 100)
  *   EVAL_OPTIONS    JSON of LookupSuggester options to override
+ *   EVAL_MANUAL     sequential mode: share (0..1) of each verse's answer alignments given to the suggester as
+ *                   the user's own, picked by a hash of the reference; only the rest are scored (default 0)
  *   EVAL_COOC       sequential mode: add the co-occurrence fallback over the book's text; JSON of
  *                   CooccurrenceIndex options to override, or 1 for the defaults
+ *   EVAL_OWN_WEIGHT  sequential mode: times each of the book's own verses is counted (default: the app's, OWN_BOOK_WEIGHT = 2)
+ *   EVAL_MEANING_PRESET  1: meaning-based Bibles (all but ult, glt, rlob, avd) are suggested with MEANING_BASED_LOOKUP_OPTIONS, as
+ *                   in the app when the settings dialog's meaning-based switch is on (default: off)
  *   EVAL_OUT        results file (default eval/results/<mode>-<engines>-<time>.json)
  *
  * Groups are target language + Bible (case-insensitive) + testament, as the app groups alignment history.
@@ -40,21 +45,28 @@
  *   withOthers - the group's other books, plus the book's earlier verses (books in groups of 2+ only)
  *   Results are also split by how many of the book's verses were aligned before the scored verse
  *   (stages 0-9, 10-49, ...), and totals are given without the 6 tuning projects.
+ *   Totals are also given for the literal Bibles alone ("literal") and the meaning-based ones alone
+ *   ("meaning"; see isMeaningBased in evalUtils). Book holdout totals are split the same way.
  *   Results are written after each book.
+ *
+ * Calibration (sequential mode): every suggested link is tallied by how it was made (phrase, word, gap,
+ * cooc, or attached for a leftover word added to a suggestion) and by its confidence band, with how many
+ * were right. A link raises the match score only when links like it are right more than half the time.
  *
  * Scores (see summarize in evalUtils): matchScore is +1 per correct suggested link (source word,
  * target word) and -1 per incorrect one; missed links count 0. matchScorePct divides it by the answer's links.
  */
 import fs from 'fs';
 import path from 'path';
-import { CooccurrenceIndex } from '../src/suggester/cooccurrence';
-import { LookupSuggester } from '../src/suggester/LookupSuggester';
-import { TIndexAlignment } from '../src/suggester/types';
+import { CooccurrenceIndex } from '../../src/suggester/cooccurrence';
+import { LookupSuggester, MEANING_BASED_LOOKUP_OPTIONS } from '../../src/suggester/LookupSuggester';
+import { OWN_BOOK_WEIGHT } from '../../src/suggester/lookupStore';
+import { TIndexAlignment, TScoredAlignment } from '../../src/suggester/types';
 import {
-    addScores, alignedVerses, emptyScore, groupKey, isUsableTestVerse, listGroups, listProjects, loadProject,
+    addScores, alignedVerses, emptyScore, groupKey, isMeaningBased, isUsableTestVerse, listGroups, listProjects, loadProject,
     otherProjectsVerses, scoreVerse, splitProject, stageLabel, summarize, TRefVerse, TScore, TUNING_PROJECTS,
     usableTestVerseCount, versesInOrder,
-} from './evalUtils';
+} from '../evalUtils';
 
 const env = process.env;
 const run = env.EVAL_SUGGESTERS ? describe : describe.skip;
@@ -66,6 +78,20 @@ const maxTest = parseInt(env.EVAL_MAX_TEST || '150', 10);
 const testFraction = parseFloat(env.EVAL_TEST_FRACTION || '0.1');
 const minTestVerses = parseInt(env.EVAL_MIN_TEST_VERSES || '100', 10);
 const lookupOptions = env.EVAL_OPTIONS ? JSON.parse(env.EVAL_OPTIONS) : {};
+const meaningPreset = env.EVAL_MEANING_PRESET === '1';
+
+/**
+ * the lookup options for a project: with EVAL_MEANING_PRESET=1, a meaning-based Bible (UST) gets
+ * MEANING_BASED_LOOKUP_OPTIONS first, as the app does when its settings switch is on
+ */
+function optionsFor(project: string) {
+    return meaningPreset && isMeaningBased(project) ? { ...MEANING_BASED_LOOKUP_OPTIONS, ...lookupOptions } : lookupOptions;
+}
+/**
+ * times each of the book's own verses is counted (EVAL_OWN_WEIGHT), to weigh it above other books; the default
+ * is the app's (OWN_BOOK_WEIGHT)
+ */
+const ownWeight = env.EVAL_OWN_WEIGHT ? parseInt(env.EVAL_OWN_WEIGHT, 10) : OWN_BOOK_WEIGHT;
 const coocOptions = env.EVAL_COOC ? (env.EVAL_COOC === '1' ? {} : JSON.parse(env.EVAL_COOC)) : null;
 
 function heapMB() {
@@ -86,7 +112,7 @@ async function runEngine(engine: string, trainSet: TRefVerse[], test: TRefVerse[
 
     if (engine === 'lookup') {
         const start = Date.now();
-        const engineA = new LookupSuggester(lookupOptions);
+        const engineA = new LookupSuggester(optionsFor(project));
         trainSet.forEach(v => engineA.addVerse(v.verse));
         info.trainSeconds = (Date.now() - start) / 1000;
         info.heapMB = Math.round((heapMB() - heapBefore) * 10) / 10;
@@ -103,12 +129,83 @@ async function runEngine(engine: string, trainSet: TRefVerse[], test: TRefVerse[
     return { info, score };
 }
 
+const manualShare = parseFloat(env.EVAL_MANUAL || '0');
+
+/** EVAL_MANUAL: the answer alignments given as the user's own (by a hash of reference and index), and the rest */
+function splitManual(ref: string, alignments: TIndexAlignment[]): { manual: TIndexAlignment[]; rest: TIndexAlignment[] } {
+    if (manualShare <= 0) return { manual: [], rest: alignments };
+    const manual: TIndexAlignment[] = [];
+    const rest: TIndexAlignment[] = [];
+    alignments.forEach((a, k) => (fnv(`${ref}|${k}`) / 0x100000000 < manualShare ? manual : rest).push(a));
+    return { manual, rest };
+}
+
+function fnv(s: string): number {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+    }
+    return h >>> 0;
+}
+
+/** confidence bands for the calibration table: [from, to) */
+const CONF_BANDS = [0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.15, 0.2, 0.3, 0.4, 0.6, 0.8, 1.0001];
+type TCalibration = { [kind: string]: { [band: string]: { links: number, correct: number } } };
+
+function bandLabel(confidence: number): string {
+    for (let b = 0; b + 1 < CONF_BANDS.length; b++) {
+        if (confidence < CONF_BANDS[b + 1]) return `${CONF_BANDS[b]}-${Math.min(1, CONF_BANDS[b + 1])}`;
+    }
+    return '1';
+}
+
+/** tallies each suggested link by kind and confidence band, and whether the answer has it */
+function tallyCalibration(cal: TCalibration, answer: TIndexAlignment[], suggestions: TScoredAlignment[]) {
+    const gold = new Set(answer.flatMap(([src, tgt]) => src.flatMap(i => tgt.map(j => `${i}-${j}`))));
+    for (const a of suggestions) {
+        const attached = new Set(a.attached || []);
+        const band = bandLabel(a.confidence);
+        for (const i of a.source) {
+            for (const j of a.target) {
+                const kind = attached.has(j) ? 'attached' : (a.kind || 'unknown');
+                const cell = ((cal[kind] = cal[kind] || {})[band] = cal[kind][band] || { links: 0, correct: 0 });
+                cell.links++;
+                if (gold.has(`${i}-${j}`)) cell.correct++;
+            }
+        }
+    }
+}
+
+function addCalibration(to: TCalibration, from: TCalibration) {
+    for (const [kind, bands] of Object.entries(from)) {
+        for (const [band, c] of Object.entries(bands)) {
+            const cell = ((to[kind] = to[kind] || {})[band] = to[kind][band] || { links: 0, correct: 0 });
+            cell.links += c.links;
+            cell.correct += c.correct;
+        }
+    }
+}
+
+/** precision and net links (right minus wrong) per kind and band, bands in order, plus a total per kind */
+function summarizeCalibration(cal: TCalibration) {
+    const pct = (n: number, d: number) => (d ? Math.round((1000 * n) / d) / 10 : 0);
+    const bandOrder = (b: string) => parseFloat(b);
+    return Object.fromEntries(Object.entries(cal).sort().map(([kind, bands]) => {
+        const rows = Object.entries(bands).sort((x, y) => bandOrder(x[0]) - bandOrder(y[0]))
+            .map(([band, c]) => [band, { links: c.links, precision: pct(c.correct, c.links), net: 2 * c.correct - c.links }]);
+        const links = Object.values(bands).reduce((n, c) => n + c.links, 0);
+        const correct = Object.values(bands).reduce((n, c) => n + c.correct, 0);
+        return [kind, { total: { links, precision: pct(correct, links), net: 2 * correct - links }, ...Object.fromEntries(rows) }];
+    }));
+}
+
 /**
  * sequential mode: walks a book in order with the lookup engine
  * @param others - verses of the group's other books, learned first ([] for none)
  */
 function walkBook(project: string, others: TRefVerse[]) {
-    const engine = new LookupSuggester(lookupOptions);
+    const engine = new LookupSuggester(optionsFor(project));
     let start = Date.now();
     others.forEach(v => engine.addVerse(v.verse));
     const otherBooksSeconds = (Date.now() - start) / 1000;
@@ -127,23 +224,27 @@ function walkBook(project: string, others: TRefVerse[]) {
     }
     const score = emptyScore();
     const stages: { [stage: string]: TScore } = {};
+    const calibration: TCalibration = {};
     let alignedBefore = 0;
     let suggestMs = 0;
     let addMs = 0;
     for (const v of versesInOrder(project)) {
         if (isUsableTestVerse(v.verse)) {
             start = Date.now();
-            let suggestions = engine.suggest(v.verse.source, v.verse.target);
-            if (cooc) suggestions = cooc.extend(v.verse.source, v.verse.target, suggestions, [], t => !engine.hasHistory(t));
+            const { manual, rest } = splitManual(v.ref, v.verse.alignments);
+            let suggestions = engine.suggest(v.verse.source, v.verse.target, manual);
+            if (cooc) suggestions = cooc.extend(v.verse.source, v.verse.target, suggestions, manual, t => !engine.hasHistory(t));
             const predicted = suggestions.map(a => [a.source, a.target] as TIndexAlignment);
             suggestMs += Date.now() - start;
-            scoreVerse(score, v.verse, predicted);
+            const answer = manual.length ? { ...v.verse, alignments: rest } : v.verse;
+            scoreVerse(score, answer, predicted);
             const stage = stageLabel(alignedBefore);
-            scoreVerse(stages[stage] = stages[stage] || emptyScore(), v.verse, predicted);
+            scoreVerse(stages[stage] = stages[stage] || emptyScore(), answer, predicted);
+            tallyCalibration(calibration, answer.alignments, suggestions);
         }
         if (v.verse.alignments.length) {
             start = Date.now();
-            engine.addVerse(v.verse);
+            for (let k = 0; k < ownWeight; k++) engine.addVerse(v.verse);
             addMs += Date.now() - start;
             alignedBefore++;
         }
@@ -157,7 +258,7 @@ function walkBook(project: string, others: TRefVerse[]) {
         addMsPerVerse: alignedBefore ? Math.round((100 * addMs) / alignedBefore) / 100 : 0,
         serializedMB: Math.round(JSON.stringify(engine.serialize()).length / 1e5) / 10,
     };
-    return { info, score, stages };
+    return { info, score, stages, calibration };
 }
 
 function writeResults(results: any, totals: { [key: string]: TScore }, out: string) {
@@ -184,10 +285,10 @@ run('evaluate alignment suggesters', () => {
     jest.setTimeout(12 * 60 * 60 * 1000);
 
     test('score', async () => {
-        const out = env.EVAL_OUT || path.join(__dirname, 'results',
+        const out = env.EVAL_OUT || path.join(__dirname, '..', 'results',
             `${mode}-${engines.join('+')}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
         const results: any = {
-            started: new Date().toISOString(), mode, engines, maxTest, lookupOptions, totals: {},
+            started: new Date().toISOString(), mode, engines, maxTest, lookupOptions, meaningPreset, totals: {},
         };
         const totals: { [key: string]: TScore } = {};
 
@@ -209,10 +310,13 @@ run('evaluate alignment suggesters', () => {
                 const entry: any = results.groups[group] = {
                     testBook: loadProject(project).bookId, trainBooks, testVerses: test.length,
                 };
+                const style = isMeaningBased(project) ? 'meaning' : 'literal';
+                entry.style = style;
                 for (const engine of engines) {
                     const { info, score } = await runEngine(engine, trainSet, test, project);
                     entry[engine] = { ...info, ...summarize(score), raw: score };
                     totals[engine] = addScores(totals[engine] || emptyScore(), score);
+                    totals[`${engine} (${style})`] = addScores(totals[`${engine} (${style})`] || emptyScore(), score);
                     log(`${group} test ${entry.testBook} ${engine}: ${JSON.stringify({ ...info, ...summarize(score) })}`);
                 }
                 writeResults(results, totals, out); // keep what's done if the run stops
@@ -220,19 +324,21 @@ run('evaluate alignment suggesters', () => {
         } else if (mode === 'sequential') {
             if (engines.some(e => e !== 'lookup')) throw new Error('sequential mode runs the lookup engine only');
             const seqScenarios = env.EVAL_SCENARIOS ? scenarios : ['alone', 'withOthers'];
-            Object.assign(results, { scenarios: seqScenarios, tuningProjects: TUNING_PROJECTS, coocOptions, projects: {} });
+            Object.assign(results, { scenarios: seqScenarios, manualShare, tuningProjects: TUNING_PROJECTS, coocOptions, projects: {} });
             const projects = env.EVAL_PROJECTS ? env.EVAL_PROJECTS.split(/\s+/).filter(Boolean) : listProjects();
             const add = (key: string, score: TScore) => { totals[key] = addScores(totals[key] || emptyScore(), score); };
+            const calibrations: { [key: string]: TCalibration } = {};
             for (const project of projects) {
                 const others = otherProjectsVerses(project);
                 const tuning = TUNING_PROJECTS.includes(project);
-                const entry: any = results.projects[project] = { group: groupKey(project), tuning };
+                const style = isMeaningBased(project) ? 'meaning' : 'literal';
+                const entry: any = results.projects[project] = { group: groupKey(project), tuning, style };
                 for (const scenario of seqScenarios) {
                     if (scenario === 'withOthers' && !others.length) {
                         entry[scenario] = { skipped: 'no other books in the group' };
                         continue;
                     }
-                    const { info, score, stages } = walkBook(project, scenario === 'withOthers' ? others : []);
+                    const { info, score, stages, calibration } = walkBook(project, scenario === 'withOthers' ? others : []);
                     if (!score.verses) {
                         entry[scenario] = { ...info, skipped: 'no usable verses' };
                         continue;
@@ -242,13 +348,17 @@ run('evaluate alignment suggesters', () => {
                         stages: Object.fromEntries(Object.entries(stages).map(([k, v]) => [k, summarize(v)])),
                     };
                     const keys = [scenario, ...(tuning ? [] : [`${scenario} (not tuning)`]),
+                        `${scenario} (${style})`, ...(tuning || style !== 'literal' ? [] : [`${scenario} (literal, not tuning)`]),
                         ...(scenario === 'alone' && others.length ? ['alone (books with other books)'] : [])];
                     for (const key of keys) {
                         add(key, score);
                         for (const [stage, st] of Object.entries(stages)) add(`${key} @${stage}`, st);
+                        addCalibration(calibrations[key] = calibrations[key] || {}, calibration);
                     }
                     log(`${project} ${scenario}: ${JSON.stringify({ ...info, ...summarize(score) })}`);
                 }
+                results.calibration = Object.fromEntries(Object.entries(calibrations)
+                    .map(([key, cal]) => [key, summarizeCalibration(cal)]));
                 writeResults(results, totals, out); // keep what's done if the run stops
             }
         } else {

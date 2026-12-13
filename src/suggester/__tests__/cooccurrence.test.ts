@@ -55,6 +55,15 @@ describe('CooccurrenceIndex', () => {
         expect(out.map(a => a.source[0])).toEqual([0]); // love only
     });
 
+    test('by default, words the history has seen get a suggestion only when the pair scores high', () => {
+        const isUnseen = (t: TSourceToken) => t.strong !== 'G23160'; // God has history, love has none
+        const out = makeIndex().extend([LOVE, GOD], tgt('love of God'), [], [], isUnseen);
+        expect(out.find(a => a.source[0] === 0)?.kind).toBe('cooc');
+        expect(out.find(a => a.source[0] === 1)).toMatchObject({ target: [2], kind: 'coocKnown' });
+        const strict = makeIndex({ knownMinScore: 1.1 }).extend([LOVE, GOD], tgt('love of God'), [], [], isUnseen);
+        expect(strict.map(a => a.source[0])).toEqual([0]);
+    });
+
     test('builds from source words and target text, including text with no word markers', () => {
         const index = buildCooccurrenceIndex([
             { sourceWords: [GOD], targetText: 'God,' },

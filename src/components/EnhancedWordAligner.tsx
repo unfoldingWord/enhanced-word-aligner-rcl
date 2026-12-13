@@ -264,10 +264,25 @@ export const EnhancedWordAligner: React.FC<EnhancedWordAlignerProps> = (
             startTraining,
             stopTraining: stopTraining_,
             updateTranslationMemory,
+            updateVerseAlignments,
         }
     } = alignmentSuggestionsManage;
 
+    /**
+     * Counts each change the user makes, so the next verses get suggestions from it right away, then
+     * tells the host app. The props still hold the verse as it was before this change; the hook uses
+     * that only the first time the verse changes, as the version its saved counts have.
+     */
+    const handleAlignmentChange: EnhancedWordAlignerProps['onChange'] = (details) => {
+        updateVerseAlignments?.(details, { contextId, verseAlignments, targetWords });
+        onChange?.(details);
+    };
+
     useEffect(() => {
+        // on close the host clears contextId, so the suggester is gone before trainingComplete is reset
+        if (!showDialog || !contextId) {
+            return;
+        }
         if (trainingComplete) {
             if (!suggester) {
                 console.log(`EnhancedWordAligner - Training complete but suggester is missing`);
@@ -447,7 +462,7 @@ export const EnhancedWordAligner: React.FC<EnhancedWordAlignerProps> = (
             hasRenderedSuggestions={hasRenderedSuggestions}
             lexiconCache={lexiconCache}
             loadLexiconEntry={loadLexiconEntry}
-            onChange={onChange}
+            onChange={handleAlignmentChange}
             saveChangedSettings={saveChangedSettings}
             showPopover={showPopover}
             sourceLanguageId={sourceLanguageId}

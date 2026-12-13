@@ -5,6 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { TAlignedVerse, TIndexAlignment } from '../src/suggester/types';
+import { isMeaningBasedBible } from '../src/suggester/LookupSuggester';
 
 export const TRAINING_DATA_DIR = path.join(__dirname, '..', 'trainingData');
 
@@ -42,11 +43,22 @@ export function loadProject(project: string): TProjectData {
     return cache[project];
 }
 
-/** every target word is aligned, so the verse is a reliable answer key */
+/**
+ * a target token with no letter and no decimal digit. The aligner's lexer keeps some punctuation as
+ * words, such as ৷ (U+09F7), which Bengali texts use as the danda; translators leave it unaligned.
+ */
+export function isPunctuationToken(text: string): boolean {
+    return !/[\p{L}\p{Nd}]/u.test(text);
+}
+
+/**
+ * every target word is aligned, so the verse is a reliable answer key. Punctuation tokens
+ * (isPunctuationToken) may stay unaligned: they're not words the translator had to align.
+ */
 export function isComplete(verse: TAlignedVerse): boolean {
     if (!verse.alignments.length) return false;
     const used = new Set(verse.alignments.flatMap(a => a[1]));
-    return used.size === verse.target.length;
+    return verse.target.every((word, i) => used.has(i) || isPunctuationToken(word.text));
 }
 
 /** word order was found from the bible and the verse text, not guessed from file order */
@@ -88,6 +100,15 @@ export function splitProject(project: string, testFraction = 0.1, maxTest = 150)
  * The alignment-history group a project belongs to, as the app groups it: target language, Bible
  * (case-insensitive, since the projects spell some IDs both ways, e.g. ULT and ult) and testament.
  */
+/**
+ * true when the project's Bible is taken as a meaning-based translation, by the app's own rule: every
+ * resource id but the literal ones (LITERAL_RESOURCE_IDS: ult, glt, rlob, avd). Meaning-based alignments
+ * group words far more freely, so their scores are reported apart from the literal Bibles'.
+ */
+export function isMeaningBased(project: string): boolean {
+    return isMeaningBasedBible(loadProject(project).resourceId || '');
+}
+
 export function groupKey(project: string): string {
     const d = loadProject(project);
     return `${d.languageId}_${(d.resourceId || '').toLowerCase()}_${d.origLang === 'uhb' ? 'OT' : 'NT'}`;

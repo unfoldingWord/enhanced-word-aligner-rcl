@@ -53,7 +53,9 @@ import Book from '@/shared/Book';
 import IndexedDBStorage from '@/shared/IndexedDBStorage';
 import {
     ContextId,
+    TAlignment,
     TAlignmentSuggestionsState,
+    TargetWordBank,
     TCurrentShas,
     TrainingState,
     TTrainingStateChangeHandler,
@@ -67,8 +69,9 @@ import {
 } from '@/common/types';
 import { makeTranslationMemory } from '@/utils/translationMemory';
 import { buildBookCounts, LookupStore } from '@/suggester/lookupStore';
+import { DEFAULT_LOOKUP_OPTIONS, isMeaningBasedBible, MEANING_BASED_LOOKUP_OPTIONS } from '@/suggester/LookupSuggester';
 import { makeWordMapStyleSuggester } from '@/suggester/wordmapAdapter';
-import { toAlignedVerse } from '@/suggester/fromTrainingData';
+import { fromAlignerVerse, toAlignedVerse } from '@/suggester/fromTrainingData';
 import { buildCooccurrenceIndex, CooccurrenceIndex, withCooccurrence } from '@/suggester/cooccurrence';
 import { sha256Hex } from '@/utils/sha256';
 
@@ -138,6 +141,13 @@ export interface TBookShaState {
     bookShaChanged: boolean;
 }
 
+/** a verse as the aligner holds it: its alignments and its word bank */
+export interface TVerseAlignmentData {
+    contextId: ContextId;
+    verseAlignments: TAlignment[];
+    targetWords: TargetWordBank[];
+}
+
 /**
  * Return value interface for the useAlignmentSuggestions hook
  */
@@ -188,6 +198,13 @@ export interface TUseAlignmentSuggestionsReturn {
 
         /** Makes sure the suggester uses the latest counts */
         updateTranslationMemory: (newBookSha: string) => void;
+
+        /**
+         * Counts a verse's alignments as the user changes them, so the next verses get suggestions from
+         * them before the host app passes in the book's new USFM. Pass what the aligner's onChange reports,
+         * and the verse as it was shown before the change.
+         */
+        updateVerseAlignments: (changed: TVerseAlignmentData, original?: TVerseAlignmentData | null) => Promise<void>;
     };
 }
 
@@ -256,6 +273,17 @@ export const getSettingsKey = (contextId: ContextId): string => {
 }
 
 /**
+ * Key of the settings that apply to every book of a Bible, both testaments (meaningBasedTranslation)
+ *
+ * @param {ContextId} contextId - The context identifier
+ * @returns {string} Settings storage key, or '' without a Bible
+ */
+export const getBibleSettingsKey = (contextId: ContextId): string => {
+    const bibleId = contextId?.bibleId;
+    return bibleId ? `bible_settings_${bibleId}` : '';
+}
+
+/**
  * Key of the alignment history saved by versions before 2.0, read once to make counts and then deleted
  *
  * @param {string} group_name - The group name
@@ -275,16 +303,23 @@ function getLegacyModelKeyPrefix(group_name: string) {
 
 /**
  * Makes the configuration from the host app's config and the settings saved from the settings
- * dialog. Only disableSuggestions and lookupOptions can be saved; the rest come from the host app.
+ * dialog. Only disableSuggestions and lookupOptions (per Bible and testament) and
+ * meaningBasedTranslation (per Bible) can be saved; the rest come from the host app.
  * Settings saved by older versions may hold other fields, which are ignored.
  *
  * @param {TAlignmentSuggestionsConfig} hostConfig - config passed to the hook
- * @param {TAlignmentSuggestionsConfig} saved - saved settings, if any
+ * @param {TAlignmentSuggestionsConfig} saved - saved settings of the Bible and testament, if any
+ * @param {TAlignmentSuggestionsConfig} bibleSaved - saved settings of the whole Bible, if any
+ * @param {string} bibleId - the current Bible, for meaningBasedTranslation's default
  * @returns {TAlignmentSuggestionsConfig} complete configuration
  */
-function makeConfig(hostConfig: TAlignmentSuggestionsConfig, saved?: TAlignmentSuggestionsConfig | null): TAlignmentSuggestionsConfig {
+function makeConfig(hostConfig: TAlignmentSuggestionsConfig, saved?: TAlignmentSuggestionsConfig | null,
+    bibleSaved?: TAlignmentSuggestionsConfig | null, bibleId?: string): TAlignmentSuggestionsConfig {
     return {
         disableSuggestions: saved?.disableSuggestions ?? hostConfig?.disableSuggestions ?? false,
+        // the user's choice for this Bible, else the host's, else from the Bible id (ult, glt, rlob, avd are literal)
+        meaningBasedTranslation: bibleSaved?.meaningBasedTranslation ?? hostConfig?.meaningBasedTranslation
+            ?? isMeaningBasedBible(bibleId || ''),
         doAutoLoadCachedTraining: hostConfig?.doAutoLoadCachedTraining ?? true,
         doAutoTraining: hostConfig?.doAutoTraining ?? false,
         lookupOptions: { ...(hostConfig?.lookupOptions || {}), ...(saved?.lookupOptions || {}) },
@@ -292,12 +327,23 @@ function makeConfig(hostConfig: TAlignmentSuggestionsConfig, saved?: TAlignmentS
     };
 }
 
-/** the part of the configuration that is saved */
+/** the part of the configuration that is saved per Bible and testament */
 function savedPartOfConfig(config: TAlignmentSuggestionsConfig): TAlignmentSuggestionsConfig {
     return {
         disableSuggestions: !!config?.disableSuggestions,
         lookupOptions: config?.lookupOptions || {},
     };
+}
+
+/**
+ * the part of the configuration that is saved per Bible (both testaments). meaningBasedTranslation is
+ * saved only when it differs from the default for the Bible id, so the default can change later.
+ */
+function bibleSavedPartOfConfig(config: TAlignmentSuggestionsConfig, hostConfig: TAlignmentSuggestionsConfig,
+    bibleId: string): TAlignmentSuggestionsConfig {
+    const value = !!config?.meaningBasedTranslation;
+    const dflt = hostConfig?.meaningBasedTranslation ?? isMeaningBasedBible(bibleId || '');
+    return value !== dflt ? { meaningBasedTranslation: value } : {};
 }
 
 /**
@@ -315,7 +361,7 @@ export const useAlignmentSuggestions = ({
 }: TUseAlignmentSuggestionsProps): TUseAlignmentSuggestionsReturn => {
     // Storage and state references
     const dbStorageRef = useRef<IndexedDBStorage | null>(null);
-    const configRef = useRef<TAlignmentSuggestionsConfig>(makeConfig(config_));
+    const configRef = useRef<TAlignmentSuggestionsConfig>(makeConfig(config_, null, null, contextId?.bibleId));
     const [state, _setState] = useState<TAlignmentSuggestionsState>({ trainingState: defaultTrainingState(contextId) });
     const stateRef = useRef<TAlignmentSuggestionsState>(state);
 
@@ -335,9 +381,13 @@ export const useAlignmentSuggestions = ({
     // the current suggester, made from the group's counts
     const lookupRef = useRef<{ suggester: TSuggester, contextId: ContextId, instanceCount: number } | null>(null);
 
-    /** Lookup options: the host app's lookupOptions, overridden by those saved from the settings dialog */
+    /**
+     * Lookup options: for a meaning-based translation MEANING_BASED_LOOKUP_OPTIONS, then the host app's
+     * lookupOptions, overridden by those saved from the settings dialog
+     */
     function getLookupOptions() {
-        return configRef.current?.lookupOptions || {};
+        const preset = configRef.current?.meaningBasedTranslation ? MEANING_BASED_LOOKUP_OPTIONS : {};
+        return { ...preset, ...(configRef.current?.lookupOptions || {}) };
     }
 
     /**
@@ -458,6 +508,8 @@ export const useAlignmentSuggestions = ({
      */
     async function refreshLookupSuggester(): Promise<boolean> {
         const store = await getLookupStore();
+        // the book being aligned weighs more than the group's other books
+        await store?.setCurrentBook(contextId?.reference?.bookId || null);
         const verseCount = store?.combined.verseCount || 0;
         const cooccurrence = currentCooccurrenceIndex();
         // with no alignment history yet, the current book's text can still give co-occurrence suggestions
@@ -467,7 +519,8 @@ export const useAlignmentSuggestions = ({
             return false;
         }
         // options only affect suggesting, so settings changes apply without recounting
-        store.combined.options = { ...store.combined.options, ...getLookupOptions() };
+        // from the defaults each time, so turning the meaning-based switch off removes its options
+        store.combined.options = { ...DEFAULT_LOOKUP_OPTIONS, ...getLookupOptions() };
         // a new suggester function each time, so the aligner sees the change
         const instanceCount = ++lookupInstanceRef.current;
         lookupRef.current = {
@@ -664,6 +717,32 @@ export const useAlignmentSuggestions = ({
         refreshLookupSuggester();
     }
 
+    /**
+     * Counts the user's alignments of a verse in place of the version counted before, in memory only
+     * (LookupStore.updateVerse). The host app's USFM stays the record: when the book's SHA changes,
+     * its counts are made again from that. Nothing happens when suggestions are off or the group's
+     * counts aren't loaded (the same gate as loading the translation memory).
+     *
+     * @param changed - the verse after the change, as the aligner's onChange reports it
+     * @param original - the verse as shown before the change; used the first time the verse changes
+     */
+    async function updateVerseAlignments(changed: TVerseAlignmentData, original?: TVerseAlignmentData | null) {
+        try {
+            if (configRef.current?.disableSuggestions) return;
+            const ref = changed?.contextId?.reference;
+            const store = currentLookupStore();
+            if (!store || !ref?.bookId || getGroupName(changed.contextId) !== store.groupName) return;
+            const current = fromAlignerVerse(changed.verseAlignments, changed.targetWords);
+            const before = original ? fromAlignerVerse(original.verseAlignments, original.targetWords) : null;
+            await store.updateVerse(ref.bookId, `${ref.chapter}:${ref.verse}`, current, before);
+            if (!lookupRef.current) {
+                await refreshLookupSuggester(); // the first alignments of a new project: make a suggester
+            }
+        } catch (e) {
+            console.error(`updateVerseAlignments - ERROR`, e);
+        }
+    }
+
     /** Makes the saved counts the suggester; there is nothing to train */
     const startTraining = () => {
         refreshLookupSuggester();
@@ -692,6 +771,17 @@ export const useAlignmentSuggestions = ({
      * @param {IndexedDBStorage} dbStorage - The database storage object used to retrieve the settings.
      * @return {Promise<object|null>} saved settings, or null if none
      */
+    async function readSettings(dbStorage: IndexedDBStorage, key: string) {
+        const text: string | null = key ? await dbStorage.getItem(key) : null;
+        if (!text || text === 'undefined') return null;
+        try {
+            return JSON.parse(text);
+        } catch (e) {
+            console.error(`readSettings - ERROR parsing ${key}`, e);
+            return null;
+        }
+    }
+
     async function loadLanguageBasedSettings(dbStorage: IndexedDBStorage) {
         const settingsKey = getSettingsKey(contextId);
         let settings = null;
@@ -703,7 +793,8 @@ export const useAlignmentSuggestions = ({
                 console.error(`loadLanguageBasedSettings - ERROR parsing ${settingsKey}`, e);
             }
         }
-        configRef.current = makeConfig(config_, settings?.config);
+        const bibleSettings = await readSettings(dbStorage, getBibleSettingsKey(contextId));
+        configRef.current = makeConfig(config_, settings?.config, bibleSettings?.config, contextId?.bibleId);
         return settings;
     }
 
@@ -920,14 +1011,17 @@ export const useAlignmentSuggestions = ({
     async function saveChangedSettings(config: TAlignmentSuggestionsConfig) {
         if (!config) return;
         const saved = savedPartOfConfig(config);
-        configRef.current = makeConfig(config_, saved);
+        const bibleSaved = bibleSavedPartOfConfig(config, config_, contextId?.bibleId);
+        configRef.current = makeConfig(config_, saved, bibleSaved, contextId?.bibleId);
         if (currentLookupStore()) {
             await refreshLookupSuggester(); // apply changed lookup options such as maxSourceGroup
         }
         const settingsKey = getSettingsKey(contextId);
+        const bibleSettingsKey = getBibleSettingsKey(contextId);
         const dbStorage = await getIndexedDbStorage();
-        if (settingsKey && dbStorage?.isReady()) {
-            await dbStorage.setItem(settingsKey, JSON.stringify({ config: saved }));
+        if (dbStorage?.isReady()) {
+            if (settingsKey) await dbStorage.setItem(settingsKey, JSON.stringify({ config: saved }));
+            if (bibleSettingsKey) await dbStorage.setItem(bibleSettingsKey, JSON.stringify({ config: bibleSaved }));
         }
     }
 
@@ -953,6 +1047,7 @@ export const useAlignmentSuggestions = ({
             stopTraining,
             suggester,
             updateTranslationMemory,
+            updateVerseAlignments,
         }
     };
 };

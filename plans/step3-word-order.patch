@@ -1,0 +1,195 @@
+diff --git a/src/suggester/LookupSuggester.ts b/src/suggester/LookupSuggester.ts
+index 959d2ea..f85d3e4 100644
+--- a/src/suggester/LookupSuggester.ts
++++ b/src/suggester/LookupSuggester.ts
+@@ -76,6 +76,18 @@ export interface TLookupSuggesterOptions {
+      * take. It changes the order and the minConfidence cutoff, not the reported confidence (0 turns it off)
+      */
+     spanBonus: number;
++    /**
++     * word order learned from the history (jumpCounts): after a first assignment, the surest suggestions
++     * and the user's own alignments are kept, and the rest are ranked again with each candidate's rank
++     * multiplied by (P(offset) / most likely offset's P)^jumpWeight, for the offset to an anchored source
++     * neighbor on each side. It changes which candidates win, not the cutoffs or the reported confidence
++     * (0 turns it off)
++     */
++    jumpWeight: number;
++    /** candidates of the first assignment with at least this rank are kept as anchors */
++    jumpAnchor: number;
++    /** pseudo-count of a flat table mixed into jumpCounts, so little history changes little */
++    jumpPrior: number;
+ }
+ 
+ export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions = {
+@@ -99,8 +111,28 @@ export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions = {
+     maxGapTargets: 3,
+     gapConfidence: 0.05,
+     spanBonus: 0.6,
++    jumpWeight: 0,
++    jumpAnchor: 0.3,
++    jumpPrior: 50,
+ };
+ 
++/** offset buckets of the jump table: -5..-1, 1..5, and farther back or ahead */
++export const JUMP_BUCKETS = ['<-5', '-5', '-4', '-3', '-2', '-1', '1', '2', '3', '4', '5', '>5'];
++
++/**
++ * bucket of the step from one source word's target words to the next source word's: how far after the
++ * first one's last target word the next one's first target word is (or, going back, how far before)
++ */
++export function jumpBucket(prev: number[], next: number[]): string | null {
++    const prevMin = Math.min(...prev), prevMax = Math.max(...prev);
++    const nextMin = Math.min(...next), nextMax = Math.max(...next);
++    let d: number;
++    if (nextMin > prevMax) d = nextMin - prevMax;
++    else if (nextMax < prevMin) d = nextMax - prevMin;
++    else return null; // interleaved
++    return d > 5 ? '>5' : d < -5 ? '<-5' : String(d);
++}
++
+ /**
+  * Options for meaning-based translations such as UST, used in place of the defaults when the settings
+  * dialog's "meaning-based translation" switch is on for a Bible. Their alignments group words far more
+@@ -206,6 +238,8 @@ export class LookupSuggester implements ISuggesterEngine {
+     alignedCount: Map<string, number> = new Map();
+     /** keys of multi-word source groups seen in the history, per level, for fast lookup */
+     groupKeys: Set<string> = new Set();
++    /** jump bucket -> times two neighboring source words, aligned apart, had their targets that far apart */
++    jumpCounts: Map<string, number> = new Map();
+     /** keys that start some multi-word group key (made from groupKeys when needed) */
+     private groupPrefixes: Set<string> | null = null;
+     verseCount = 0;
+@@ -279,6 +313,18 @@ export class LookupSuggester implements ISuggesterEngine {
+             }
+         }
+ 
++        // word order: the step between the targets of neighboring source words aligned apart
++        const alignmentOf = new Map<number, number[]>();
++        for (const [srcIdx, tgtIdx] of alignments) {
++            if (srcIdx.length && tgtIdx.length) srcIdx.forEach(i => alignmentOf.set(i, tgtIdx));
++        }
++        for (let i = 0; i + 1 < source.length; i++) {
++            const prev = alignmentOf.get(i), next = alignmentOf.get(i + 1);
++            if (!prev || !next || prev === next) continue;
++            const bucket = jumpBucket(prev, next);
++            if (bucket) this.bump(this.jumpCounts, bucket);
++        }
++
+         // a source word left unaligned in a finished verse is evidence that it often has no target
+         if (complete) {
+             source.forEach((token, i) => {
+@@ -337,7 +383,12 @@ export class LookupSuggester implements ISuggesterEngine {
+         const normTarget = target.map(t => normalizeTarget(t.text));
+         const candidates = this.collectCandidates(source, normTarget, usedSource, usedTarget);
+ 
+-        const chosen = this.assign(candidates, usedSource, usedTarget);
++        let chosen: TCandidate[];
++        if (o.jumpWeight > 0 && this.jumpCounts.size) {
++            chosen = this.assignWithWordOrder(candidates, manual, usedSource, usedTarget);
++        } else {
++            chosen = this.assign(candidates, usedSource, usedTarget);
++        }
+         if (o.minAttachProb > 0) this.attachLeftovers(chosen, source, normTarget, usedTarget);
+         if (o.fillGaps) this.fillGaps(chosen, manual, source.length, normTarget.length, usedSource, usedTarget);
+         return chosen.map(c => ({
+@@ -373,6 +424,76 @@ export class LookupSuggester implements ISuggesterEngine {
+         return chosen;
+     }
+ 
++    /**
++     * jump bucket -> factor (0..1] from the learned table, mixed with a flat one by jumpPrior and raised
++     * to jumpWeight; the most likely offset gets 1
++     */
++    jumpFactors(): Map<string, number> {
++        const o = this.options;
++        const total = [...this.jumpCounts.values()].reduce((a, b) => a + b, 0);
++        const p = JUMP_BUCKETS.map(b => ((this.jumpCounts.get(b) || 0) + o.jumpPrior / JUMP_BUCKETS.length)
++            / (total + o.jumpPrior));
++        const max = Math.max(...p);
++        return new Map(JUMP_BUCKETS.map((b, i) => [b, Math.pow(p[i] / max, o.jumpWeight)]));
++    }
++
++    /**
++     * Assigns twice: the first assignment's surest candidates (rank >= jumpAnchor) are kept as anchors with
++     * the user's alignments; the rest are ranked again by how well their offset from an anchored source
++     * neighbor on each side fits the learned word order, and assigned again. Cutoffs use the first rank.
++     */
++    private assignWithWordOrder(candidates: TCandidate[], manual: TIndexAlignment[],
++        usedSource: Set<number>, usedTarget: Set<number>): TCandidate[] {
++        const o = this.options;
++        const first = this.assign(candidates, new Set(usedSource), new Set(usedTarget));
++        const anchors = first.filter(c => (c.rank ?? c.score) >= o.jumpAnchor);
++        anchors.forEach(c => {
++            c.source.forEach(i => usedSource.add(i));
++            c.target.forEach(j => usedTarget.add(j));
++        });
++        const targetsOf = new Map<number, number[]>();
++        for (const [src, tgt] of manual) if (src.length && tgt.length) src.forEach(i => targetsOf.set(i, tgt));
++        for (const c of anchors) c.source.forEach(i => targetsOf.set(i, c.target));
++        const factors = this.jumpFactors();
++        const fit = (c: TCandidate) => {
++            let f = 1;
++            const left = targetsOf.get(Math.min(...c.source) - 1);
++            const right = targetsOf.get(Math.max(...c.source) + 1);
++            if (left) {
++                const b = jumpBucket(left, c.target);
++                f *= b ? factors.get(b)! : Math.min(...factors.values());
++            }
++            if (right) {
++                const b = jumpBucket(c.target, right);
++                f *= b ? factors.get(b)! : Math.min(...factors.values());
++            }
++            return f;
++        };
++        const open = candidates
++            .filter(c => !c.source.some(i => usedSource.has(i)) && !c.target.some(j => usedTarget.has(j)))
++            .map(c => ({ c, f: fit(c) }));
++        // compare a candidate's fit only with other candidates for the same source words, so word order
++        // chooses among them (which occurrence, which span) and doesn't move a source word ahead of others
++        const bestFit = new Map<string, number>();
++        for (const { c, f } of open) {
++            const k = c.source.join(',');
++            bestFit.set(k, Math.max(bestFit.get(k) || 0, f));
++        }
++        const rest = open
++            .map(({ c, f }) => ({ c, order: (c.rank ?? c.score) * (f / bestFit.get(c.source.join(','))!) }))
++            .sort((a, b) => b.order - a.order || b.c.source.length - a.c.source.length);
++        const chosen = anchors.map(c => ({ ...c, target: [...c.target] }));
++        const cutoff = (kind: TSuggestionKind) => o.kindCutoffs?.[kind as 'phrase' | 'word'] ?? o.minConfidence;
++        for (const { c } of rest) {
++            if ((c.rank ?? c.score) < cutoff(c.kind)) continue;
++            if (c.source.some(i => usedSource.has(i)) || c.target.some(i => usedTarget.has(i))) continue;
++            c.source.forEach(i => usedSource.add(i));
++            c.target.forEach(i => usedTarget.add(i));
++            chosen.push({ ...c, target: [...c.target] });
++        }
++        return chosen;
++    }
++
+     /** true when the history has seen the source word, at any key level */
+     hasHistory(token: TSourceToken): boolean {
+         return this.groupLevelKeys([token]).some(k => k && this.seen.has(k));
+@@ -634,6 +755,7 @@ export class LookupSuggester implements ISuggesterEngine {
+         addMap(this.seen, other.seen);
+         addMap(this.alignedCount, other.alignedCount);
+         addMap(this.morphAligned, other.morphAligned);
++        addMap(this.jumpCounts, other.jumpCounts);
+         if (sign > 0) {
+             other.groupKeys.forEach(k => this.groupKeys.add(k));
+         } else {
+@@ -659,6 +781,7 @@ export class LookupSuggester implements ISuggesterEngine {
+             morphAligned: Object.fromEntries(this.morphAligned),
+             seen: Object.fromEntries(this.seen),
+             groupKeys: [...this.groupKeys],
++            jumpCounts: Object.fromEntries(this.jumpCounts),
+         };
+     }
+ 
+@@ -674,6 +797,7 @@ export class LookupSuggester implements ISuggesterEngine {
+         s.morphAligned = new Map(Object.entries(data.morphAligned || {}));
+         s.seen = new Map(Object.entries(data.seen || {}));
+         s.groupKeys = new Set(data.groupKeys || []);
++        s.jumpCounts = new Map(Object.entries(data.jumpCounts || {}));
+         return s;
+     }
+ }

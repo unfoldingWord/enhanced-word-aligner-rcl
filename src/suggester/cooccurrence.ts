@@ -1,6 +1,7 @@
 /**
  * Phase 5 of plans/alignment-suggester-rewrite.md: a co-occurrence fallback for source words the lookup
  * engine leaves without a suggestion, mostly words never aligned before (common at the start of a book).
+ * Words the history has seen get one only when the pair scores at least knownMinScore (kind coocKnown).
  *
  * The index holds the text of one book, aligned or not: for each source word key and each target word,
  * the verses it occurs in. Nothing is saved; the host app has the book's text and the index is rebuilt
@@ -33,6 +34,11 @@ export interface TCooccurrenceOptions {
     confidenceScale: number;
     /** only for source words the lookup history has never seen (true), or any word left unsuggested (false) */
     onlyUnseen: boolean;
+    /**
+     * with onlyUnseen false: pairs for source words the history has seen must score at least this
+     * (their suggestions are of kind coocKnown)
+     */
+    knownMinScore: number;
 }
 
 export const DEFAULT_COOCCURRENCE_OPTIONS: TCooccurrenceOptions = {
@@ -43,7 +49,10 @@ export const DEFAULT_COOCCURRENCE_OPTIONS: TCooccurrenceOptions = {
     positionFloor: 0.4,
     minScore: 0.2,
     confidenceScale: 0.1,
-    onlyUnseen: true,
+    // words with history but no suggestion: only pairs right 70-90% of the time
+    // (plans/alignment-suggestions-improvement.md, Step 5)
+    onlyUnseen: false,
+    knownMinScore: 0.6,
 };
 
 /** the key a source word is indexed by: Strong's number without Hebrew prefixes, else lemma, else text */
@@ -121,10 +130,12 @@ export class CooccurrenceIndex {
         const usedSource = new Set([...manual.flatMap(a => a[0]), ...suggestions.flatMap(a => a.source)]);
         const usedTarget = new Set([...manual.flatMap(a => a[1]), ...suggestions.flatMap(a => a.target)]);
         const norm = target.map(t => normalizeTarget(t.text));
-        const pairs: { i: number; j: number; score: number }[] = [];
+        const pairs: { i: number; j: number; score: number; known: boolean }[] = [];
         source.forEach((token, i) => {
             if (usedSource.has(i)) return;
-            if (o.onlyUnseen && isUnseen && !isUnseen(token)) return;
+            const known = !!isUnseen && !isUnseen(token);
+            if (o.onlyUnseen && known) return;
+            const minScore = known ? Math.max(o.minScore, o.knownMinScore) : o.minScore;
             const key = cooccurrenceKey(token);
             if (!key) return;
             norm.forEach((word, j) => {
@@ -132,7 +143,7 @@ export class CooccurrenceIndex {
                 const d = this.dice(key, word);
                 if (d.dice < o.minDice || d.sourceVerses < o.minSourceVerses || d.together < o.minTogether) return;
                 const score = d.dice * this.positionScore(i, j, source.length, target.length);
-                if (score >= o.minScore) pairs.push({ i, j, score });
+                if (score >= minScore) pairs.push({ i, j, score, known });
             });
         });
         pairs.sort((a, b) => b.score - a.score);
@@ -141,7 +152,8 @@ export class CooccurrenceIndex {
             if (usedSource.has(p.i) || usedTarget.has(p.j)) continue;
             usedSource.add(p.i);
             usedTarget.add(p.j);
-            added.push({ source: [p.i], target: [p.j], confidence: p.score * o.confidenceScale });
+            added.push({ source: [p.i], target: [p.j], confidence: p.score * o.confidenceScale,
+                kind: p.known ? 'coocKnown' : 'cooc' });
         }
         return [...suggestions, ...added];
     }

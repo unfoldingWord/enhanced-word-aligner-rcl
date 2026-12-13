@@ -181,7 +181,7 @@ const App = () => {
 
   const targetLanguageFont = '';
   const lexicons = {};
-  const contextId = getContextId(bookId, 1, 1, 'unfoldingWord/en_target')
+  const contextId = getContextId(bookId, 1, 1, 'unfoldingWord/en_ult')
 
   /**
    * Displays a popover with word details when a user clicks on a word

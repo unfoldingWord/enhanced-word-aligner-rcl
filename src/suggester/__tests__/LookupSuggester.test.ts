@@ -1,4 +1,6 @@
-import { LookupSuggester, normalizeTarget, sourceKeys, stem } from '../LookupSuggester';
+import {
+    isMeaningBasedBible, joinKey, LookupSuggester, MEANING_BASED_LOOKUP_OPTIONS, normalizeTarget, resourceIdOf, sourceKeys, stem,
+} from '../LookupSuggester';
 import { TAlignedVerse, TSourceToken, TTargetToken } from '../types';
 
 const src = (text: string, strong: string, lemma: string, morph = '', occurrence = 1, occurrences = 1): TSourceToken =>
@@ -112,7 +114,152 @@ describe('LookupSuggester', () => {
         expect(copy.suggest(verse1.source, verse1.target)).toEqual(s.suggest(verse1.source, verse1.target));
     });
 
+    test('gap filling stops at the user\'s alignments and skips stray words elsewhere', () => {
+        // 1 Samuel 1:1 ending: "the son of Zuph an Ephraimite"; the user aligned "son of" and "Zuph" but
+        // left "the" unaligned. The last word should get "an Ephraimite", not "the ... an Ephraimite".
+        const son = src('בֶן', 'H1121a', 'בֵּן');
+        const zuph = src('צוּף', 'H6689', 'צוּף');
+        const ephraimite = src('אֶפְרָתִי', 'H0673', 'אֶפְרָתִי');
+        const result = new LookupSuggester().suggest([son, zuph, ephraimite], tgt('the son of Zuph an Ephraimite'),
+            [[[0], [1, 2]], [[1], [3]]]);
+        expect(result).toEqual([{ source: [2], target: [4, 5], confidence: 0.05, kind: 'gap' }]);
+    });
+
+    test('gap filling takes only target words next to each other', () => {
+        // the user's alignments cross: the gap for source word 1 is target words 1-4, and 2 is taken
+        const words = ['a', 'b', 'c', 'd'].map((w, i) => src(w, `H000${i}`, w));
+        const result = new LookupSuggester().suggest(words, tgt('w x y z v u'), [[[0], [0]], [[3], [2]], [[2], [5]]]);
+        expect(result).toEqual([]);
+    });
+
     test('returns nothing without history', () => {
         expect(new LookupSuggester().suggest(verse1.source, verse1.target)).toEqual([]);
+    });
+});
+
+describe('kindCutoffs', () => {
+    // "servant" alone was never a phrase in the history, so it comes from word-level counts; "Paul" is a phrase
+    const trained = (options = {}) => {
+        const s = new LookupSuggester(options);
+        s.addVerse(verse1);
+        s.addVerse(verse1);
+        return s;
+    };
+    const target = tgt('Paul the servant of God');
+
+    test('the test verse gets both phrase and word suggestions by default', () => {
+        const kinds = trained().suggest(verse1.source, target).map(a => a.kind);
+        expect(kinds).toContain('phrase');
+        expect(kinds).toContain('word');
+    });
+
+    test('a cutoff for one kind drops only that kind', () => {
+        const all = trained().suggest(verse1.source, target);
+        const noWord = trained({ kindCutoffs: { word: 1.1 } }).suggest(verse1.source, target);
+        expect(noWord.some(a => a.kind === 'word')).toBe(false);
+        expect(noWord.filter(a => a.kind === 'phrase')).toEqual(all.filter(a => a.kind === 'phrase'));
+        const noPhrase = trained({ kindCutoffs: { phrase: 1.1 } }).suggest(verse1.source, target);
+        expect(noPhrase.some(a => a.kind === 'phrase')).toBe(false);
+    });
+
+    test('phrases have a lower cutoff by default', () => {
+        expect(new LookupSuggester().options.kindCutoffs).toEqual({ phrase: 0.02 });
+        expect(new LookupSuggester(MEANING_BASED_LOOKUP_OPTIONS).options.kindCutoffs).toEqual({ phrase: 0.02, word: 0.08 });
+    });
+
+    test('a lower cutoff for one kind lets it below minConfidence', () => {
+        const strict = trained({ minConfidence: 1.1, kindCutoffs: {} }).suggest(verse1.source, target);
+        expect(strict.filter(a => a.kind === 'phrase')).toEqual([]);
+        const phraseOnly = trained({ minConfidence: 1.1, kindCutoffs: { phrase: 0 } }).suggest(verse1.source, target);
+        expect(phraseOnly.some(a => a.kind === 'phrase')).toBe(true);
+        expect(phraseOnly.some(a => a.kind === 'word')).toBe(false);
+    });
+});
+
+describe('MEANING_BASED_LOOKUP_OPTIONS', () => {
+    test('attaches no leftover words and raises the word cutoff', () => {
+        expect(MEANING_BASED_LOOKUP_OPTIONS.minAttachProb).toBe(0);
+        const s = new LookupSuggester(MEANING_BASED_LOOKUP_OPTIONS);
+        s.addVerse(verse1);
+        const out = s.suggest(verse1.source, tgt('Paul the servant of God'));
+        expect(out.every(a => !a.attached)).toBe(true);
+        expect(out.filter(a => a.kind === 'word').every(a => a.confidence >= 0.08)).toBe(true);
+    });
+});
+
+describe('isMeaningBasedBible', () => {
+    test('reads the resource id at the end of the Bible id', () => {
+        expect(resourceIdOf('unfoldingWord/en/ult')).toBe('ult');
+        expect(resourceIdOf('unfoldingWord/en_UST')).toBe('ust');
+        expect(resourceIdOf('es-419_glt')).toBe('glt');
+        expect(resourceIdOf('rlob')).toBe('rlob');
+    });
+
+    test('ult, glt, rlob and avd are literal; others are meaning-based; no id is literal', () => {
+        expect(isMeaningBasedBible('unfoldingWord/en/ult')).toBe(false);
+        expect(isMeaningBasedBible('unfoldingWord/hi_GLT')).toBe(false);
+        expect(isMeaningBasedBible('ru_rlob')).toBe(false);
+        expect(isMeaningBasedBible('unfoldingWord/en/ust')).toBe(true);
+        expect(isMeaningBasedBible('ar_avd')).toBe(false);
+        expect(isMeaningBasedBible('ta_irv')).toBe(true);
+        expect(isMeaningBasedBible('')).toBe(false);
+    });
+});
+
+describe('joining a word to the next word\'s suggestion (joinRate)', () => {
+    const ART = src('ὁ', 'G35880', 'ὁ', 'Gr,EA,,,,NMS,');
+    const WORD = src('λόγος', 'G30560', 'λόγος', 'Gr,N,,,,,NMS,');
+    const grouped: TAlignedVerse = { source: [ART, WORD], target: tgt('Word'), alignments: [[[0, 1], [0]]] };
+    const god: TAlignedVerse = { source: [GOD], target: tgt('God'), alignments: [[[0], [0]]] };
+    const verse = { source: [ART, GOD], target: tgt('God') };
+    const trained = (times: number, options = {}) => {
+        const s = new LookupSuggester(options);
+        for (let k = 0; k < times; k++) s.addVerse(grouped);
+        s.addVerse(god);
+        return s;
+    };
+
+    test('counts how often a word is aligned together with its next word', () => {
+        const s = trained(3);
+        expect(s.nextSeen.get(joinKey(ART))).toBe(3);
+        expect(s.nextGrouped.get(joinKey(ART))).toBe(3);
+        expect(s.nextGroupingRate(ART)).toBe(-1); // seen fewer than joinMinSeen times
+        expect(trained(20).nextGroupingRate(ART)).toBe(1);
+    });
+
+    test('a word usually grouped with its next word joins that word\'s suggestion', () => {
+        const [only] = trained(20).suggest(verse.source, verse.target);
+        expect(only.source).toEqual([0, 1]);
+        expect(only.target).toEqual([0]);
+    });
+
+    test('no join when the rate is too low, the word was seen too few times, or joining is off', () => {
+        const alone = (s: LookupSuggester) => s.suggest(verse.source, verse.target).map(a => a.source);
+        expect(alone(trained(19))).toEqual([[1]]);
+        expect(alone(trained(20, { joinRate: 0 }))).toEqual([[1]]);
+        const mixed = trained(20);
+        for (let k = 0; k < 10; k++) {
+            mixed.addVerse({ source: [ART, WORD], target: tgt('the Word'), alignments: [[[0], [0]], [[1], [1]]] });
+        }
+        expect(mixed.nextGroupingRate(ART)).toBeCloseTo(20 / 30);
+        expect(alone(mixed)).toEqual([[1]]);
+    });
+
+    test('a word the user aligned is not joined', () => {
+        const s = trained(20);
+        const target = tgt('the God');
+        const result = s.suggest(verse.source, target, [[[0], [0]]]);
+        expect(result.map(a => a.source)).toEqual([[1]]);
+    });
+
+    test('grouping counts survive saving and are taken out with their book', () => {
+        const s = trained(20);
+        const copy = LookupSuggester.load(JSON.parse(JSON.stringify(s.serialize())));
+        expect(copy.nextGroupingRate(ART)).toBe(1);
+        const combined = new LookupSuggester();
+        combined.addCounts(s);
+        combined.addCounts(s, -1);
+        expect(combined.nextSeen.size).toBe(0);
+        expect(combined.nextGrouped.size).toBe(0);
     });
 });

@@ -108,6 +108,52 @@ const { handleTrainingStateChange } = actions;
 
 - in the _UsersAlignmentApp_, `useTrainingStateContext` hook is used to get the current training state. And `useAlignmentSuggestions` hook will be used once within the component tree to load the alignment counts and manage the suggestor.  If control of the suggestor is needed in a child component, then the actions returned by `useAlignmentSuggestions()` can be passed as a property to the child component. 
 
+## 🔍 How alignment suggestions work
+
+Suggestions come from three steps. The first learns from alignments already made in the project. The other two fill in where there is no history.
+
+### 1. Alignment history (count tables)
+
+**What is counted.** For every aligned verse in the loaded books, the library counts which target words each original language word was aligned to.
+- It counts the whole target phrase ("of the law"), each word in it, and each word's rough stem (its first 60% of letters).
+- It also counts which target words go with each morphology code, for example a postposition with a genitive noun.
+- Original language words that were aligned together (up to 3) are counted as a group.
+
+**How original language words are matched.** Each word is looked up by Strong's number first, then Strong's number without Hebrew prefixes, then lemma, then the word itself. The most specific level that has any history is used, and less specific levels count for less.
+
+**How target words are compared.** Target words are compared in lowercase, without punctuation at either end. Arabic vowel marks are ignored, because they change with grammatical case.
+
+**Where the counts are kept.**
+- Counts are kept separately for each Bible and testament, using the `bibleId` the host app passes. For example, `unfoldingWord/en/ust` OT is a separate group from `unfoldingWord/en/ult` OT, so one Bible's alignments are never used for another.
+- They are saved per book in IndexedDB. A book is counted again only when its aligned USFM changes. Deleting a book takes its counts back out.
+
+**Suggesting a verse.**
+1. For each original language word or group, every phrase or word it was aligned to before is found in the verse.
+2. Each candidate is scored by how often it was aligned that way (count ÷ times the word was seen), times a position score. The position score is higher when the target words are at about the same place in the verse (0–100%) as the original language word. When a word and its translation each occur the same number of times in the verse, they are paired in order.
+3. Candidates are taken best first, so no word is used twice. Words the user has already aligned are left out. Longer phrases get a small bonus, so "of them" can win over "them". Candidates below the minimum confidence (0.04) are dropped.
+4. A leftover target word next to a suggestion is added to it, if that suggestion's original language word often goes with that word.
+
+### 2. Filling gaps
+
+A single unaligned original language word may sit between two alignments, which can be the user's own or suggested. It is then aligned to the unaligned target words between their targets. This happens only if there are 1–3 of those words, they are next to each other, and the word order agrees. These suggestions have a confidence of 0.05. This step needs no alignment history.
+
+### 3. Co-occurrence fallback (words with no history)
+
+**What it learns from.** When a book loads, its text is indexed, whether aligned or not: for each original language word and each target word, the verses it occurs in. The index isn't saved; it is rebuilt from the host app's text.
+
+**When it suggests.** For an original language word with no alignment history, it scores each free target word by how often the two occur in the same verses of the book (the Dice coefficient), times the position score. It suggests the best pair only when that score is high enough, and gives each word at most one target word.
+
+**How to recognize these suggestions.** They have low confidence (the score × 0.1), so they rank below suggestions from history.
+
+**With no alignment history at all.** This step still runs, so a book with no alignment history can still get suggestions from its own text. The settings dialog lists only the books with alignment history, so it can show no books while suggestions still appear. Set `cooccurrence: false` in the host config to turn this step off.
+
+### Settings
+
+- **Saved per Bible and testament:** turning suggestions off, and the source word group length (how many original language words can be suggested together; default 3).
+- **From the host config:** the other options.
+
+For the design, measurements and decisions behind these rules, see [plans/alignment-suggester-rewrite.md](plans/alignment-suggester-rewrite.md).
+
 ## 💻 Development
 
 ```shell script

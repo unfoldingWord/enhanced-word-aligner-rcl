@@ -2,7 +2,7 @@
  * Grid search of LookupSuggester options for the match score (+1 per correct link, -1 per incorrect one),
  * on the tuning projects only. Skipped unless EVAL_TUNE is set.
  *
- *   EVAL_TUNE=1 npx jest eval/tuneLookup.test.ts --coverage=false
+ *   EVAL_TUNE=1 npx jest eval/__tests__/tuneLookup.test.ts --coverage=false
  *
  * Options (environment variables):
  *   EVAL_TUNE_PROJECTS  space-separated tuning projects (default: the 6 used for the original tuning)
@@ -16,11 +16,11 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { DEFAULT_LOOKUP_OPTIONS, LookupSuggester } from '../src/suggester/LookupSuggester';
-import { TIndexAlignment } from '../src/suggester/types';
+import { DEFAULT_LOOKUP_OPTIONS, LookupSuggester } from '../../src/suggester/LookupSuggester';
+import { TIndexAlignment } from '../../src/suggester/types';
 import {
     addScores, emptyScore, otherProjectsVerses, scoreVerse, splitProject, summarize, TRefVerse, TScore, TUNING_PROJECTS,
-} from './evalUtils';
+} from '../evalUtils';
 
 const env = process.env;
 const run = env.EVAL_TUNE ? describe : describe.skip;
@@ -79,7 +79,7 @@ run('tune lookup options for the match score', () => {
         }
         rows.sort((a, b) => b.matchScore - a.matchScore);
 
-        const out = env.EVAL_OUT || path.join(__dirname, 'results', 'tune-matchScore.json');
+        const out = env.EVAL_OUT || path.join(__dirname, '..', 'results', 'tune-matchScore.json');
         fs.mkdirSync(path.dirname(out), { recursive: true });
         fs.writeFileSync(out, JSON.stringify({ projects, scenarios, testFraction, maxTest, axes: AXES, cases: cases.length, rows }, null, 2));
         const defaults = rows.find(r => Object.entries(r.options).every(([k, v]) => (DEFAULT_LOOKUP_OPTIONS as any)[k] === v));

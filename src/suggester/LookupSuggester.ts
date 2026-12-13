@@ -13,6 +13,7 @@
 import {
     ISuggesterEngine,
     TAlignedVerse,
+    TSuggestionKind,
     TIndexAlignment,
     TScoredAlignment,
     TSourceToken,
@@ -32,6 +33,12 @@ export interface TLookupSuggesterOptions {
     occurrenceMismatch: number;
     /** suggestions below this confidence are dropped */
     minConfidence: number;
+    /**
+     * cutoffs for some kinds of candidate in place of minConfidence: phrase (a phrase seen in the
+     * history) or word (built from word-level counts). A kind not listed uses minConfidence. Options
+     * that set kindCutoffs replace the default's object as a whole.
+     */
+    kindCutoffs: Partial<Record<'phrase' | 'word', number>>;
     /** longest source group looked up */
     maxSourceGroup: number;
     /** largest gap (in words) allowed inside a non-contiguous target phrase */
@@ -54,10 +61,13 @@ export interface TLookupSuggesterOptions {
      */
     minAttachProb: number;
     /**
-     * after attaching leftovers, a single unaligned source word between two suggestions is aligned to
-     * the 1-3 unaligned target words between their targets, when the order agrees (false turns it off)
+     * after attaching leftovers, a single unaligned source word between two alignments (suggested or the
+     * user's) is aligned to the 1 to maxGapTargets unaligned target words between their targets, when the
+     * order agrees and those words are next to each other (false turns it off)
      */
     fillGaps: boolean;
+    /** most target words a gap may give its source word */
+    maxGapTargets: number;
     /** confidence given to gap-filled suggestions */
     gapConfidence: number;
     /**
@@ -66,6 +76,16 @@ export interface TLookupSuggesterOptions {
      * take. It changes the order and the minConfidence cutoff, not the reported confidence (0 turns it off)
      */
     spanBonus: number;
+    /**
+     * after assignment, a source word is added to the next word's suggestion when the history groups it
+     * with its next word at least this often (nextGrouped / nextSeen for its Strong's number and
+     * morphology), e.g. an article in a language that translates it together with its noun (0 turns it off)
+     */
+    joinRate: number;
+    /** times a word must have been seen before its grouping rate is used */
+    joinMinSeen: number;
+    /** whether a joined word may leave a suggestion of its own (single-word ones only) */
+    joinReplace: boolean;
 }
 
 export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions = {
@@ -75,6 +95,9 @@ export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions = {
     positionFloor: 0.4,
     occurrenceMismatch: 0.3,
     minConfidence: 0.04,
+    // phrases seen in the history stay right far more often than other kinds at low scores
+    // (plans/alignment-suggestions-improvement.md, Step 2)
+    kindCutoffs: { phrase: 0.02 },
     maxSourceGroup: 3,
     maxTargetGap: 3,
     wordModelWeight: 0.3,
@@ -83,9 +106,53 @@ export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions = {
     morphWeight: 0.8,
     minAttachProb: 0.02,
     fillGaps: true,
+    maxGapTargets: 3,
     gapConfidence: 0.05,
     spanBonus: 0.6,
+    // learned per language from the history (plans/alignment-suggestions-improvement.md, Step 4)
+    joinRate: 0.8,
+    joinMinSeen: 20,
+    joinReplace: true,
 };
+
+/** key of a source word for grouping rates: Strong's number (or lemma, or text) and morphology */
+export function joinKey(token: TSourceToken): string {
+    return `${(token.strong || token.lemma || token.text || '').split(':').pop()}|${token.morph || ''}`;
+}
+
+/**
+ * Options for meaning-based translations such as UST, used in place of the defaults when a Bible isn't
+ * literal (the settings dialog's "Literal Bible Translation" switch is off). Their alignments group words
+ * far more freely, so suggestions there are surer when fewer are made: no leftover words attached to a
+ * suggestion (right 42-47% of the time on UST), and a higher cutoff for word-level candidates. Its
+ * kindCutoffs replaces the default's, so it repeats the default's phrase cutoff: without it, Tamil irv
+ * lost 4-6 points. Chosen on the English UST books in trainingData/ (plans/alignment-suggestions-improvement.md).
+ */
+export const MEANING_BASED_LOOKUP_OPTIONS: Partial<TLookupSuggesterOptions> = {
+    minAttachProb: 0,
+    kindCutoffs: { phrase: 0.02, word: 0.08 },
+};
+
+/** resource ids of literal Bibles; every other Bible is taken as meaning-based unless its setting says otherwise */
+export const LITERAL_RESOURCE_IDS = ['ult', 'glt', 'rlob', 'avd'];
+
+/**
+ * the resource id at the end of a Bible id, lowercased: 'unfoldingWord/en/ult', 'unfoldingWord/en_ult'
+ * and 'ult' all give 'ult'
+ */
+export function resourceIdOf(bibleId: string): string {
+    const last = (bibleId || '').split('/').pop() || '';
+    return (last.split('_').pop() || '').toLowerCase();
+}
+
+/**
+ * true when a Bible is taken as meaning-based by default: its resource id is not one of
+ * LITERAL_RESOURCE_IDS. A Bible id without a resource id is taken as literal.
+ */
+export function isMeaningBasedBible(bibleId: string): boolean {
+    const resourceId = resourceIdOf(bibleId);
+    return !!resourceId && !LITERAL_RESOURCE_IDS.includes(resourceId);
+}
 
 const LEVELS = 4;
 const nfc = (s: string) => (s || '').normalize('NFC');
@@ -135,6 +202,11 @@ interface TCandidate {
     rank?: number;
     /** source key the candidate was made from */
     key: string;
+    kind: TSuggestionKind;
+    /** target words added by attachLeftovers */
+    attached?: number[];
+    /** a source word was added by joinToNext */
+    joined?: boolean;
 }
 
 export class LookupSuggester implements ISuggesterEngine {
@@ -155,6 +227,10 @@ export class LookupSuggester implements ISuggesterEngine {
     alignedCount: Map<string, number> = new Map();
     /** keys of multi-word source groups seen in the history, per level, for fast lookup */
     groupKeys: Set<string> = new Set();
+    /** joinKey -> times the word was aligned together with its next source word */
+    nextGrouped: Map<string, number> = new Map();
+    /** joinKey -> times the word was seen with a next word (aligned, or unaligned in a finished verse) */
+    nextSeen: Map<string, number> = new Map();
     /** keys that start some multi-word group key (made from groupKeys when needed) */
     private groupPrefixes: Set<string> | null = null;
     verseCount = 0;
@@ -228,6 +304,19 @@ export class LookupSuggester implements ISuggesterEngine {
             }
         }
 
+        // how often each word is aligned together with its next word
+        const alignmentOf = new Map<number, number>();
+        alignments.forEach(([srcIdx, tgtIdx], k) => {
+            if (srcIdx.length && tgtIdx.length) srcIdx.forEach(i => alignmentOf.set(i, k));
+        });
+        for (let i = 0; i + 1 < source.length; i++) {
+            const a = alignmentOf.get(i);
+            if (a === undefined && !complete) continue; // unaligned in an unfinished verse says nothing
+            const key = joinKey(source[i]);
+            this.bump(this.nextSeen, key);
+            if (a !== undefined && alignmentOf.get(i + 1) === a) this.bump(this.nextGrouped, key);
+        }
+
         // a source word left unaligned in a finished verse is evidence that it often has no target
         if (complete) {
             source.forEach((token, i) => {
@@ -286,13 +375,16 @@ export class LookupSuggester implements ISuggesterEngine {
         const normTarget = target.map(t => normalizeTarget(t.text));
         const candidates = this.collectCandidates(source, normTarget, usedSource, usedTarget);
 
-        const chosen = this.assign(candidates, usedSource, usedTarget);
+        let chosen = this.assign(candidates, usedSource, usedTarget);
+        if (o.joinRate > 0) chosen = this.joinToNext(chosen, source, manual, usedSource, usedTarget);
         if (o.minAttachProb > 0) this.attachLeftovers(chosen, source, normTarget, usedTarget);
-        if (o.fillGaps) this.fillGaps(chosen, source.length, normTarget.length, usedSource, usedTarget);
+        if (o.fillGaps) this.fillGaps(chosen, manual, source.length, normTarget.length, usedSource, usedTarget);
         return chosen.map(c => ({
             source: c.source,
             target: [...c.target].sort((a, b) => a - b),
             confidence: c.score,
+            kind: c.kind,
+            ...(c.attached ? { attached: [...c.attached].sort((a, b) => a - b) } : {}),
         }));
     }
 
@@ -305,14 +397,56 @@ export class LookupSuggester implements ISuggesterEngine {
     private assign(candidates: TCandidate[], usedSource: Set<number>, usedTarget: Set<number>): TCandidate[] {
         const o = this.options;
         const chosen: TCandidate[] = [];
+        const cutoff = (kind: TSuggestionKind) => o.kindCutoffs?.[kind as 'phrase' | 'word'] ?? o.minConfidence;
+        // candidates are sorted by rank, so none after the lowest cutoff can pass
+        const lowest = Math.min(o.minConfidence, ...Object.values(o.kindCutoffs || {}));
         for (const c of candidates) {
-            if ((c.rank ?? c.score) < o.minConfidence) break;
+            const rank = c.rank ?? c.score;
+            if (rank < lowest) break;
+            if (rank < cutoff(c.kind)) continue;
             if (c.source.some(i => usedSource.has(i)) || c.target.some(i => usedTarget.has(i))) continue;
             c.source.forEach(i => usedSource.add(i));
             c.target.forEach(i => usedTarget.add(i));
             chosen.push({ ...c, target: [...c.target] });
         }
         return chosen;
+    }
+
+    /** share of the times the word was aligned together with its next word, or -1 when seen too few times */
+    nextGroupingRate(token: TSourceToken): number {
+        const key = joinKey(token);
+        const n = this.nextSeen.get(key) || 0;
+        return n < this.options.joinMinSeen ? -1 : (this.nextGrouped.get(key) || 0) / n;
+    }
+
+    /**
+     * Adds each source word whose grouping rate is at least joinRate to its next word's suggestion, right to
+     * left so a run of such words joins the same suggestion. A word with a single-word suggestion of its own
+     * gives it up (joinReplace); one in a larger suggestion, or aligned by the user, is left as it is.
+     */
+    private joinToNext(chosen: TCandidate[], source: TSourceToken[], manual: TIndexAlignment[],
+        usedSource: Set<number>, usedTarget: Set<number>): TCandidate[] {
+        const o = this.options;
+        const manualSource = new Set(manual.flatMap(a => a[0]));
+        const owner = new Map<number, TCandidate>();
+        chosen.forEach(c => c.source.forEach(i => owner.set(i, c)));
+        const dropped = new Set<TCandidate>();
+        for (let i = source.length - 2; i >= 0; i--) {
+            const next = owner.get(i + 1);
+            if (!next || next.source.includes(i) || manualSource.has(i)) continue;
+            if (this.nextGroupingRate(source[i]) < o.joinRate) continue;
+            const own = owner.get(i);
+            if (own) {
+                if (!o.joinReplace || own.source.length > 1) continue;
+                dropped.add(own);
+                own.target.forEach(j => usedTarget.delete(j));
+            }
+            next.source = [...next.source, i].sort((a, b) => a - b);
+            next.joined = true;
+            usedSource.add(i);
+            owner.set(i, next);
+        }
+        return dropped.size ? chosen.filter(c => !dropped.has(c)) : chosen;
     }
 
     /** true when the history has seen the source word, at any key level */
@@ -386,7 +520,7 @@ export class LookupSuggester implements ISuggesterEngine {
                         if (matches.length > 1 && matches.length === first.occurrences && ordinal + 1 !== first.occurrence) {
                             score *= o.occurrenceMismatch;
                         }
-                        candidates.push({ source: group, target: match, score, key });
+                        candidates.push({ source: group, target: match, score, key, kind: 'phrase' });
                     });
                 }
                 this.wordCandidates(key, denom, group, tokens, source.length, normTarget, usedTarget, candidates);
@@ -421,10 +555,15 @@ export class LookupSuggester implements ISuggesterEngine {
 
     /**
      * aligns a single unaligned source word to the unaligned target words in the matching gap between
-     * two neighboring suggestions (or a verse edge), when source and target order agree
+     * two neighboring alignments (or a verse edge), when source and target order agree and those target
+     * words are next to each other. The user's own alignments bound gaps as suggestions do, so a gap
+     * can't reach past them to stray words elsewhere in the verse (e.g. a "the" left out of "the son of").
      */
-    private fillGaps(chosen: TCandidate[], nSource: number, nTarget: number, usedSource: Set<number>, usedTarget: Set<number>) {
-        const anchors = [...chosen].sort((a, b) => Math.min(...a.source) - Math.min(...b.source));
+    private fillGaps(chosen: TCandidate[], manual: TIndexAlignment[], nSource: number, nTarget: number,
+        usedSource: Set<number>, usedTarget: Set<number>) {
+        const anchors = [...chosen.map(c => ({ source: c.source, target: c.target })),
+            ...manual.filter(([s, t]) => s.length && t.length).map(([s, t]) => ({ source: s, target: t }))]
+            .sort((a, b) => Math.min(...a.source) - Math.min(...b.source));
         const bounds = [
             { srcEnd: -1, tgtEnd: -1 },
             ...anchors.map(a => ({ srcStart: Math.min(...a.source), srcEnd: Math.max(...a.source),
@@ -439,10 +578,11 @@ export class LookupSuggester implements ISuggesterEngine {
             for (let i = left.srcEnd + 1; i < right.srcStart; i++) if (!usedSource.has(i)) src.push(i);
             const tgt: number[] = [];
             for (let j = left.tgtEnd + 1; j < right.tgtStart; j++) if (!usedTarget.has(j)) tgt.push(j);
-            if (src.length !== 1 || !tgt.length || tgt.length > 3) continue;
+            if (src.length !== 1 || !tgt.length || tgt.length > this.options.maxGapTargets) continue;
+            if (tgt[tgt.length - 1] - tgt[0] + 1 !== tgt.length) continue; // only words next to each other
             src.forEach(i => usedSource.add(i));
             tgt.forEach(j => usedTarget.add(j));
-            chosen.push({ source: src, target: tgt, score: this.options.gapConfidence, key: '' });
+            chosen.push({ source: src, target: tgt, score: this.options.gapConfidence, key: '', kind: 'gap' });
         }
     }
 
@@ -467,6 +607,7 @@ export class LookupSuggester implements ISuggesterEngine {
                 }
                 if (best) {
                     best.target.push(j);
+                    (best.attached = best.attached || []).push(j);
                     usedTarget.add(j);
                     owner.set(j, best);
                     changed = true;
@@ -519,11 +660,11 @@ export class LookupSuggester implements ISuggesterEngine {
             const mean = span.reduce((a, k) => a + extendProbs[k], 0) / span.length;
             const score = Math.min(1, pAligned) * mean * o.wordModelWeight
                 * this.positionScore(group, span, nSource, normTarget.length);
-            candidates.push({ source: group, target: span, score, key });
+            candidates.push({ source: group, target: span, score, key, kind: 'word' });
             if (span.length > 1) { // the anchor word alone is also a candidate
                 const single = Math.min(1, pAligned) * probs[j] * o.wordModelWeight
                     * this.positionScore(group, [j], nSource, normTarget.length);
-                candidates.push({ source: group, target: [j], score: single, key });
+                candidates.push({ source: group, target: [j], score: single, key, kind: 'word' });
             }
         }
     }
@@ -569,6 +710,8 @@ export class LookupSuggester implements ISuggesterEngine {
         addMap(this.seen, other.seen);
         addMap(this.alignedCount, other.alignedCount);
         addMap(this.morphAligned, other.morphAligned);
+        addMap(this.nextGrouped, other.nextGrouped);
+        addMap(this.nextSeen, other.nextSeen);
         if (sign > 0) {
             other.groupKeys.forEach(k => this.groupKeys.add(k));
         } else {
@@ -594,6 +737,8 @@ export class LookupSuggester implements ISuggesterEngine {
             morphAligned: Object.fromEntries(this.morphAligned),
             seen: Object.fromEntries(this.seen),
             groupKeys: [...this.groupKeys],
+            nextGrouped: Object.fromEntries(this.nextGrouped),
+            nextSeen: Object.fromEntries(this.nextSeen),
         };
     }
 
@@ -609,6 +754,8 @@ export class LookupSuggester implements ISuggesterEngine {
         s.morphAligned = new Map(Object.entries(data.morphAligned || {}));
         s.seen = new Map(Object.entries(data.seen || {}));
         s.groupKeys = new Set(data.groupKeys || []);
+        s.nextGrouped = new Map(Object.entries(data.nextGrouped || {}));
+        s.nextSeen = new Map(Object.entries(data.nextSeen || {}));
         return s;
     }
 }
