@@ -508,6 +508,8 @@ export const useAlignmentSuggestions = ({
      */
     async function refreshLookupSuggester(): Promise<boolean> {
         const store = await getLookupStore();
+        // the book being aligned weighs more than the group's other books
+        await store?.setCurrentBook(contextId?.reference?.bookId || null);
         const verseCount = store?.combined.verseCount || 0;
         const cooccurrence = currentCooccurrenceIndex();
         // with no alignment history yet, the current book's text can still give co-occurrence suggestions

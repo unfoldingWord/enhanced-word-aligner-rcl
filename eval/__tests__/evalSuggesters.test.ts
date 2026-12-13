@@ -20,7 +20,7 @@
  *                   the user's own, picked by a hash of the reference; only the rest are scored (default 0)
  *   EVAL_COOC       sequential mode: add the co-occurrence fallback over the book's text; JSON of
  *                   CooccurrenceIndex options to override, or 1 for the defaults
- *   EVAL_OWN_WEIGHT  sequential mode: times each of the book's own verses is counted (default 1)
+ *   EVAL_OWN_WEIGHT  sequential mode: times each of the book's own verses is counted (default: the app's, OWN_BOOK_WEIGHT = 2)
  *   EVAL_MEANING_PRESET  1: meaning-based Bibles (all but ult, glt, rlob, avd) are suggested with MEANING_BASED_LOOKUP_OPTIONS, as
  *                   in the app when the settings dialog's meaning-based switch is on (default: off)
  *   EVAL_OUT        results file (default eval/results/<mode>-<engines>-<time>.json)
@@ -60,6 +60,7 @@ import fs from 'fs';
 import path from 'path';
 import { CooccurrenceIndex } from '../../src/suggester/cooccurrence';
 import { LookupSuggester, MEANING_BASED_LOOKUP_OPTIONS } from '../../src/suggester/LookupSuggester';
+import { OWN_BOOK_WEIGHT } from '../../src/suggester/lookupStore';
 import { TIndexAlignment, TScoredAlignment } from '../../src/suggester/types';
 import {
     addScores, alignedVerses, emptyScore, groupKey, isMeaningBased, isUsableTestVerse, listGroups, listProjects, loadProject,
@@ -86,8 +87,11 @@ const meaningPreset = env.EVAL_MEANING_PRESET === '1';
 function optionsFor(project: string) {
     return meaningPreset && isMeaningBased(project) ? { ...MEANING_BASED_LOOKUP_OPTIONS, ...lookupOptions } : lookupOptions;
 }
-/** times each of the book's own verses is counted (EVAL_OWN_WEIGHT, default 1), to weigh it above other books */
-const ownWeight = parseInt(env.EVAL_OWN_WEIGHT || '1', 10);
+/**
+ * times each of the book's own verses is counted (EVAL_OWN_WEIGHT), to weigh it above other books; the default
+ * is the app's (OWN_BOOK_WEIGHT)
+ */
+const ownWeight = env.EVAL_OWN_WEIGHT ? parseInt(env.EVAL_OWN_WEIGHT, 10) : OWN_BOOK_WEIGHT;
 const coocOptions = env.EVAL_COOC ? (env.EVAL_COOC === '1' ? {} : JSON.parse(env.EVAL_COOC)) : null;
 
 function heapMB() {

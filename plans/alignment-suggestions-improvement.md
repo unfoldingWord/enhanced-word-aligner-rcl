@@ -534,7 +534,15 @@ Asked for 2026-12-13, to explore after the steps above. The first part, a switch
   - **Books:** 49–54 of 71 better and 13–14 worse, mostly very small books (Titus, 3 John, Spanish GST; −1.8 at most).
   - Hindi 1 Corinthians goes 2.8 → 4.2.
   - Results: `eval/results/sequential-ownWeight{2,3}.json`.
-  - **Not built in the app yet.** The store would count the current book's table (and the live verses) that many times in the combined table.
+  - **Built with weight 2** (user's choice):
+    - `OWN_BOOK_WEIGHT` and `LookupStore.setCurrentBook`. The hook sets the current book each time it refreshes the suggester.
+    - The current book's saved table and its session changes are counted twice; the verse count shown stays real. Nothing saved changes, so there is no store version bump.
+    - The eval's `EVAL_OWN_WEIGHT` now defaults to the same weight, so the eval follows the app.
+  - **With a book alone** (no other books), weight 2 doubles all counts: literal 43.2 → 43.4 and meaning-based 9.5 → 9.4, with meaning-based precision 68.6% → 67.2%. It is applied in that case too, for simpler code.
+  - **New baseline:** `eval/results/*-ownWeight2-baseline.json`. Against the 74-book baseline (alone / with other books):
+    - verse by verse: literal (not tuning) 43.9 / 44.2 → 44.1 / 44.8, meaning-based 9.5 / 10.2 → 9.4 / 10.5;
+    - with `EVAL_MANUAL=0.5`: literal 45.2 / 45.7 → 45.5 / 46.4, meaning-based 10.7 / 11.4 → 10.7 / 11.8;
+    - book holdout: unchanged (15.6), since its test books have no earlier verses of their own.
 
 **Where it stands** (Step 0 runs, 2026-12-13):
 

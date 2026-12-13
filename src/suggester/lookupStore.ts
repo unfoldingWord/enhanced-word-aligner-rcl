@@ -56,6 +56,13 @@ export function buildBookCounts(verses: TAlignedVerse[]): LookupSuggester {
     return engine;
 }
 
+/**
+ * times the current book's counts are counted in the combined table, so its own alignments weigh more
+ * than other books' (books of one Bible can be aligned in different styles). Measured in
+ * plans/alignment-suggestions-improvement.md ("Later: meaning-based texts").
+ */
+export const OWN_BOOK_WEIGHT = 2;
+
 export class LookupStore {
     readonly groupName: string;
     /** the combined counts of all saved books; suggestions come from this */
@@ -69,11 +76,70 @@ export class LookupStore {
      * table has (taken out of the combined table) and of the version counted in its place
      */
     private live = new Map<string, { bookId: string, original: LookupSuggester | null, current: LookupSuggester | null }>();
+    /** the book being aligned: its counts are in the combined table ownBookWeight times */
+    private currentBook: string | null = null;
+    readonly ownBookWeight: number;
 
-    constructor(storage: TKeyValueStorage, groupName: string, options: Partial<TLookupSuggesterOptions> = {}) {
+    constructor(storage: TKeyValueStorage, groupName: string, options: Partial<TLookupSuggesterOptions> = {},
+        ownBookWeight = OWN_BOOK_WEIGHT) {
         this.storage = storage;
         this.groupName = groupName;
         this.combined = new LookupSuggester(options);
+        this.ownBookWeight = Math.max(1, Math.round(ownBookWeight));
+    }
+
+    /** times a book's counts are in the combined table */
+    private weightOf(bookId: string): number {
+        return bookId === this.currentBook ? this.ownBookWeight : 1;
+    }
+
+    /**
+     * adds (sign 1) or subtracts (sign -1) counts `times` times. combined.verseCount counts each verse
+     * once, whatever the weight: only the first time, and not at all for extra copies (extra true).
+     */
+    private addTimes(counts: LookupSuggester, sign: 1 | -1, times: number, extra = false) {
+        for (let k = 0; k < times; k++) {
+            const verses = this.combined.verseCount;
+            this.combined.addCounts(counts, sign);
+            if (k > 0 || extra) this.combined.verseCount = verses;
+        }
+    }
+
+    /**
+     * adds or subtracts a book's counts as the combined table has them (its saved table, with this
+     * session's verse changes) `times` times (call inside run)
+     */
+    private async addBookTimes(bookId: string, sign: 1 | -1, times: number) {
+        if (times <= 0) return;
+        if (this.index.books[bookId]) {
+            const saved = await this.storage.getItem<object>(lookupBookKey(this.groupName, bookId));
+            if (saved) this.addTimes(LookupSuggester.load(saved), sign, times, true);
+        }
+        for (const entry of this.live.values()) {
+            if (entry.bookId !== bookId) continue;
+            if (entry.original) this.addTimes(entry.original, sign === 1 ? -1 : 1, times, true);
+            if (entry.current) this.addTimes(entry.current, sign, times, true);
+        }
+    }
+
+    /**
+     * Sets the book being aligned, whose counts weigh ownBookWeight times in the combined table; the
+     * previous one goes back to weighing once.
+     */
+    setCurrentBook(bookId: string | null): Promise<void> {
+        return this.run(async () => {
+            const next = bookId || null;
+            if (next === this.currentBook) return;
+            const extra = this.ownBookWeight - 1;
+            if (this.currentBook) await this.addBookTimes(this.currentBook, -1, extra);
+            this.currentBook = next;
+            if (next) await this.addBookTimes(next, 1, extra);
+        });
+    }
+
+    /** the book whose counts weigh more (setCurrentBook) */
+    getCurrentBook(): string | null {
+        return this.currentBook;
     }
 
     private run<T>(fn: () => Promise<T>): Promise<T> {
@@ -103,8 +169,8 @@ export class LookupStore {
             for (const [bookId, entry] of Object.entries(saved.books || {})) {
                 const data = await this.storage.getItem<object>(lookupBookKey(this.groupName, bookId));
                 if (!data) continue; // index entry without its table: drop it, the book is reloaded later
-                this.combined.addCounts(LookupSuggester.load(data));
                 this.index.books[bookId] = entry;
+                this.addTimes(LookupSuggester.load(data), 1, this.weightOf(bookId));
                 loaded.push(bookId);
             }
             if (loaded.length !== Object.keys(saved.books || {}).length) await this.saveIndex();
@@ -130,16 +196,17 @@ export class LookupStore {
     updateVerse(bookId: string, ref: string, current: TAlignedVerse | null, original: TAlignedVerse | null): Promise<void> {
         return this.run(async () => {
             const key = `${bookId} ${ref}`;
+            const times = this.weightOf(bookId);
             let entry = this.live.get(key);
             if (!entry) {
                 const counted = this.index.books[bookId] && original ? buildBookCounts([original]) : null;
-                if (counted) this.combined.addCounts(counted, -1);
+                if (counted) this.addTimes(counted, -1, times);
                 entry = { bookId, original: counted, current: null };
                 this.live.set(key, entry);
             }
-            if (entry.current) this.combined.addCounts(entry.current, -1);
+            if (entry.current) this.addTimes(entry.current, -1, times);
             entry.current = current ? buildBookCounts([current]) : null;
-            if (entry.current) this.combined.addCounts(entry.current);
+            if (entry.current) this.addTimes(entry.current, 1, times);
         });
     }
 
@@ -150,10 +217,11 @@ export class LookupStore {
 
     /** puts back the saved counts of a book's verses changed in this session (call inside run) */
     private revertLive(bookId: string) {
+        const times = this.weightOf(bookId);
         for (const [key, entry] of this.live) {
             if (entry.bookId !== bookId) continue;
-            if (entry.current) this.combined.addCounts(entry.current, -1);
-            if (entry.original) this.combined.addCounts(entry.original);
+            if (entry.current) this.addTimes(entry.current, -1, times);
+            if (entry.original) this.addTimes(entry.original, 1, times);
             this.live.delete(key);
         }
     }
@@ -164,7 +232,7 @@ export class LookupStore {
             this.revertLive(bookId);
             await this.subtractSaved(bookId);
             await this.storage.setItem(lookupBookKey(this.groupName, bookId), counts.serialize());
-            this.combined.addCounts(counts);
+            this.addTimes(counts, 1, this.weightOf(bookId));
             this.index.books[bookId] = { ...entry, savedAt: new Date().toISOString() };
             await this.saveIndex();
         });
@@ -195,7 +263,7 @@ export class LookupStore {
     private async subtractSaved(bookId: string) {
         if (!this.index.books[bookId]) return;
         const old = await this.storage.getItem<object>(lookupBookKey(this.groupName, bookId));
-        if (old) this.combined.addCounts(LookupSuggester.load(old), -1);
+        if (old) this.addTimes(LookupSuggester.load(old), -1, this.weightOf(bookId));
     }
 
     private saveIndex() {
