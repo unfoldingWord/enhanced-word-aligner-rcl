@@ -53,7 +53,9 @@ import Book from '@/shared/Book';
 import IndexedDBStorage from '@/shared/IndexedDBStorage';
 import {
     ContextId,
+    TAlignment,
     TAlignmentSuggestionsState,
+    TargetWordBank,
     TCurrentShas,
     TrainingState,
     TTrainingStateChangeHandler,
@@ -68,7 +70,7 @@ import {
 import { makeTranslationMemory } from '@/utils/translationMemory';
 import { buildBookCounts, LookupStore } from '@/suggester/lookupStore';
 import { makeWordMapStyleSuggester } from '@/suggester/wordmapAdapter';
-import { toAlignedVerse } from '@/suggester/fromTrainingData';
+import { fromAlignerVerse, toAlignedVerse } from '@/suggester/fromTrainingData';
 import { buildCooccurrenceIndex, CooccurrenceIndex, withCooccurrence } from '@/suggester/cooccurrence';
 import { sha256Hex } from '@/utils/sha256';
 
@@ -138,6 +140,13 @@ export interface TBookShaState {
     bookShaChanged: boolean;
 }
 
+/** a verse as the aligner holds it: its alignments and its word bank */
+export interface TVerseAlignmentData {
+    contextId: ContextId;
+    verseAlignments: TAlignment[];
+    targetWords: TargetWordBank[];
+}
+
 /**
  * Return value interface for the useAlignmentSuggestions hook
  */
@@ -188,6 +197,13 @@ export interface TUseAlignmentSuggestionsReturn {
 
         /** Makes sure the suggester uses the latest counts */
         updateTranslationMemory: (newBookSha: string) => void;
+
+        /**
+         * Counts a verse's alignments as the user changes them, so the next verses get suggestions from
+         * them before the host app passes in the book's new USFM. Pass what the aligner's onChange reports,
+         * and the verse as it was shown before the change.
+         */
+        updateVerseAlignments: (changed: TVerseAlignmentData, original?: TVerseAlignmentData | null) => Promise<void>;
     };
 }
 
@@ -664,6 +680,32 @@ export const useAlignmentSuggestions = ({
         refreshLookupSuggester();
     }
 
+    /**
+     * Counts the user's alignments of a verse in place of the version counted before, in memory only
+     * (LookupStore.updateVerse). The host app's USFM stays the record: when the book's SHA changes,
+     * its counts are made again from that. Nothing happens when suggestions are off or the group's
+     * counts aren't loaded (the same gate as loading the translation memory).
+     *
+     * @param changed - the verse after the change, as the aligner's onChange reports it
+     * @param original - the verse as shown before the change; used the first time the verse changes
+     */
+    async function updateVerseAlignments(changed: TVerseAlignmentData, original?: TVerseAlignmentData | null) {
+        try {
+            if (configRef.current?.disableSuggestions) return;
+            const ref = changed?.contextId?.reference;
+            const store = currentLookupStore();
+            if (!store || !ref?.bookId || getGroupName(changed.contextId) !== store.groupName) return;
+            const current = fromAlignerVerse(changed.verseAlignments, changed.targetWords);
+            const before = original ? fromAlignerVerse(original.verseAlignments, original.targetWords) : null;
+            await store.updateVerse(ref.bookId, `${ref.chapter}:${ref.verse}`, current, before);
+            if (!lookupRef.current) {
+                await refreshLookupSuggester(); // the first alignments of a new project: make a suggester
+            }
+        } catch (e) {
+            console.error(`updateVerseAlignments - ERROR`, e);
+        }
+    }
+
     /** Makes the saved counts the suggester; there is nothing to train */
     const startTraining = () => {
         refreshLookupSuggester();
@@ -953,6 +995,7 @@ export const useAlignmentSuggestions = ({
             stopTraining,
             suggester,
             updateTranslationMemory,
+            updateVerseAlignments,
         }
     };
 };
