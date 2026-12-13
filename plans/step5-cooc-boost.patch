@@ -1,0 +1,101 @@
+# Also, in src/suggester/cooccurrence.ts withCooccurrence(): lookup.pairEvidence = (token, word) => index.dice(cooccurrenceKey(token), word).dice;
+diff --git a/eval/__tests__/evalSuggesters.test.ts b/eval/__tests__/evalSuggesters.test.ts
+index 4e52670..0ac4849 100644
+--- a/eval/__tests__/evalSuggesters.test.ts
++++ b/eval/__tests__/evalSuggesters.test.ts
+@@ -57,7 +57,7 @@
+  */
+ import fs from 'fs';
+ import path from 'path';
+-import { CooccurrenceIndex } from '../../src/suggester/cooccurrence';
++import { CooccurrenceIndex, cooccurrenceKey } from '../../src/suggester/cooccurrence';
+ import { LookupSuggester, MEANING_BASED_LOOKUP_OPTIONS } from '../../src/suggester/LookupSuggester';
+ import { TIndexAlignment, TScoredAlignment } from '../../src/suggester/types';
+ import {
+@@ -212,6 +212,8 @@ function walkBook(project: string, others: TRefVerse[]) {
+         start = Date.now();
+         cooc = new CooccurrenceIndex(coocOptions);
+         for (const v of book) cooc.addVerse(v.verse.source, v.verse.target);
++        const index = cooc;
++        engine.pairEvidence = (token, word) => index.dice(cooccurrenceKey(token), word).dice;
+         coocSeconds = (Date.now() - start) / 1000;
+         coocHeapMB = Math.round((heapMB() - heapBefore) * 10) / 10;
+     }
+diff --git a/src/suggester/LookupSuggester.ts b/src/suggester/LookupSuggester.ts
+index 5034652..cf5ac0b 100644
+--- a/src/suggester/LookupSuggester.ts
++++ b/src/suggester/LookupSuggester.ts
+@@ -86,6 +86,11 @@ export interface TLookupSuggesterOptions {
+     joinMinSeen: number;
+     /** whether a joined word may leave a suggestion of its own (single-word ones only) */
+     joinReplace: boolean;
++    /**
++     * with pairEvidence set (the book's co-occurrence): candidates are ordered by rank × (1 + coocBoost ×
++     * mean evidence of their word pairs). Cutoffs still use the rank (0 turns it off)
++     */
++    coocBoost: number;
+ }
+ 
+ export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions = {
+@@ -113,6 +118,7 @@ export const DEFAULT_LOOKUP_OPTIONS: TLookupSuggesterOptions = {
+     joinRate: 0.8,
+     joinMinSeen: 20,
+     joinReplace: true,
++    coocBoost: 0,
+ };
+ 
+ /** key of a source word for grouping rates: Strong's number (or lemma, or text) and morphology */
+@@ -207,6 +213,8 @@ interface TCandidate {
+     attached?: number[];
+     /** a source word was added by joinToNext */
+     joined?: boolean;
++    /** sort key when co-occurrence evidence reorders candidates (coocBoost) */
++    order?: number;
+ }
+ 
+ export class LookupSuggester implements ISuggesterEngine {
+@@ -234,6 +242,8 @@ export class LookupSuggester implements ISuggesterEngine {
+     /** keys that start some multi-word group key (made from groupKeys when needed) */
+     private groupPrefixes: Set<string> | null = null;
+     verseCount = 0;
++    /** evidence (0..1) that a source word and a target word go together, from outside the history; not saved */
++    pairEvidence: ((token: TSourceToken, word: string) => number) | null = null;
+ 
+     constructor(options: Partial<TLookupSuggesterOptions> = {}) {
+         this.options = { ...DEFAULT_LOOKUP_OPTIONS, ...options };
+@@ -402,7 +412,10 @@ export class LookupSuggester implements ISuggesterEngine {
+         const lowest = Math.min(o.minConfidence, ...Object.values(o.kindCutoffs || {}));
+         for (const c of candidates) {
+             const rank = c.rank ?? c.score;
+-            if (rank < lowest) break;
++            if (rank < lowest) {
++                if (c.order === undefined) break; // sorted by rank, so none after this can pass
++                continue;
++            }
+             if (rank < cutoff(c.kind)) continue;
+             if (c.source.some(i => usedSource.has(i)) || c.target.some(i => usedTarget.has(i))) continue;
+             c.source.forEach(i => usedSource.add(i));
+@@ -530,7 +543,22 @@ export class LookupSuggester implements ISuggesterEngine {
+ 
+         // the bonus orders candidates; the reported confidence stays the plain score (0..1)
+         for (const c of candidates) c.rank = c.score * (1 + o.spanBonus * Math.min(3, c.target.length - 1));
+-        candidates.sort((a, b) => b.rank! - a.rank! || b.source.length - a.source.length);
++        if (o.coocBoost > 0 && this.pairEvidence) {
++            const evidence = this.pairEvidence;
++            const cache = new Map<string, number>();
++            const pair = (i: number, j: number) => {
++                const k = `${i}-${j}`;
++                let e = cache.get(k);
++                if (e === undefined) cache.set(k, e = evidence(source[i], normTarget[j]));
++                return e;
++            };
++            for (const c of candidates) {
++                let sum = 0;
++                for (const i of c.source) for (const j of c.target) sum += pair(i, j);
++                c.order = c.rank * (1 + o.coocBoost * sum / (c.source.length * c.target.length));
++            }
++        }
++        candidates.sort((a, b) => (b.order ?? b.rank!) - (a.order ?? a.rank!) || b.source.length - a.source.length);
+         return candidates;
+     }
+ 

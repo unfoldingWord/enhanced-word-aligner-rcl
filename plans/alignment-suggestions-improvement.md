@@ -336,6 +336,44 @@ But how often the article is grouped varies hugely by language: Arabic 95%, Nepa
 
 **Stop:** keep it if held-out precision stays within 1 point and the score rises in most groups.
 
+**Step 5 results (2026-12-13): part 1 adopted (co-occurrence for words with history, `knownMinScore` 0.6); part 2 not adopted.**
+
+- **Part 1: co-occurrence links for source words with history but no suggestion.**
+  - These are marked with a new kind, `coocKnown`, so the calibration shows them apart from `cooc`.
+  - **With the old score cutoff (0.2):** the score stayed level and precision fell 1.4–3.5 points (all books 38.6 / 39.0 → 38.5 / 39.0, precision 84.7 → 83.0).
+  - **Precision of `coocKnown` links by score** (verse by verse, alone; score = confidence × 10):
+
+    | Score | Links | Precision | Net links |
+    |---|---|---|---|
+    | 0.2–0.4 | 8127 | 39.6% | −1689 |
+    | 0.4–0.6 | 5661 | 48.0% | −227 |
+    | 0.6–0.8 | 1703 | 69.8% | +673 |
+    | 0.8–1.0 | 560 | 89.6% | +444 |
+
+    The same split holds with other books, with `EVAL_MANUAL=0.5`, and for meaning-based Bibles (0.6–0.8: 76–81%).
+    For comparison, `cooc` links for unseen words are right 74–94% of the time in every band.
+  - **Thresholds tried** (all books, alone / with other books; verse by verse, then with `EVAL_MANUAL=0.5`):
+
+    | `knownMinScore` | Verse by verse | `EVAL_MANUAL=0.5` | Books better / worse (verse by verse) |
+    |---|---|---|---|
+    | baseline (none) | 38.6 / 39.0 | 40.0 / 40.6 | |
+    | 0.5 | 38.8 / 39.3 | 40.2 / 40.9 | 46 / 13, 45 / 7 |
+    | **0.6** | **38.8 / 39.3** | **40.2 / 40.9** | **48 / 4, 50 / 2** |
+    | 0.7 | 38.7 / 39.2 | 40.1 / 40.8 | 41 / 6, 43 / 2 |
+
+  - **At 0.6:**
+    - precision is unchanged (84.7 / 83.6);
+    - literal Bibles (not tuning) 43.7 → 43.9 / 44.0 → 44.2; meaning-based 12.3 → 12.6 / 14.3 → 14.6;
+    - the worst book is Indonesian 3 John (−1.2, a 15-verse book).
+  - **Adopted:** `DEFAULT_COOCCURRENCE_OPTIONS` now has `onlyUnseen: false` and `knownMinScore: 0.6`. The app gets it through `withCooccurrence`; nothing saved changes. Suggesting takes 1.01 ms per verse on average (at most 4.5).
+- **Part 2: co-occurrence as supporting evidence** (candidates ordered by rank × (1 + `coocBoost` × mean Dice of their pairs); cutoffs on the rank).
+  - **Boosts of 0.5 to 4:** level or worse (alone 38.8 → 38.6–38.7, with other books 39.3 → 39.0–39.2). Free-order languages −0.1 to −0.3; precision up only 0.1. With `EVAL_MANUAL=0.5` (boost 1): 40.2 / 40.9 → 40.1 / 40.8.
+  - Suggesting cost +0.2 ms per verse.
+  - **Not adopted;** the code is in `plans/step5-cooc-boost.patch`.
+- **Book holdout** doesn't use co-occurrence, so it is unchanged (27.4). `bookHoldout-coocKnown0.6-baseline.json` is a copy of the join0.8 file.
+- **New baseline:** `eval/results/*-coocKnown0.6-baseline.json`. Other results: `sequential-coocKnown-k{20,50,70}.json` and `sequential-coocBoost1.json`.
+- **Step 6** (book-level EM) was planned only if Step 5 fell short. Step 5 gained less than hoped (+0.2 to +0.3), so it is the user's call.
+
 ## Step 6 (only if Step 5 falls short): Book-level EM seeded by the lookup counts
 
 Option B (IBM Model 1) was set aside because its table can't be added and subtracted per book. That is still true for the saved store. But the current book's text is already in memory for the co-occurrence index, so a model over **only the current book** needs nothing saved.

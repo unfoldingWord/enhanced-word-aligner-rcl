@@ -34,7 +34,7 @@ export interface TAlignedVerse {
  * how a suggestion was made: from a phrase seen in the history, from word-level counts, by filling a
  * gap between other alignments, or by the co-occurrence fallback
  */
-export type TSuggestionKind = 'phrase' | 'word' | 'gap' | 'cooc';
+export type TSuggestionKind = 'phrase' | 'word' | 'gap' | 'cooc' | 'coocKnown';
 
 /** one suggested alignment with its confidence (0..1) */
 export interface TScoredAlignment {
