@@ -106,9 +106,7 @@ export function splitProject(project: string, testFraction = 0.1, maxTest = 150)
  * group words far more freely, so their scores are reported apart from the literal Bibles'.
  */
 export function isMeaningBased(project: string): boolean {
-    const resourceId = (loadProject(project).resourceId || '').toLowerCase();
-    // ar_avt_psa's "avt" is a mistyped "avd" (user, 2026-12-13); trainingData/ keeps what the project says
-    return isMeaningBasedBible(resourceId === 'avt' ? 'avd' : resourceId);
+    return isMeaningBasedBible(loadProject(project).resourceId || '');
 }
 
 export function groupKey(project: string): string {

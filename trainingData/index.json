@@ -57,9 +57,9 @@
       "sourceOrderFile": 0,
       "targetOrderFile": 0
     },
-    "ar_avt_psa_book": {
+    "ar_avd_psa_book": {
       "languageId": "ar",
-      "resourceId": "avt",
+      "resourceId": "avd",
       "bookId": "psa",
       "origLang": "uhb",
       "origBible": "v3.0.0_unfoldingWord",

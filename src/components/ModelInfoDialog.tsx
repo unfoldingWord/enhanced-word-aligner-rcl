@@ -391,15 +391,17 @@ export const ModelInfoDialog: React.FC<{
             label: string;
             variable: string;
             description: string;
+            inverted?: boolean; // the switch shows the opposite of the config value
         }) {
-            const { id, label, variable, description } = props;
-            
+            const { id, label, variable, description, inverted } = props;
+            const value = !!(config?.[variable] ?? false);
+
             return <ToggleSwitch
                 id={id}
                 label={label}
                 variable={variable}
-                isChecked={config?.[variable] ?? false}
-                onChange={handleConfigTrainingToggle}
+                isChecked={inverted ? !value : value}
+                onChange={(name, checked) => handleConfigTrainingToggle(name, inverted ? !checked : checked)}
                 description={description}
             />;
         }
@@ -425,13 +427,14 @@ export const ModelInfoDialog: React.FC<{
                     description: translate('suggestions.disable_suggestions_hint')
                 })}
 
-                {/* saved for the whole Bible, both testaments */}
+                {/* saved for the whole Bible, both testaments; on = literal, so config.meaningBasedTranslation is false */}
                 {createToggleSwitch({
-                    id: "meaningBasedTranslationToggle",
-                    label: t('suggestions.meaning_based_label', 'Meaning-Based Translation'),
+                    id: "literalTranslationToggle",
+                    label: t('suggestions.literal_translation_label', 'Literal Bible Translation'),
                     variable: "meaningBasedTranslation",
-                    description: t('suggestions.meaning_based_hint',
-                        `On for a translation that follows the meaning more than the wording, such as UST. Applies to every book of ${bibleId_}. Suggestions are fewer but more often right. Set from the Bible id unless changed here: ult, glt, rlob and avd are literal, all others meaning-based.`,
+                    inverted: true,
+                    description: t('suggestions.literal_translation_hint',
+                        `On for a literal translation that follows the wording of the original, such as ULT. Applies to every book of ${bibleId_}. Off for a translation that follows the meaning, such as UST: suggestions are then fewer but more often right. Set from the Bible id unless changed here: ult, glt, rlob and avd are literal, all others are not.`,
                         { bibleId: bibleId_ }),
                 })}
 

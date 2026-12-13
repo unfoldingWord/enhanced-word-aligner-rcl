@@ -162,7 +162,7 @@ This is item 2 of the rewrite plan's recommended order.
 
 - **Adopted:** `DEFAULT_LOOKUP_OPTIONS.kindCutoffs` is `{ phrase: 0.02 }`.
   - Meaning-based Bibles with the switch on keep phrase 0.04: `MEANING_BASED_LOOKUP_OPTIONS` sets its own `kindCutoffs`, which replaces the default's, as when it was measured.
-  - **New baseline:** `eval/results/*-phrase0.02-baseline.json`, run with `EVAL_MEANING_PRESET=1`, as the app does. Its literal books equal the phrase 0.02 runs below exactly, and its meaning-based books equal the `*-meaningPreset.json` runs.
+  - **New baseline:** `eval/results/*-phrase0.02-baseline.json`, run with `EVAL_MEANING_PRESET=1`, as the app does. It was run again after the `avt` → `avd` rename (see Later); the table below is from before it. Its literal books equal the phrase 0.02 runs below exactly, and its meaning-based books equal the `*-meaningPreset.json` runs.
   - Against `*-v2.0.2-baseline.json` (literal not tuning / meaning-based / all books):
 
     | Run | Before | After |
@@ -175,7 +175,7 @@ This is item 2 of the rewrite plan's recommended order.
 
   - Nothing saved changes, so `LOOKUP_STORE_VERSION` stays 2.
 
-- **Why the tuning books showed no gain from `minConfidence` 0.02:** the gain is concentrated in languages with many word forms. By language group, alone: Tamil NT +4.3, Arabic NT +3.1, Russian NT +2.8, Arabic OT (avt) +2.6, Telugu +2.4, Arabic OT (avd) +2.4, Odia +2.0, Gujarati +1.8, Bengali +1.5. English and Spanish are flat or slightly down (Spanish OT −0.5, English OT −0.2).
+- **Why the tuning books showed no gain from `minConfidence` 0.02:** the gain is concentrated in languages with many word forms. By language group, alone: Tamil NT +4.3, Arabic NT +3.1, Russian NT +2.8, Arabic OT (avt, now avd Psalms) +2.6, Telugu +2.4, Arabic OT (avd) +2.4, Odia +2.0, Gujarati +1.8, Bengali +1.5. English and Spanish are flat or slightly down (Spanish OT −0.5, English OT −0.2).
   - Three of the six tuning books are English or Spanish, and all six are small (24–301 test verses). Tamil Hebrews, the one tuning book in a gaining language, has 24.
   - So the tuning set can't show this setting's effect. Inferred from the per-group results; not otherwise tested.
 - **Where the gain comes from** (cutoff 0.02 for every kind; totals without tuning books, with other books): phrase lookups +4,991 net right links (88.9% → 87.7% right), word-level +1,417 (78.2% → 75.4%), attached +824, gap −289, co-occurrence −36.
@@ -316,13 +316,17 @@ Asked for 2026-12-13, to explore after the steps above. The first part, a switch
 
 **Meaning-based switch (built 2026-12-13; not committed yet).**
 - **What the user asked for:** a switch in the settings dialog that marks a Bible as a meaning-based translation, for all its books. Bible ids ending in `ult`, `glt`, `rlob` or `avd` are literal by default; all others are meaning-based.
-  - **The user's notes:** `avt` (`ar_avt_psa`) is a mistyped `avd`. `irv` is a revised version, so not literal.
+  - **The user's notes:** `avt` (`ar_avt_psa`) was a mistyped `avd`. `irv` is a revised version, so not literal.
 - **The rule:**
   - `LITERAL_RESOURCE_IDS`, `resourceIdOf` and `isMeaningBasedBible` are in `src/suggester/LookupSuggester.ts`. The resource id is the last part of the Bible id, after the last `/` or `_`.
-  - The app and the eval use the same rule. The eval reads `avt` as `avd`; `trainingData/` is unchanged.
+  - The app and the eval use the same rule.
+  - At the user's request, `trainingData/ar_avt_psa_book.json` became `ar_avd_psa_book.json`, with `avd` as its resource id in the file and in `index.json`; the alignments are unchanged.
+    - Psalms is now in the `ar_avd` OT group with Jeremiah, so those two books get each other's counts ("with other books"; Jeremiah: none → 66.3, Psalms: none → 65.5) and Jeremiah becomes that group's holdout test book.
+    - Every other book's scores are unchanged.
+    - Totals rise for that reason, not from any change to suggestions: the baseline's literal "with other books" score goes 40.8 → 43.5, and book holdout 25.7 → 26.8 (literal 28.3 → 29.5).
   - Under this rule the meaning-based books are the 3 English UST and the 5 Tamil `irv` books.
 - **The switch:**
-  - `config.meaningBasedTranslation`, in `ModelInfoDialog`. Locale keys `suggestions.meaning_based_label` and `suggestions.meaning_based_hint` (gateway-edit's `translation.json` needs them too).
+  - `config.meaningBasedTranslation`, shown in `ModelInfoDialog` as the switch "Literal Bible Translation" (on = literal, so the switch shows the opposite of the saved value; changed at the user's request). Locale keys `suggestions.literal_translation_label` and `suggestions.literal_translation_hint` (gateway-edit's `translation.json` has them too).
   - It is saved under `bible_settings_<bibleId>`, for both testaments, and only when it differs from the Bible id's default. So the default can change later without old saved values getting in the way.
   - When on, suggestions use `MEANING_BASED_LOOKUP_OPTIONS`:
     - `minAttachProb: 0`: no leftover words attached; these were right 42–47% of the time on UST;
