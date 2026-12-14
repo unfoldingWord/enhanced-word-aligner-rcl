@@ -10,6 +10,10 @@
  *
  * Environment: EVAL_GROUPS, EVAL_MAX_TEST, EVAL_MIN_TEST_VERSES, EVAL_OPTIONS, EVAL_OUT as in evalSuggesters;
  * EVAL_EXAMPLES (examples kept per kind); EVAL_FORMS=1 runs the word-form check (slower).
+ * As in evalSuggesters, so the diagnosis is of what the app suggests: EVAL_COOC (1, or co-occurrence options as
+ * JSON) adds co-occurrence suggestions from the book's text (sequential mode); EVAL_MEANING_PRESET=1 gives
+ * meaning-based Bibles their settings; EVAL_OWN_WEIGHT (default OWN_BOOK_WEIGHT) counts the book's own verses
+ * that many times (sequential mode). Sequential totals are also split into literal and meaning-based Bibles.
  *
  * Every answer link (source word, target word) that lookup did not suggest is put in the first kind it fits:
  *   unseenSource   - no key of the source word (Strong's, bare Strong's, lemma, surface) is in the history
@@ -58,10 +62,12 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { LookupSuggester, normalizeTarget, sourceKeys, stem } from '../../src/suggester/LookupSuggester';
+import { CooccurrenceIndex } from '../../src/suggester/cooccurrence';
+import { LookupSuggester, MEANING_BASED_LOOKUP_OPTIONS, normalizeTarget, sourceKeys, stem } from '../../src/suggester/LookupSuggester';
+import { OWN_BOOK_WEIGHT } from '../../src/suggester/lookupStore';
 import { TAlignedVerse, TScoredAlignment } from '../../src/suggester/types';
 import {
-    alignedVerses, isUsableTestVerse, listGroups, listProjects, loadProject, otherProjectsVerses, splitProject,
+    alignedVerses, isMeaningBased, isUsableTestVerse, listGroups, listProjects, loadProject, otherProjectsVerses, splitProject,
     stageLabel, TUNING_PROJECTS, usableTestVerseCount, versesInOrder,
 } from '../evalUtils';
 
@@ -71,12 +77,18 @@ const mode = env.EVAL_MODE || 'bookHoldout';
 const maxTest = parseInt(env.EVAL_MAX_TEST || '150', 10);
 const minTestVerses = parseInt(env.EVAL_MIN_TEST_VERSES || '100', 10);
 const lookupOptions = env.EVAL_OPTIONS ? JSON.parse(env.EVAL_OPTIONS) : {};
+const coocOptions = env.EVAL_COOC ? (env.EVAL_COOC === '1' ? {} : JSON.parse(env.EVAL_COOC)) : null;
+const meaningPreset = env.EVAL_MEANING_PRESET === '1';
+const ownWeight = env.EVAL_OWN_WEIGHT ? parseInt(env.EVAL_OWN_WEIGHT, 10) : OWN_BOOK_WEIGHT;
+/** the lookup options for a project, with the meaning-based settings when EVAL_MEANING_PRESET=1 */
+const optionsFor = (project: string) =>
+    (meaningPreset && isMeaningBased(project) ? { ...MEANING_BASED_LOOKUP_OPTIONS, ...lookupOptions } : lookupOptions);
 /** examples kept per kind of missed link, per group (EVAL_EXAMPLES, default 0) */
 const maxExamples = parseInt(env.EVAL_EXAMPLES || '0', 10);
 
 const MISS_KINDS = ['unseenSource', 'neverAligned', 'pairUnknown', 'belowCutoff', 'lostOther'] as const;
 const WRONG_KINDS = ['sourceUnaligned', 'extraWord', 'nearby', 'far'] as const;
-const CONF_KINDS = ['confident', 'weak', 'gapFilled'] as const;
+const CONF_KINDS = ['confident', 'weak', 'gapFilled', 'cooc'] as const;
 /**
  * wrong links to the wrong occurrence of a right target word (wrongOccurrence), split by whether the
  * neighbor anchor (the mean target index the nearest suggested source neighbors got) is nearer the
@@ -131,6 +143,7 @@ function groupKeys(tokens: TAlignedVerse['source']): string[] {
 
 /** the gap-filled suggestions have exactly gapConfidence; treat them as their own kind */
 function confKind(a: TScoredAlignment, gapConfidence: number): typeof CONF_KINDS[number] {
+    if (a.kind === 'cooc' || a.kind === 'coocKnown') return 'cooc';
     if (Math.abs(a.confidence - gapConfidence) < 1e-9) return 'gapFilled';
     return a.confidence >= 0.2 ? 'confident' : 'weak';
 }
@@ -145,10 +158,10 @@ function sourceTally(token: TAlignedVerse['source'][number]) {
 }
 
 function diagnoseVerse(engine: LookupSuggester, loose: LookupSuggester, known: KnownTargets,
-    verse: TAlignedVerse, t: TTally, examples: { [kind: string]: string[] } = {}) {
+    verse: TAlignedVerse, t: TTally, examples: { [kind: string]: string[] } = {}, cooc: CooccurrenceIndex | null = null) {
     const { source, target, alignments } = verse;
     const norm = target.map(w => normalizeTarget(w.text));
-    const predicted = engine.suggest(source, target);
+    const predicted = suggestAll(engine, verse, cooc);
     const candidateLinks = new Set<string>();
     for (const c of engine.getCandidates(source, target)) for (const i of c.source) for (const j of c.target) candidateLinks.add(`${i}-${j}`);
     const looseLinks = new Set<string>();
@@ -604,18 +617,29 @@ class KnownTargets {
     }
 }
 
-/** a lookup engine, the same engine with no confidence cutoff, and the known target words, fed together */
-function makeHistory(verses: TAlignedVerse[]) {
-    const engine = new LookupSuggester(lookupOptions);
-    const loose = new LookupSuggester({ ...lookupOptions, minConfidence: 0 });
+/** the app's suggestions for a verse: lookup, then co-occurrence when an index is given */
+function suggestAll(engine: LookupSuggester, verse: TAlignedVerse, cooc: CooccurrenceIndex | null): TScoredAlignment[] {
+    const suggestions = engine.suggest(verse.source, verse.target);
+    return cooc ? cooc.extend(verse.source, verse.target, suggestions, [], tok => !engine.hasHistory(tok)) : suggestions;
+}
+
+/**
+ * a lookup engine, the same engine with no confidence cutoff, and the known target words, fed together.
+ * add(verse, times) counts a verse that many times in the engines (the book's own verses weigh more).
+ */
+function makeHistory(verses: TAlignedVerse[], options: object = lookupOptions) {
+    const engine = new LookupSuggester(options);
+    const loose = new LookupSuggester({ ...options, minConfidence: 0 });
     const known = new KnownTargets();
-    const add = (v: TAlignedVerse) => {
+    const add = (v: TAlignedVerse, times = 1) => {
         if (!v.alignments.length) return;
-        engine.addVerse(v);
-        loose.addVerse(v);
+        for (let k = 0; k < times; k++) {
+            engine.addVerse(v);
+            loose.addVerse(v);
+        }
         known.add(v);
     };
-    verses.forEach(add);
+    verses.forEach(v => add(v));
     return { engine, loose, known, add };
 }
 
@@ -635,14 +659,21 @@ run('diagnose lookup suggester', () => {
         if (mode === 'sequential') {
             const scenarios = env.EVAL_SCENARIOS ? env.EVAL_SCENARIOS.split(',').map(x => x.trim()) : ['alone', 'withOthers'];
             const projects = env.EVAL_PROJECTS ? env.EVAL_PROJECTS.split(/\s+/).filter(Boolean) : listProjects();
-            Object.assign(results, { scenarios, projects: {} });
+            Object.assign(results, { scenarios, projects: {}, coocOptions, meaningPreset, ownWeight });
             for (const project of projects) {
                 const others = otherProjectsVerses(project);
                 const tuning = TUNING_PROJECTS.includes(project);
-                const entry: any = results.projects[project] = { tuning };
+                const style = isMeaningBased(project) ? 'meaning' : 'literal';
+                const entry: any = results.projects[project] = { tuning, style };
+                // the whole book's text, aligned or not, as the host app has it
+                let cooc: CooccurrenceIndex | null = null;
+                if (coocOptions) {
+                    cooc = new CooccurrenceIndex(coocOptions);
+                    for (const v of versesInOrder(project)) cooc.addVerse(v.verse.source, v.verse.target);
+                }
                 for (const scenario of scenarios) {
                     if (scenario === 'withOthers' && !others.length) continue;
-                    const h = makeHistory(scenario === 'withOthers' ? others.map(v => v.verse) : []);
+                    const h = makeHistory(scenario === 'withOthers' ? others.map(v => v.verse) : [], optionsFor(project));
                     const t = newTally();
                     const stages: { [stage: string]: TTally } = {};
                     const examples: { [kind: string]: string[] } = {};
@@ -653,14 +684,14 @@ run('diagnose lookup suggester', () => {
                     for (const v of versesInOrder(project)) {
                         if (isUsableTestVerse(v.verse)) {
                             const vt = newTally();
-                            diagnoseVerse(h.engine, h.loose, h.known, v.verse, vt, examples);
-                            groupCheck(h.engine, v.verse, h.engine.suggest(v.verse.source, v.verse.target), g, groupExamples);
+                            diagnoseVerse(h.engine, h.loose, h.known, v.verse, vt, examples, cooc);
+                            groupCheck(h.engine, v.verse, suggestAll(h.engine, v.verse, cooc), g, groupExamples);
                             if (env.EVAL_FORMS) formCheck(h.engine, v.verse, f);
                             addTally(t, vt);
                             addTally(stages[stageLabel(alignedBefore)] = stages[stageLabel(alignedBefore)] || newTally(), vt);
                         }
                         if (v.verse.alignments.length) {
-                            h.add(v.verse);
+                            h.add(v.verse, ownWeight);
                             alignedBefore++;
                         }
                     }
@@ -675,7 +706,8 @@ run('diagnose lookup suggester', () => {
                         const allForms = formTotals[key] = formTotals[key] || {};
                         for (const [k, n] of Object.entries(f)) allForms[k] = (allForms[k] || 0) + n;
                     }
-                    const keys = [scenario, ...(tuning ? [] : [`${scenario} (not tuning)`]),
+                    const keys = [scenario, ...(tuning ? [] : [`${scenario} (not tuning)`]), `${scenario} (${style})`,
+                        ...(style === 'literal' && !tuning ? [`${scenario} (literal, not tuning)`] : []),
                         ...(scenario === 'alone' && others.length ? ['alone (books with other books)'] : [])];
                     for (const key of keys) {
                         addTotal(key, t);

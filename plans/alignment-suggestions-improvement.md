@@ -418,6 +418,53 @@ Option B (IBM Model 1) was set aside because its table can't be added and subtra
   - **If taken up again:** score each verse in one pass (the patch's `posteriors` loops source × target × source), train on number ids and typed arrays instead of text keys, and possibly train after the book opens.
 - Results: `eval/results/sequential-ibm1.json`, `sequential-manual0.5-ibm1.json`. `eval/__tests__/measureLimits.test.ts` now takes co-occurrence options (`EVAL_COOC`) and includes the time to train a model in `coocBuildMs`.
 
+## Miss diagnostic at the current code (2026-12-14)
+
+`eval/__tests__/diagnoseLookup.test.ts` now suggests as the app does:
+- co-occurrence (`EVAL_COOC`), the meaning-based settings (`EVAL_MEANING_PRESET`) and own-book weight (`EVAL_OWN_WEIGHT`);
+- its scores equal `sequential-ownWeight2-baseline.json` for every book;
+- totals are split into literal and meaning-based Bibles.
+
+Results: `eval/results/diagnose-lookup-sequential-ownWeight2.json` (verse by verse, `EVAL_COOC=1 EVAL_MEANING_PRESET=1`).
+
+**Literal Bibles (not tuning), with other books, score 44.8:**
+
+| Kind | Share of missed links | Share of answer links |
+|---|---|---|
+| Pair never seen | 50.3% | 22.8% |
+| Lost | 29.5% | 13.4% |
+| Source word never seen | 15.2% | 6.9% |
+| Below the cutoff | 3.2% | 1.4% |
+| Source word never aligned | 1.9% | 0.9% |
+| Wrong links | | 9.9% |
+
+- **Lost, split by cause** (share of missed links):
+  - source taken 13.4% (6% of answer links);
+  - too rare (low probability) 5.6%;
+  - target taken 4.4%;
+  - other overlap 4.2%;
+  - level skipped 1.8%.
+- **Source taken:** a candidate has the link, but the source word got other target words.
+  - In 37% the source word got some of its right target words.
+  - Of those, 34% of the missing target words were left unused.
+- **Pair never seen:** 77% of these target words are known with other source words.
+- **Precision:** confident 91.3%, weak 81.8%, gap-filled 68.4%, co-occurrence 84.1%.
+- **Wrong links:** far 44%, extra word 34%, nearby 19%.
+- **G3588** is still 10% of missed and wrong links.
+- **Grouped answers** are found 20% of the time, against 48% for single words.
+- **By stage:** score 32.3 in a book's first 10 aligned verses, 36.7 for verses 10–49, 49.0 after 250.
+
+**Meaning-based Bibles, with other books, score 10.5:**
+- pair never seen 46.4%, of which only 5.9% have a target word new to the history;
+- lost 40.3%, of which source taken is 14.9% (12% of answer links);
+- below the cutoff 0%;
+- source taken partly right 48%, and 71% of those missing target words were left unused;
+- wrong links far 67%.
+
+**What this means for the ideas:**
+- Cutoffs learned per Bible (Later, idea 1) have little left to gain: below the cutoff is 1.4% of literal answer links and 0% of meaning-based ones.
+- "Source taken" links are the clearest target, especially for meaning-based Bibles. They are measured next.
+
 ## Step 7: Limits, browser check and release
 
 This is item 4 of the rewrite plan's recommended order, and item 1 of its "not done" list.
