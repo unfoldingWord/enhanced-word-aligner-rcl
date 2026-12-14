@@ -493,6 +493,14 @@ Results: `eval/results/diagnose-lookup-sequential-ownWeight2.json` (verse by ver
 - **Ceiling:** even with perfect filtering, the 0.7–1 bucket holds at most about 0.5% of answer links. Not worth loading a second group's counts (memory, Step 7 limits).
 - **Not measured:** other uses of the literal counts, such as raising existing candidates or adding a position score. Neither seems likely to change the conclusion, given the small ceiling above.
 
+**Early-book learning measured (2026-12-14): little to gain; nothing to build.** No new code; from `diagnose-lookup-sequential-ownWeight2.json` (stage totals for literal books) and the per-book stages in `sequential-ownWeight2-baseline.json`.
+- **The 32 → 49 rise across stages is mostly a mix of books.** Only long books reach 250+ verses (Psalms, Luke, Jeremiah and others), and they score higher throughout. Within the 25 literal books that reach 250+ verses, with other books: 33.6 (first 10 verses), 39.5, 41.1, 38.8, 49.0. Shorter books stay around 29–32 at every stage.
+- **The real early gap is the first 10 verses, about 6 points with other books.** It comes from the book's own words not seen yet: source words never seen are 15.9% of answer links there, against 9–11% later. "Pair never seen" and lost links are no higher early.
+- **Small share of the score:** the first 10 verses hold 2.1% of literal answer links, and the first 50 hold 10%. Lifting verses 0–49 to the 50–99 level would add about 0.25 points in total.
+- **A book alone** starts lower (20.2, then 29.4) because half of the first verses' answer links (48.7%) are source words never seen, and no count table can know them. Only co-occurrence can help there, and it already indexes the whole book.
+- **Co-occurrence settings** (`minScore` 0.1 or 0.3, `minDice` 0.2 with `minScore` 0.1) change the first stages by 0.3 at most, in both directions, for literal and meaning-based Bibles.
+- **So:** early verses are weaker mainly because the book's own vocabulary isn't known yet. In-session counting (Step 0) and own-book weighting already make each aligned verse count at once.
+
 ## Step 7: Limits, browser check and release
 
 This is item 4 of the rewrite plan's recommended order, and item 1 of its "not done" list.
