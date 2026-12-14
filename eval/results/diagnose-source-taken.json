@@ -1,0 +1,2758 @@
+{
+  "started": "2026-12-14T23:00:40.103Z",
+  "lookupOptions": {},
+  "ownWeight": 2,
+  "totals": {
+    "withOthers (literal)": {
+      "goldLinks": 448087,
+      "buckets": {
+        "all": {
+          "words": 23894,
+          "lostLinks": 28190,
+          "gain": 27149,
+          "positive": 16960,
+          "positiveGain": 33783,
+          "negative": 3409
+        },
+        "relation:otherGroup": {
+          "words": 5122,
+          "lostLinks": 6094,
+          "gain": 5223,
+          "positive": 3395,
+          "positiveGain": 7344,
+          "negative": 1020
+        },
+        "chosenKind:phrase": {
+          "words": 15842,
+          "lostLinks": 18349,
+          "gain": 19943,
+          "positive": 12068,
+          "positiveGain": 23021,
+          "negative": 1695
+        },
+        "ratio:<0.25": {
+          "words": 6024,
+          "lostLinks": 6669,
+          "gain": 5667,
+          "positive": 4129,
+          "positiveGain": 7319,
+          "negative": 939
+        },
+        "partial:true": {
+          "words": 9279,
+          "lostLinks": 10609,
+          "gain": -332,
+          "positive": 3756,
+          "positiveGain": 5461,
+          "negative": 2896
+        },
+        "relation:otherGroup ratio:<0.25": {
+          "words": 1563,
+          "lostLinks": 1718,
+          "gain": 1013,
+          "positive": 954,
+          "positiveGain": 1894,
+          "negative": 453
+        },
+        "relation:otherGroup partial:true": {
+          "words": 1929,
+          "lostLinks": 2242,
+          "gain": 304,
+          "positive": 815,
+          "positiveGain": 2013,
+          "negative": 769
+        },
+        "altKind:word": {
+          "words": 7597,
+          "lostLinks": 9377,
+          "gain": 4462,
+          "positive": 4153,
+          "positiveGain": 8602,
+          "negative": 1913
+        },
+        "stolen:yes": {
+          "words": 15940,
+          "lostLinks": 19097,
+          "gain": 14447,
+          "positive": 10561,
+          "positiveGain": 20489,
+          "negative": 2949
+        },
+        "relation:sameSource": {
+          "words": 14619,
+          "lostLinks": 17416,
+          "gain": 20764,
+          "positive": 11009,
+          "positiveGain": 23661,
+          "negative": 1550
+        },
+        "ratio:0.5-0.75": {
+          "words": 3213,
+          "lostLinks": 3730,
+          "gain": 3635,
+          "positive": 2344,
+          "positiveGain": 4470,
+          "negative": 432
+        },
+        "partial:false": {
+          "words": 14615,
+          "lostLinks": 17581,
+          "gain": 27481,
+          "positive": 13204,
+          "positiveGain": 28322,
+          "negative": 513
+        },
+        "relation:sameSource ratio:0.5-0.75": {
+          "words": 2188,
+          "lostLinks": 2568,
+          "gain": 2992,
+          "positive": 1661,
+          "positiveGain": 3444,
+          "negative": 235
+        },
+        "relation:sameSource partial:false": {
+          "words": 11226,
+          "lostLinks": 13476,
+          "gain": 22527,
+          "positive": 10522,
+          "positiveGain": 22881,
+          "negative": 217
+        },
+        "altKind:phrase": {
+          "words": 16297,
+          "lostLinks": 18813,
+          "gain": 22687,
+          "positive": 12807,
+          "positiveGain": 25181,
+          "negative": 1496
+        },
+        "stolen:no": {
+          "words": 7954,
+          "lostLinks": 9093,
+          "gain": 12702,
+          "positive": 6399,
+          "positiveGain": 13294,
+          "negative": 460
+        },
+        "ratio:>1": {
+          "words": 4088,
+          "lostLinks": 5412,
+          "gain": 4861,
+          "positive": 2913,
+          "positiveGain": 6138,
+          "negative": 588
+        },
+        "relation:otherGroup ratio:>1": {
+          "words": 1253,
+          "lostLinks": 1717,
+          "gain": 1565,
+          "positive": 865,
+          "positiveGain": 1843,
+          "negative": 128
+        },
+        "relation:otherGroup partial:false": {
+          "words": 3193,
+          "lostLinks": 3852,
+          "gain": 4919,
+          "positive": 2580,
+          "positiveGain": 5331,
+          "negative": 251
+        },
+        "relation:extends": {
+          "words": 4153,
+          "lostLinks": 4680,
+          "gain": 1162,
+          "positive": 2556,
+          "positiveGain": 2778,
+          "negative": 839
+        },
+        "relation:extends ratio:<0.25": {
+          "words": 1369,
+          "lostLinks": 1476,
+          "gain": 781,
+          "positive": 966,
+          "positiveGain": 1012,
+          "negative": 164
+        },
+        "relation:extends partial:true": {
+          "words": 3957,
+          "lostLinks": 4427,
+          "gain": 1127,
+          "positive": 2454,
+          "positiveGain": 2668,
+          "negative": 794
+        },
+        "chosenKind:joined": {
+          "words": 1988,
+          "lostLinks": 2340,
+          "gain": 1857,
+          "positive": 1191,
+          "positiveGain": 3011,
+          "negative": 502
+        },
+        "ratio:none": {
+          "words": 3525,
+          "lostLinks": 4120,
+          "gain": 4098,
+          "positive": 2322,
+          "positiveGain": 5604,
+          "negative": 691
+        },
+        "relation:otherGroup ratio:none": {
+          "words": 1067,
+          "lostLinks": 1222,
+          "gain": 1098,
+          "positive": 670,
+          "positiveGain": 1634,
+          "negative": 223
+        },
+        "relation:extends ratio:>1": {
+          "words": 612,
+          "lostLinks": 764,
+          "gain": -152,
+          "positive": 282,
+          "positiveGain": 325,
+          "negative": 224
+        },
+        "ratio:0.25-0.5": {
+          "words": 3545,
+          "lostLinks": 4013,
+          "gain": 3917,
+          "positive": 2489,
+          "positiveGain": 4734,
+          "negative": 466
+        },
+        "relation:otherGroup ratio:0.25-0.5": {
+          "words": 583,
+          "lostLinks": 668,
+          "gain": 771,
+          "positive": 428,
+          "positiveGain": 951,
+          "negative": 98
+        },
+        "ratio:0.75-1": {
+          "words": 3499,
+          "lostLinks": 4246,
+          "gain": 4971,
+          "positive": 2763,
+          "positiveGain": 5518,
+          "negative": 293
+        },
+        "relation:otherGroup ratio:0.75-1": {
+          "words": 264,
+          "lostLinks": 307,
+          "gain": 361,
+          "positive": 197,
+          "positiveGain": 433,
+          "negative": 39
+        },
+        "relation:sameSource ratio:>1": {
+          "words": 2223,
+          "lostLinks": 2931,
+          "gain": 3448,
+          "positive": 1766,
+          "positiveGain": 3970,
+          "negative": 236
+        },
+        "relation:sameSource ratio:0.25-0.5": {
+          "words": 2200,
+          "lostLinks": 2517,
+          "gain": 2869,
+          "positive": 1600,
+          "positiveGain": 3284,
+          "negative": 245
+        },
+        "relation:sameSource ratio:0.75-1": {
+          "words": 2758,
+          "lostLinks": 3394,
+          "gain": 4388,
+          "positive": 2238,
+          "positiveGain": 4725,
+          "negative": 173
+        },
+        "relation:sameSource ratio:none": {
+          "words": 2158,
+          "lostLinks": 2531,
+          "gain": 3194,
+          "positive": 1535,
+          "positiveGain": 3825,
+          "negative": 339
+        },
+        "chosenKind:gap": {
+          "words": 1647,
+          "lostLinks": 1919,
+          "gain": 2285,
+          "positive": 1187,
+          "positiveGain": 2687,
+          "negative": 217
+        },
+        "relation:sameSource partial:true": {
+          "words": 3393,
+          "lostLinks": 3940,
+          "gain": -1763,
+          "positive": 487,
+          "positiveGain": 780,
+          "negative": 1333
+        },
+        "relation:extends ratio:0.5-0.75": {
+          "words": 633,
+          "lostLinks": 700,
+          "gain": 228,
+          "positive": 402,
+          "positiveGain": 437,
+          "negative": 118
+        },
+        "relation:extends ratio:0.25-0.5": {
+          "words": 762,
+          "lostLinks": 828,
+          "gain": 277,
+          "positive": 461,
+          "positiveGain": 499,
+          "negative": 123
+        },
+        "relation:sameSource ratio:<0.25": {
+          "words": 3092,
+          "lostLinks": 3475,
+          "gain": 3873,
+          "positive": 2209,
+          "positiveGain": 4413,
+          "negative": 322
+        },
+        "chosenKind:word": {
+          "words": 4238,
+          "lostLinks": 5349,
+          "gain": 2883,
+          "positive": 2388,
+          "positiveGain": 4822,
+          "negative": 968
+        },
+        "relation:otherGroup ratio:0.5-0.75": {
+          "words": 392,
+          "lostLinks": 462,
+          "gain": 415,
+          "positive": 281,
+          "positiveGain": 589,
+          "negative": 79
+        },
+        "chosenKind:coocKnown": {
+          "words": 179,
+          "lostLinks": 233,
+          "gain": 181,
+          "positive": 126,
+          "positiveGain": 242,
+          "negative": 27
+        },
+        "relation:extends partial:false": {
+          "words": 196,
+          "lostLinks": 253,
+          "gain": 35,
+          "positive": 102,
+          "positiveGain": 110,
+          "negative": 45
+        },
+        "relation:extends ratio:0.75-1": {
+          "words": 477,
+          "lostLinks": 545,
+          "gain": 222,
+          "positive": 328,
+          "positiveGain": 360,
+          "negative": 81
+        },
+        "relation:extends ratio:none": {
+          "words": 300,
+          "lostLinks": 367,
+          "gain": -194,
+          "positive": 117,
+          "positiveGain": 145,
+          "negative": 129
+        }
+      },
+      "decisions": {
+        "runnerUp:otherGroup": {
+          "words": 18296,
+          "lostLinks": 0,
+          "gain": -21602,
+          "positive": 4596,
+          "positiveGain": 7267,
+          "negative": 12542
+        },
+        "runnerUp:otherGroup otherGroup": {
+          "words": 7802,
+          "lostLinks": 0,
+          "gain": -11775,
+          "positive": 1397,
+          "positiveGain": 1929,
+          "negative": 6278
+        },
+        "runnerUp:otherGroup otherGroup ratio:<0.25": {
+          "words": 860,
+          "lostLinks": 0,
+          "gain": -1795,
+          "positive": 71,
+          "positiveGain": 91,
+          "negative": 780
+        },
+        "runnerUp:otherGroup ratio:<0.25": {
+          "words": 3817,
+          "lostLinks": 0,
+          "gain": -6092,
+          "positive": 721,
+          "positiveGain": 1134,
+          "negative": 2955
+        },
+        "runnerUp:otherGroup otherGroup stolen:no": {
+          "words": 5276,
+          "lostLinks": 0,
+          "gain": -4061,
+          "positive": 1072,
+          "positiveGain": 1372,
+          "negative": 4150
+        },
+        "runnerUp:sameSource": {
+          "words": 87137,
+          "lostLinks": 0,
+          "gain": -165009,
+          "positive": 10412,
+          "positiveGain": 16634,
+          "negative": 72512
+        },
+        "runnerUp:sameSource otherOccurrence": {
+          "words": 24272,
+          "lostLinks": 0,
+          "gain": -61589,
+          "positive": 1925,
+          "positiveGain": 4012,
+          "negative": 21072
+        },
+        "runnerUp:sameSource otherOccurrence ratio:0.5-0.75": {
+          "words": 5335,
+          "lostLinks": 0,
+          "gain": -14239,
+          "positive": 310,
+          "positiveGain": 626,
+          "negative": 4703
+        },
+        "runnerUp:sameSource ratio:0.5-0.75": {
+          "words": 16300,
+          "lostLinks": 0,
+          "gain": -31337,
+          "positive": 1846,
+          "positiveGain": 2972,
+          "negative": 13451
+        },
+        "runnerUp:sameSource otherOccurrence stolen:yes": {
+          "words": 22432,
+          "lostLinks": 0,
+          "gain": -59691,
+          "positive": 1609,
+          "positiveGain": 3338,
+          "negative": 19859
+        },
+        "runnerUp:sameSource shorter": {
+          "words": 27799,
+          "lostLinks": 0,
+          "gain": -23779,
+          "positive": 3819,
+          "positiveGain": 4275,
+          "negative": 23134
+        },
+        "runnerUp:sameSource shorter ratio:>1": {
+          "words": 9607,
+          "lostLinks": 0,
+          "gain": -5367,
+          "positive": 2205,
+          "positiveGain": 2422,
+          "negative": 7172
+        },
+        "runnerUp:sameSource ratio:>1": {
+          "words": 20225,
+          "lostLinks": 0,
+          "gain": -27552,
+          "positive": 3846,
+          "positiveGain": 5752,
+          "negative": 15400
+        },
+        "runnerUp:sameSource shorter stolen:no": {
+          "words": 27799,
+          "lostLinks": 0,
+          "gain": -23779,
+          "positive": 3819,
+          "positiveGain": 4275,
+          "negative": 23134
+        },
+        "runnerUp:otherGroup largerGroup": {
+          "words": 10494,
+          "lostLinks": 0,
+          "gain": -9827,
+          "positive": 3199,
+          "positiveGain": 5338,
+          "negative": 6264
+        },
+        "runnerUp:otherGroup largerGroup ratio:0.75-1": {
+          "words": 1108,
+          "lostLinks": 0,
+          "gain": -723,
+          "positive": 436,
+          "positiveGain": 680,
+          "negative": 591
+        },
+        "runnerUp:otherGroup ratio:0.75-1": {
+          "words": 2948,
+          "lostLinks": 0,
+          "gain": -3271,
+          "positive": 873,
+          "positiveGain": 1379,
+          "negative": 1930
+        },
+        "runnerUp:otherGroup largerGroup stolen:yes": {
+          "words": 7620,
+          "lostLinks": 0,
+          "gain": -10099,
+          "positive": 1803,
+          "positiveGain": 3507,
+          "negative": 4870
+        },
+        "runnerUp:sameSource otherOccurrence ratio:0.75-1": {
+          "words": 6625,
+          "lostLinks": 0,
+          "gain": -13942,
+          "positive": 986,
+          "positiveGain": 2048,
+          "negative": 5055
+        },
+        "runnerUp:sameSource ratio:0.75-1": {
+          "words": 15900,
+          "lostLinks": 0,
+          "gain": -25770,
+          "positive": 2766,
+          "positiveGain": 4872,
+          "negative": 11908
+        },
+        "runnerUp:sameSource otherOccurrence ratio:>1": {
+          "words": 1268,
+          "lostLinks": 0,
+          "gain": -693,
+          "positive": 460,
+          "positiveGain": 991,
+          "negative": 624
+        },
+        "runnerUp:sameSource otherOccurrence ratio:0.25-0.5": {
+          "words": 6129,
+          "lostLinks": 0,
+          "gain": -18192,
+          "positive": 125,
+          "positiveGain": 253,
+          "negative": 5865
+        },
+        "runnerUp:sameSource ratio:0.25-0.5": {
+          "words": 18203,
+          "lostLinks": 0,
+          "gain": -40719,
+          "positive": 1221,
+          "positiveGain": 1912,
+          "negative": 16330
+        },
+        "runnerUp:sameSource otherWords": {
+          "words": 26601,
+          "lostLinks": 0,
+          "gain": -64605,
+          "positive": 3234,
+          "positiveGain": 6735,
+          "negative": 21845
+        },
+        "runnerUp:sameSource otherWords ratio:<0.25": {
+          "words": 5769,
+          "lostLinks": 0,
+          "gain": -16863,
+          "positive": 302,
+          "positiveGain": 606,
+          "negative": 5334
+        },
+        "runnerUp:sameSource ratio:<0.25": {
+          "words": 16509,
+          "lostLinks": 0,
+          "gain": -39631,
+          "positive": 733,
+          "positiveGain": 1126,
+          "negative": 15423
+        },
+        "runnerUp:sameSource otherWords stolen:no": {
+          "words": 3961,
+          "lostLinks": 0,
+          "gain": -1752,
+          "positive": 1281,
+          "positiveGain": 2723,
+          "negative": 2112
+        },
+        "runnerUp:sameSource otherWords ratio:0.5-0.75": {
+          "words": 4258,
+          "lostLinks": 0,
+          "gain": -9683,
+          "positive": 644,
+          "positiveGain": 1317,
+          "negative": 3305
+        },
+        "runnerUp:otherGroup otherGroup ratio:>1": {
+          "words": 2732,
+          "lostLinks": 0,
+          "gain": -4031,
+          "positive": 493,
+          "positiveGain": 651,
+          "negative": 2208
+        },
+        "runnerUp:otherGroup ratio:>1": {
+          "words": 5063,
+          "lostLinks": 0,
+          "gain": -5530,
+          "positive": 1233,
+          "positiveGain": 2228,
+          "negative": 3277
+        },
+        "runnerUp:otherGroup otherGroup stolen:yes": {
+          "words": 2526,
+          "lostLinks": 0,
+          "gain": -7714,
+          "positive": 325,
+          "positiveGain": 557,
+          "negative": 2128
+        },
+        "runnerUp:sameSource otherWords stolen:yes": {
+          "words": 22640,
+          "lostLinks": 0,
+          "gain": -62853,
+          "positive": 1953,
+          "positiveGain": 4012,
+          "negative": 19733
+        },
+        "runnerUp:sameSource otherWords ratio:0.25-0.5": {
+          "words": 4648,
+          "lostLinks": 0,
+          "gain": -12022,
+          "positive": 494,
+          "positiveGain": 990,
+          "negative": 3929
+        },
+        "runnerUp:sameSource otherWords ratio:0.75-1": {
+          "words": 3949,
+          "lostLinks": 0,
+          "gain": -7162,
+          "positive": 836,
+          "positiveGain": 1752,
+          "negative": 2722
+        },
+        "runnerUp:sameSource otherWords ratio:>1": {
+          "words": 7977,
+          "lostLinks": 0,
+          "gain": -18875,
+          "positive": 958,
+          "positiveGain": 2070,
+          "negative": 6555
+        },
+        "runnerUp:otherGroup otherGroup ratio:0.25-0.5": {
+          "words": 1237,
+          "lostLinks": 0,
+          "gain": -1881,
+          "positive": 171,
+          "positiveGain": 196,
+          "negative": 1051
+        },
+        "runnerUp:otherGroup ratio:0.25-0.5": {
+          "words": 3684,
+          "lostLinks": 0,
+          "gain": -4179,
+          "positive": 945,
+          "positiveGain": 1342,
+          "negative": 2575
+        },
+        "runnerUp:sameSource shorter ratio:0.5-0.75": {
+          "words": 5208,
+          "lostLinks": 0,
+          "gain": -5115,
+          "positive": 544,
+          "positiveGain": 631,
+          "negative": 4400
+        },
+        "runnerUp:sameSource shorter ratio:0.25-0.5": {
+          "words": 4670,
+          "lostLinks": 0,
+          "gain": -5176,
+          "positive": 268,
+          "positiveGain": 306,
+          "negative": 4303
+        },
+        "runnerUp:otherGroup largerGroup ratio:0.25-0.5": {
+          "words": 2447,
+          "lostLinks": 0,
+          "gain": -2298,
+          "positive": 774,
+          "positiveGain": 1146,
+          "negative": 1524
+        },
+        "runnerUp:otherGroup largerGroup ratio:>1": {
+          "words": 2331,
+          "lostLinks": 0,
+          "gain": -1499,
+          "positive": 740,
+          "positiveGain": 1577,
+          "negative": 1069
+        },
+        "runnerUp:sameSource extends": {
+          "words": 8281,
+          "lostLinks": 0,
+          "gain": -14576,
+          "positive": 1414,
+          "positiveGain": 1567,
+          "negative": 6319
+        },
+        "runnerUp:sameSource extends ratio:>1": {
+          "words": 1323,
+          "lostLinks": 0,
+          "gain": -2447,
+          "positive": 221,
+          "positiveGain": 266,
+          "negative": 1005
+        },
+        "runnerUp:sameSource extends stolen:yes": {
+          "words": 7839,
+          "lostLinks": 0,
+          "gain": -14729,
+          "positive": 1128,
+          "positiveGain": 1251,
+          "negative": 6165
+        },
+        "runnerUp:otherGroup largerGroup stolen:no": {
+          "words": 2874,
+          "lostLinks": 0,
+          "gain": 272,
+          "positive": 1396,
+          "positiveGain": 1831,
+          "negative": 1394
+        },
+        "runnerUp:sameSource otherOccurrence stolen:no": {
+          "words": 1840,
+          "lostLinks": 0,
+          "gain": -1898,
+          "positive": 316,
+          "positiveGain": 674,
+          "negative": 1213
+        },
+        "runnerUp:sameSource otherOccurrence ratio:<0.25": {
+          "words": 4915,
+          "lostLinks": 0,
+          "gain": -14523,
+          "positive": 44,
+          "positiveGain": 94,
+          "negative": 4825
+        },
+        "runnerUp:otherGroup largerGroup ratio:<0.25": {
+          "words": 2957,
+          "lostLinks": 0,
+          "gain": -4297,
+          "positive": 650,
+          "positiveGain": 1043,
+          "negative": 2175
+        },
+        "runnerUp:otherGroup otherGroup ratio:0.75-1": {
+          "words": 1840,
+          "lostLinks": 0,
+          "gain": -2548,
+          "positive": 437,
+          "positiveGain": 699,
+          "negative": 1339
+        },
+        "runnerUp:sameSource shorter ratio:<0.25": {
+          "words": 4053,
+          "lostLinks": 0,
+          "gain": -4865,
+          "positive": 154,
+          "positiveGain": 175,
+          "negative": 3824
+        },
+        "runnerUp:sameSource extends ratio:<0.25": {
+          "words": 1759,
+          "lostLinks": 0,
+          "gain": -3350,
+          "positive": 231,
+          "positiveGain": 247,
+          "negative": 1431
+        },
+        "runnerUp:sameSource extends ratio:0.75-1": {
+          "words": 1018,
+          "lostLinks": 0,
+          "gain": -1304,
+          "positive": 290,
+          "positiveGain": 318,
+          "negative": 663
+        },
+        "runnerUp:sameSource extends ratio:0.25-0.5": {
+          "words": 2714,
+          "lostLinks": 0,
+          "gain": -5228,
+          "positive": 333,
+          "positiveGain": 361,
+          "negative": 2197
+        },
+        "runnerUp:sameSource extends ratio:0.5-0.75": {
+          "words": 1467,
+          "lostLinks": 0,
+          "gain": -2247,
+          "positive": 339,
+          "positiveGain": 375,
+          "negative": 1023
+        },
+        "runnerUp:otherGroup largerGroup ratio:0.5-0.75": {
+          "words": 1651,
+          "lostLinks": 0,
+          "gain": -1010,
+          "positive": 599,
+          "positiveGain": 892,
+          "negative": 905
+        },
+        "runnerUp:otherGroup ratio:0.5-0.75": {
+          "words": 2784,
+          "lostLinks": 0,
+          "gain": -2530,
+          "positive": 824,
+          "positiveGain": 1184,
+          "negative": 1805
+        },
+        "runnerUp:otherGroup otherGroup ratio:0.5-0.75": {
+          "words": 1133,
+          "lostLinks": 0,
+          "gain": -1520,
+          "positive": 225,
+          "positiveGain": 292,
+          "negative": 900
+        },
+        "runnerUp:sameSource shorter ratio:0.75-1": {
+          "words": 4261,
+          "lostLinks": 0,
+          "gain": -3256,
+          "positive": 648,
+          "positiveGain": 741,
+          "negative": 3435
+        },
+        "runnerUp:sameSource extends stolen:no": {
+          "words": 442,
+          "lostLinks": 0,
+          "gain": 153,
+          "positive": 286,
+          "positiveGain": 316,
+          "negative": 154
+        },
+        "runnerUp:sameSource overlaps": {
+          "words": 184,
+          "lostLinks": 0,
+          "gain": -460,
+          "positive": 20,
+          "positiveGain": 45,
+          "negative": 142
+        },
+        "runnerUp:sameSource overlaps ratio:0.75-1": {
+          "words": 47,
+          "lostLinks": 0,
+          "gain": -106,
+          "positive": 6,
+          "positiveGain": 13,
+          "negative": 33
+        },
+        "runnerUp:sameSource overlaps stolen:yes": {
+          "words": 162,
+          "lostLinks": 0,
+          "gain": -469,
+          "positive": 11,
+          "positiveGain": 25,
+          "negative": 136
+        },
+        "runnerUp:sameSource overlaps ratio:0.25-0.5": {
+          "words": 42,
+          "lostLinks": 0,
+          "gain": -101,
+          "positive": 1,
+          "positiveGain": 2,
+          "negative": 36
+        },
+        "runnerUp:sameSource overlaps ratio:<0.25": {
+          "words": 13,
+          "lostLinks": 0,
+          "gain": -30,
+          "positive": 2,
+          "positiveGain": 4,
+          "negative": 9
+        },
+        "runnerUp:sameSource overlaps ratio:>1": {
+          "words": 50,
+          "lostLinks": 0,
+          "gain": -170,
+          "positive": 2,
+          "positiveGain": 3,
+          "negative": 44
+        },
+        "runnerUp:sameSource overlaps stolen:no": {
+          "words": 22,
+          "lostLinks": 0,
+          "gain": 9,
+          "positive": 9,
+          "positiveGain": 20,
+          "negative": 6
+        },
+        "runnerUp:sameSource overlaps ratio:0.5-0.75": {
+          "words": 32,
+          "lostLinks": 0,
+          "gain": -53,
+          "positive": 9,
+          "positiveGain": 23,
+          "negative": 20
+        }
+      },
+      "partial": {
+        "partialLost:unused": 3630,
+        "partialLost:unused dist:1": 1005,
+        "partialLost:otherSuggestion": 6979,
+        "partialLost:otherSuggestion dist:2-3": 1774,
+        "partialLost:otherSuggestion dist:1": 4518,
+        "partialLost:unused dist:2-3": 1761,
+        "partialLost:otherSuggestion dist:4+": 687,
+        "partialLost:unused dist:4+": 864,
+        "partialLost:otherSuggestion inside": 50,
+        "partialLost:unused inside": 7
+      },
+      "examples": {
+        "otherGroup": [],
+        "sameSource": [],
+        "extends": []
+      }
+    },
+    "withOthers (literal, tuning)": {
+      "goldLinks": 23888,
+      "buckets": {
+        "all": {
+          "words": 1778,
+          "lostLinks": 2358,
+          "gain": 1746,
+          "positive": 1146,
+          "positiveGain": 2377,
+          "negative": 306
+        },
+        "relation:extends": {
+          "words": 302,
+          "lostLinks": 359,
+          "gain": 107,
+          "positive": 190,
+          "positiveGain": 205,
+          "negative": 50
+        },
+        "chosenKind:joined": {
+          "words": 104,
+          "lostLinks": 146,
+          "gain": 47,
+          "positive": 54,
+          "positiveGain": 137,
+          "negative": 36
+        },
+        "ratio:none": {
+          "words": 182,
+          "lostLinks": 246,
+          "gain": 145,
+          "positive": 108,
+          "positiveGain": 268,
+          "negative": 48
+        },
+        "partial:true": {
+          "words": 895,
+          "lostLinks": 1102,
+          "gain": 80,
+          "positive": 362,
+          "positiveGain": 650,
+          "negative": 270
+        },
+        "relation:extends ratio:none": {
+          "words": 17,
+          "lostLinks": 20,
+          "gain": -19,
+          "positive": 6,
+          "positiveGain": 6,
+          "negative": 6
+        },
+        "relation:extends partial:true": {
+          "words": 292,
+          "lostLinks": 342,
+          "gain": 106,
+          "positive": 186,
+          "positiveGain": 200,
+          "negative": 47
+        },
+        "altKind:word": {
+          "words": 694,
+          "lostLinks": 909,
+          "gain": 521,
+          "positive": 405,
+          "positiveGain": 865,
+          "negative": 152
+        },
+        "stolen:yes": {
+          "words": 1291,
+          "lostLinks": 1767,
+          "gain": 1070,
+          "positive": 791,
+          "positiveGain": 1648,
+          "negative": 270
+        },
+        "relation:otherGroup": {
+          "words": 554,
+          "lostLinks": 799,
+          "gain": 568,
+          "positive": 345,
+          "positiveGain": 867,
+          "negative": 131
+        },
+        "relation:otherGroup ratio:none": {
+          "words": 40,
+          "lostLinks": 64,
+          "gain": 36,
+          "positive": 23,
+          "positiveGain": 66,
+          "negative": 14
+        },
+        "relation:otherGroup partial:true": {
+          "words": 307,
+          "lostLinks": 392,
+          "gain": 111,
+          "positive": 134,
+          "positiveGain": 380,
+          "negative": 114
+        },
+        "altKind:phrase": {
+          "words": 1084,
+          "lostLinks": 1449,
+          "gain": 1225,
+          "positive": 741,
+          "positiveGain": 1512,
+          "negative": 154
+        },
+        "chosenKind:phrase": {
+          "words": 1264,
+          "lostLinks": 1681,
+          "gain": 1370,
+          "positive": 859,
+          "positiveGain": 1727,
+          "negative": 176
+        },
+        "ratio:>1": {
+          "words": 336,
+          "lostLinks": 527,
+          "gain": 390,
+          "positive": 221,
+          "positiveGain": 485,
+          "negative": 49
+        },
+        "partial:false": {
+          "words": 883,
+          "lostLinks": 1256,
+          "gain": 1666,
+          "positive": 784,
+          "positiveGain": 1727,
+          "negative": 36
+        },
+        "relation:otherGroup ratio:>1": {
+          "words": 195,
+          "lostLinks": 317,
+          "gain": 241,
+          "positive": 132,
+          "positiveGain": 291,
+          "negative": 23
+        },
+        "relation:otherGroup partial:false": {
+          "words": 247,
+          "lostLinks": 407,
+          "gain": 457,
+          "positive": 211,
+          "positiveGain": 487,
+          "negative": 17
+        },
+        "relation:sameSource": {
+          "words": 922,
+          "lostLinks": 1200,
+          "gain": 1071,
+          "positive": 611,
+          "positiveGain": 1305,
+          "negative": 125
+        },
+        "chosenKind:word": {
+          "words": 307,
+          "lostLinks": 389,
+          "gain": 191,
+          "positive": 161,
+          "positiveGain": 338,
+          "negative": 80
+        },
+        "ratio:0.75-1": {
+          "words": 266,
+          "lostLinks": 360,
+          "gain": 378,
+          "positive": 197,
+          "positiveGain": 415,
+          "negative": 20
+        },
+        "relation:sameSource ratio:0.75-1": {
+          "words": 172,
+          "lostLinks": 232,
+          "gain": 284,
+          "positive": 134,
+          "positiveGain": 296,
+          "negative": 10
+        },
+        "relation:sameSource partial:true": {
+          "words": 296,
+          "lostLinks": 368,
+          "gain": -137,
+          "positive": 42,
+          "positiveGain": 70,
+          "negative": 109
+        },
+        "relation:sameSource ratio:none": {
+          "words": 125,
+          "lostLinks": 162,
+          "gain": 128,
+          "positive": 79,
+          "positiveGain": 196,
+          "negative": 28
+        },
+        "relation:sameSource partial:false": {
+          "words": 626,
+          "lostLinks": 832,
+          "gain": 1208,
+          "positive": 569,
+          "positiveGain": 1235,
+          "negative": 16
+        },
+        "ratio:0.25-0.5": {
+          "words": 265,
+          "lostLinks": 337,
+          "gain": 250,
+          "positive": 167,
+          "positiveGain": 333,
+          "negative": 46
+        },
+        "relation:sameSource ratio:0.25-0.5": {
+          "words": 132,
+          "lostLinks": 167,
+          "gain": 116,
+          "positive": 79,
+          "positiveGain": 152,
+          "negative": 19
+        },
+        "ratio:<0.25": {
+          "words": 509,
+          "lostLinks": 600,
+          "gain": 385,
+          "positive": 307,
+          "positiveGain": 584,
+          "negative": 101
+        },
+        "relation:sameSource ratio:<0.25": {
+          "words": 260,
+          "lostLinks": 299,
+          "gain": 239,
+          "positive": 158,
+          "positiveGain": 306,
+          "negative": 39
+        },
+        "relation:otherGroup ratio:0.25-0.5": {
+          "words": 74,
+          "lostLinks": 102,
+          "gain": 93,
+          "positive": 47,
+          "positiveGain": 135,
+          "negative": 22
+        },
+        "relation:sameSource ratio:>1": {
+          "words": 109,
+          "lostLinks": 174,
+          "gain": 152,
+          "positive": 74,
+          "positiveGain": 178,
+          "negative": 12
+        },
+        "ratio:0.5-0.75": {
+          "words": 220,
+          "lostLinks": 288,
+          "gain": 198,
+          "positive": 146,
+          "positiveGain": 292,
+          "negative": 42
+        },
+        "relation:sameSource ratio:0.5-0.75": {
+          "words": 124,
+          "lostLinks": 166,
+          "gain": 152,
+          "positive": 87,
+          "positiveGain": 177,
+          "negative": 17
+        },
+        "stolen:no": {
+          "words": 487,
+          "lostLinks": 591,
+          "gain": 676,
+          "positive": 355,
+          "positiveGain": 729,
+          "negative": 36
+        },
+        "relation:extends ratio:<0.25": {
+          "words": 105,
+          "lostLinks": 123,
+          "gain": 54,
+          "positive": 70,
+          "positiveGain": 73,
+          "negative": 12
+        },
+        "chosenKind:gap": {
+          "words": 75,
+          "lostLinks": 97,
+          "gain": 97,
+          "positive": 52,
+          "positiveGain": 127,
+          "negative": 12
+        },
+        "relation:otherGroup ratio:0.75-1": {
+          "words": 47,
+          "lostLinks": 67,
+          "gain": 70,
+          "positive": 32,
+          "positiveGain": 82,
+          "negative": 4
+        },
+        "relation:extends ratio:>1": {
+          "words": 32,
+          "lostLinks": 36,
+          "gain": -3,
+          "positive": 15,
+          "positiveGain": 16,
+          "negative": 14
+        },
+        "relation:otherGroup ratio:0.5-0.75": {
+          "words": 54,
+          "lostLinks": 71,
+          "gain": 36,
+          "positive": 32,
+          "positiveGain": 88,
+          "negative": 18
+        },
+        "relation:extends ratio:0.5-0.75": {
+          "words": 42,
+          "lostLinks": 51,
+          "gain": 10,
+          "positive": 27,
+          "positiveGain": 27,
+          "negative": 7
+        },
+        "relation:otherGroup ratio:<0.25": {
+          "words": 144,
+          "lostLinks": 178,
+          "gain": 92,
+          "positive": 79,
+          "positiveGain": 205,
+          "negative": 50
+        },
+        "relation:extends ratio:0.25-0.5": {
+          "words": 59,
+          "lostLinks": 68,
+          "gain": 41,
+          "positive": 41,
+          "positiveGain": 46,
+          "negative": 5
+        },
+        "chosenKind:coocKnown": {
+          "words": 28,
+          "lostLinks": 45,
+          "gain": 41,
+          "positive": 20,
+          "positiveGain": 48,
+          "negative": 2
+        },
+        "relation:extends ratio:0.75-1": {
+          "words": 47,
+          "lostLinks": 61,
+          "gain": 24,
+          "positive": 31,
+          "positiveGain": 37,
+          "negative": 6
+        },
+        "relation:extends partial:false": {
+          "words": 10,
+          "lostLinks": 17,
+          "gain": 1,
+          "positive": 4,
+          "positiveGain": 5,
+          "negative": 3
+        }
+      },
+      "decisions": {
+        "runnerUp:sameSource": {
+          "words": 4926,
+          "lostLinks": 0,
+          "gain": -9121,
+          "positive": 597,
+          "positiveGain": 946,
+          "negative": 3948
+        },
+        "runnerUp:sameSource otherOccurrence": {
+          "words": 1351,
+          "lostLinks": 0,
+          "gain": -3420,
+          "positive": 108,
+          "positiveGain": 237,
+          "negative": 1131
+        },
+        "runnerUp:sameSource otherOccurrence ratio:0.25-0.5": {
+          "words": 279,
+          "lostLinks": 0,
+          "gain": -891,
+          "positive": 5,
+          "positiveGain": 10,
+          "negative": 260
+        },
+        "runnerUp:sameSource ratio:0.25-0.5": {
+          "words": 925,
+          "lostLinks": 0,
+          "gain": -2047,
+          "positive": 81,
+          "positiveGain": 107,
+          "negative": 790
+        },
+        "runnerUp:sameSource otherOccurrence stolen:yes": {
+          "words": 1211,
+          "lostLinks": 0,
+          "gain": -3260,
+          "positive": 86,
+          "positiveGain": 193,
+          "negative": 1034
+        },
+        "runnerUp:sameSource shorter": {
+          "words": 1611,
+          "lostLinks": 0,
+          "gain": -1604,
+          "positive": 192,
+          "positiveGain": 212,
+          "negative": 1369
+        },
+        "runnerUp:sameSource shorter ratio:0.5-0.75": {
+          "words": 279,
+          "lostLinks": 0,
+          "gain": -287,
+          "positive": 27,
+          "positiveGain": 29,
+          "negative": 238
+        },
+        "runnerUp:sameSource ratio:0.5-0.75": {
+          "words": 881,
+          "lostLinks": 0,
+          "gain": -1800,
+          "positive": 92,
+          "positiveGain": 135,
+          "negative": 723
+        },
+        "runnerUp:sameSource shorter stolen:no": {
+          "words": 1611,
+          "lostLinks": 0,
+          "gain": -1604,
+          "positive": 192,
+          "positiveGain": 212,
+          "negative": 1369
+        },
+        "runnerUp:sameSource otherWords": {
+          "words": 1401,
+          "lostLinks": 0,
+          "gain": -3274,
+          "positive": 171,
+          "positiveGain": 355,
+          "negative": 1061
+        },
+        "runnerUp:sameSource otherWords ratio:<0.25": {
+          "words": 281,
+          "lostLinks": 0,
+          "gain": -801,
+          "positive": 23,
+          "positiveGain": 43,
+          "negative": 241
+        },
+        "runnerUp:sameSource ratio:<0.25": {
+          "words": 904,
+          "lostLinks": 0,
+          "gain": -1976,
+          "positive": 60,
+          "positiveGain": 87,
+          "negative": 807
+        },
+        "runnerUp:sameSource otherWords stolen:yes": {
+          "words": 1163,
+          "lostLinks": 0,
+          "gain": -3143,
+          "positive": 106,
+          "positiveGain": 213,
+          "negative": 932
+        },
+        "runnerUp:sameSource shorter ratio:0.75-1": {
+          "words": 176,
+          "lostLinks": 0,
+          "gain": -142,
+          "positive": 21,
+          "positiveGain": 27,
+          "negative": 145
+        },
+        "runnerUp:sameSource ratio:0.75-1": {
+          "words": 1048,
+          "lostLinks": 0,
+          "gain": -1777,
+          "positive": 168,
+          "positiveGain": 323,
+          "negative": 763
+        },
+        "runnerUp:sameSource otherWords ratio:0.75-1": {
+          "words": 276,
+          "lostLinks": 0,
+          "gain": -501,
+          "positive": 50,
+          "positiveGain": 117,
+          "negative": 187
+        },
+        "runnerUp:sameSource otherWords ratio:>1": {
+          "words": 408,
+          "lostLinks": 0,
+          "gain": -877,
+          "positive": 46,
+          "positiveGain": 95,
+          "negative": 294
+        },
+        "runnerUp:sameSource ratio:>1": {
+          "words": 1168,
+          "lostLinks": 0,
+          "gain": -1521,
+          "positive": 196,
+          "positiveGain": 294,
+          "negative": 865
+        },
+        "runnerUp:sameSource shorter ratio:>1": {
+          "words": 588,
+          "lostLinks": 0,
+          "gain": -364,
+          "positive": 119,
+          "positiveGain": 131,
+          "negative": 451
+        },
+        "runnerUp:sameSource otherOccurrence ratio:0.5-0.75": {
+          "words": 303,
+          "lostLinks": 0,
+          "gain": -894,
+          "positive": 10,
+          "positiveGain": 21,
+          "negative": 275
+        },
+        "runnerUp:sameSource otherOccurrence ratio:<0.25": {
+          "words": 144,
+          "lostLinks": 0,
+          "gain": -427,
+          "positive": 0,
+          "positiveGain": 0,
+          "negative": 143
+        },
+        "runnerUp:sameSource extends": {
+          "words": 553,
+          "lostLinks": 0,
+          "gain": -812,
+          "positive": 123,
+          "positiveGain": 132,
+          "negative": 380
+        },
+        "runnerUp:sameSource extends ratio:0.25-0.5": {
+          "words": 184,
+          "lostLinks": 0,
+          "gain": -269,
+          "positive": 39,
+          "positiveGain": 42,
+          "negative": 123
+        },
+        "runnerUp:sameSource extends stolen:yes": {
+          "words": 526,
+          "lostLinks": 0,
+          "gain": -808,
+          "positive": 112,
+          "positiveGain": 121,
+          "negative": 366
+        },
+        "runnerUp:sameSource shorter ratio:0.25-0.5": {
+          "words": 241,
+          "lostLinks": 0,
+          "gain": -300,
+          "positive": 16,
+          "positiveGain": 16,
+          "negative": 224
+        },
+        "runnerUp:otherGroup": {
+          "words": 1176,
+          "lostLinks": 0,
+          "gain": -1022,
+          "positive": 408,
+          "positiveGain": 903,
+          "negative": 623
+        },
+        "runnerUp:otherGroup otherGroup": {
+          "words": 271,
+          "lostLinks": 0,
+          "gain": -520,
+          "positive": 66,
+          "positiveGain": 146,
+          "negative": 200
+        },
+        "runnerUp:otherGroup otherGroup ratio:0.75-1": {
+          "words": 75,
+          "lostLinks": 0,
+          "gain": -56,
+          "positive": 25,
+          "positiveGain": 55,
+          "negative": 46
+        },
+        "runnerUp:otherGroup ratio:0.75-1": {
+          "words": 167,
+          "lostLinks": 0,
+          "gain": -62,
+          "positive": 68,
+          "positiveGain": 174,
+          "negative": 83
+        },
+        "runnerUp:otherGroup otherGroup stolen:yes": {
+          "words": 106,
+          "lostLinks": 0,
+          "gain": -286,
+          "positive": 28,
+          "positiveGain": 84,
+          "negative": 74
+        },
+        "runnerUp:otherGroup largerGroup": {
+          "words": 905,
+          "lostLinks": 0,
+          "gain": -502,
+          "positive": 342,
+          "positiveGain": 757,
+          "negative": 423
+        },
+        "runnerUp:otherGroup largerGroup ratio:<0.25": {
+          "words": 196,
+          "lostLinks": 0,
+          "gain": -279,
+          "positive": 49,
+          "positiveGain": 99,
+          "negative": 126
+        },
+        "runnerUp:otherGroup ratio:<0.25": {
+          "words": 227,
+          "lostLinks": 0,
+          "gain": -377,
+          "positive": 55,
+          "positiveGain": 123,
+          "negative": 151
+        },
+        "runnerUp:otherGroup largerGroup stolen:yes": {
+          "words": 823,
+          "lostLinks": 0,
+          "gain": -541,
+          "positive": 292,
+          "positiveGain": 686,
+          "negative": 396
+        },
+        "runnerUp:sameSource otherWords ratio:0.25-0.5": {
+          "words": 217,
+          "lostLinks": 0,
+          "gain": -580,
+          "positive": 20,
+          "positiveGain": 38,
+          "negative": 180
+        },
+        "runnerUp:sameSource shorter ratio:<0.25": {
+          "words": 327,
+          "lostLinks": 0,
+          "gain": -511,
+          "positive": 9,
+          "positiveGain": 9,
+          "negative": 311
+        },
+        "runnerUp:otherGroup otherGroup ratio:0.5-0.75": {
+          "words": 43,
+          "lostLinks": 0,
+          "gain": -114,
+          "positive": 7,
+          "positiveGain": 16,
+          "negative": 36
+        },
+        "runnerUp:otherGroup ratio:0.5-0.75": {
+          "words": 159,
+          "lostLinks": 0,
+          "gain": -203,
+          "positive": 50,
+          "positiveGain": 104,
+          "negative": 97
+        },
+        "runnerUp:sameSource otherOccurrence ratio:0.75-1": {
+          "words": 521,
+          "lostLinks": 0,
+          "gain": -1073,
+          "positive": 70,
+          "positiveGain": 146,
+          "negative": 391
+        },
+        "runnerUp:otherGroup largerGroup ratio:0.75-1": {
+          "words": 92,
+          "lostLinks": 0,
+          "gain": -6,
+          "positive": 43,
+          "positiveGain": 119,
+          "negative": 37
+        },
+        "runnerUp:otherGroup otherGroup ratio:>1": {
+          "words": 75,
+          "lostLinks": 0,
+          "gain": -137,
+          "positive": 20,
+          "positiveGain": 33,
+          "negative": 55
+        },
+        "runnerUp:otherGroup ratio:>1": {
+          "words": 362,
+          "lostLinks": 0,
+          "gain": -109,
+          "positive": 145,
+          "positiveGain": 310,
+          "negative": 141
+        },
+        "runnerUp:otherGroup otherGroup stolen:no": {
+          "words": 165,
+          "lostLinks": 0,
+          "gain": -234,
+          "positive": 38,
+          "positiveGain": 62,
+          "negative": 126
+        },
+        "runnerUp:sameSource otherWords ratio:0.5-0.75": {
+          "words": 219,
+          "lostLinks": 0,
+          "gain": -515,
+          "positive": 32,
+          "positiveGain": 62,
+          "negative": 159
+        },
+        "runnerUp:otherGroup largerGroup ratio:0.25-0.5": {
+          "words": 214,
+          "lostLinks": 0,
+          "gain": -156,
+          "positive": 82,
+          "positiveGain": 174,
+          "negative": 113
+        },
+        "runnerUp:otherGroup ratio:0.25-0.5": {
+          "words": 261,
+          "lostLinks": 0,
+          "gain": -271,
+          "positive": 90,
+          "positiveGain": 192,
+          "negative": 151
+        },
+        "runnerUp:otherGroup largerGroup stolen:no": {
+          "words": 82,
+          "lostLinks": 0,
+          "gain": 39,
+          "positive": 50,
+          "positiveGain": 71,
+          "negative": 27
+        },
+        "runnerUp:sameSource otherOccurrence stolen:no": {
+          "words": 140,
+          "lostLinks": 0,
+          "gain": -160,
+          "positive": 22,
+          "positiveGain": 44,
+          "negative": 97
+        },
+        "runnerUp:sameSource extends ratio:>1": {
+          "words": 66,
+          "lostLinks": 0,
+          "gain": -139,
+          "positive": 8,
+          "positiveGain": 8,
+          "negative": 56
+        },
+        "runnerUp:otherGroup otherGroup ratio:0.25-0.5": {
+          "words": 47,
+          "lostLinks": 0,
+          "gain": -115,
+          "positive": 8,
+          "positiveGain": 18,
+          "negative": 38
+        },
+        "runnerUp:sameSource otherWords stolen:no": {
+          "words": 238,
+          "lostLinks": 0,
+          "gain": -131,
+          "positive": 65,
+          "positiveGain": 142,
+          "negative": 129
+        },
+        "runnerUp:sameSource extends ratio:<0.25": {
+          "words": 150,
+          "lostLinks": 0,
+          "gain": -246,
+          "positive": 26,
+          "positiveGain": 26,
+          "negative": 112
+        },
+        "runnerUp:sameSource otherOccurrence ratio:>1": {
+          "words": 104,
+          "lostLinks": 0,
+          "gain": -135,
+          "positive": 23,
+          "positiveGain": 60,
+          "negative": 62
+        },
+        "runnerUp:sameSource extends stolen:no": {
+          "words": 27,
+          "lostLinks": 0,
+          "gain": -4,
+          "positive": 11,
+          "positiveGain": 11,
+          "negative": 14
+        },
+        "runnerUp:otherGroup largerGroup ratio:>1": {
+          "words": 287,
+          "lostLinks": 0,
+          "gain": 28,
+          "positive": 125,
+          "positiveGain": 277,
+          "negative": 86
+        },
+        "runnerUp:sameSource extends ratio:0.5-0.75": {
+          "words": 79,
+          "lostLinks": 0,
+          "gain": -99,
+          "positive": 23,
+          "positiveGain": 23,
+          "negative": 50
+        },
+        "runnerUp:otherGroup largerGroup ratio:0.5-0.75": {
+          "words": 116,
+          "lostLinks": 0,
+          "gain": -89,
+          "positive": 43,
+          "positiveGain": 88,
+          "negative": 61
+        },
+        "runnerUp:otherGroup otherGroup ratio:<0.25": {
+          "words": 31,
+          "lostLinks": 0,
+          "gain": -98,
+          "positive": 6,
+          "positiveGain": 24,
+          "negative": 25
+        },
+        "runnerUp:sameSource extends ratio:0.75-1": {
+          "words": 74,
+          "lostLinks": 0,
+          "gain": -59,
+          "positive": 27,
+          "positiveGain": 33,
+          "negative": 39
+        },
+        "runnerUp:sameSource overlaps": {
+          "words": 10,
+          "lostLinks": 0,
+          "gain": -11,
+          "positive": 3,
+          "positiveGain": 10,
+          "negative": 7
+        },
+        "runnerUp:sameSource overlaps ratio:0.5-0.75": {
+          "words": 1,
+          "lostLinks": 0,
+          "gain": -5,
+          "positive": 0,
+          "positiveGain": 0,
+          "negative": 1
+        },
+        "runnerUp:sameSource overlaps stolen:yes": {
+          "words": 10,
+          "lostLinks": 0,
+          "gain": -11,
+          "positive": 3,
+          "positiveGain": 10,
+          "negative": 7
+        },
+        "runnerUp:sameSource overlaps ratio:<0.25": {
+          "words": 2,
+          "lostLinks": 0,
+          "gain": 9,
+          "positive": 2,
+          "positiveGain": 9,
+          "negative": 0
+        },
+        "runnerUp:sameSource overlaps ratio:0.75-1": {
+          "words": 1,
+          "lostLinks": 0,
+          "gain": -2,
+          "positive": 0,
+          "positiveGain": 0,
+          "negative": 1
+        },
+        "runnerUp:sameSource overlaps ratio:>1": {
+          "words": 2,
+          "lostLinks": 0,
+          "gain": -6,
+          "positive": 0,
+          "positiveGain": 0,
+          "negative": 2
+        },
+        "runnerUp:sameSource overlaps ratio:0.25-0.5": {
+          "words": 4,
+          "lostLinks": 0,
+          "gain": -7,
+          "positive": 1,
+          "positiveGain": 1,
+          "negative": 3
+        }
+      },
+      "partial": {
+        "partialLost:otherSuggestion": 753,
+        "partialLost:otherSuggestion dist:1": 527,
+        "partialLost:unused": 349,
+        "partialLost:unused dist:4+": 68,
+        "partialLost:unused dist:2-3": 164,
+        "partialLost:otherSuggestion dist:2-3": 173,
+        "partialLost:unused dist:1": 117,
+        "partialLost:otherSuggestion inside": 19,
+        "partialLost:otherSuggestion dist:4+": 53
+      },
+      "examples": {
+        "extends": [],
+        "otherGroup": [],
+        "sameSource": []
+      }
+    },
+    "withOthers (meaning)": {
+      "goldLinks": 373396,
+      "buckets": {
+        "all": {
+          "words": 26794,
+          "lostLinks": 45705,
+          "gain": 28905,
+          "positive": 18139,
+          "positiveGain": 40301,
+          "negative": 4574
+        },
+        "relation:sameSource": {
+          "words": 17431,
+          "lostLinks": 29314,
+          "gain": 22202,
+          "positive": 11888,
+          "positiveGain": 27510,
+          "negative": 2400
+        },
+        "chosenKind:phrase": {
+          "words": 17530,
+          "lostLinks": 28835,
+          "gain": 21019,
+          "positive": 12729,
+          "positiveGain": 26251,
+          "negative": 2181
+        },
+        "ratio:0.5-0.75": {
+          "words": 4461,
+          "lostLinks": 7635,
+          "gain": 5503,
+          "positive": 3181,
+          "positiveGain": 6986,
+          "negative": 671
+        },
+        "partial:false": {
+          "words": 14606,
+          "lostLinks": 23655,
+          "gain": 30695,
+          "positive": 13280,
+          "positiveGain": 32443,
+          "negative": 704
+        },
+        "relation:sameSource ratio:0.5-0.75": {
+          "words": 3196,
+          "lostLinks": 5402,
+          "gain": 4256,
+          "positive": 2217,
+          "positiveGain": 5316,
+          "negative": 489
+        },
+        "relation:sameSource partial:false": {
+          "words": 11850,
+          "lostLinks": 18724,
+          "gain": 25529,
+          "positive": 11153,
+          "positiveGain": 26307,
+          "negative": 341
+        },
+        "altKind:phrase": {
+          "words": 12599,
+          "lostLinks": 19929,
+          "gain": 18291,
+          "positive": 9848,
+          "positiveGain": 20788,
+          "negative": 1106
+        },
+        "stolen:no": {
+          "words": 14912,
+          "lostLinks": 23899,
+          "gain": 20403,
+          "positive": 10977,
+          "positiveGain": 23427,
+          "negative": 1497
+        },
+        "relation:extends": {
+          "words": 4703,
+          "lostLinks": 7748,
+          "gain": 3362,
+          "positive": 3595,
+          "positiveGain": 4816,
+          "negative": 575
+        },
+        "ratio:0.75-1": {
+          "words": 5070,
+          "lostLinks": 9321,
+          "gain": 7133,
+          "positive": 3836,
+          "positiveGain": 8156,
+          "negative": 486
+        },
+        "partial:true": {
+          "words": 12188,
+          "lostLinks": 22050,
+          "gain": -1790,
+          "positive": 4859,
+          "positiveGain": 7858,
+          "negative": 3870
+        },
+        "relation:extends ratio:0.75-1": {
+          "words": 1015,
+          "lostLinks": 1672,
+          "gain": 936,
+          "positive": 832,
+          "positiveGain": 1098,
+          "negative": 83
+        },
+        "relation:extends partial:true": {
+          "words": 4441,
+          "lostLinks": 7341,
+          "gain": 3368,
+          "positive": 3486,
+          "positiveGain": 4678,
+          "negative": 517
+        },
+        "altKind:word": {
+          "words": 14195,
+          "lostLinks": 25776,
+          "gain": 10614,
+          "positive": 8291,
+          "positiveGain": 19513,
+          "negative": 3468
+        },
+        "stolen:yes": {
+          "words": 11882,
+          "lostLinks": 21806,
+          "gain": 8502,
+          "positive": 7162,
+          "positiveGain": 16874,
+          "negative": 3077
+        },
+        "chosenKind:word": {
+          "words": 6223,
+          "lostLinks": 11589,
+          "gain": 5060,
+          "positive": 3616,
+          "positiveGain": 9431,
+          "negative": 1647
+        },
+        "ratio:<0.25": {
+          "words": 6346,
+          "lostLinks": 9113,
+          "gain": 5301,
+          "positive": 4105,
+          "positiveGain": 8550,
+          "negative": 1174
+        },
+        "relation:sameSource ratio:<0.25": {
+          "words": 3714,
+          "lostLinks": 5169,
+          "gain": 4219,
+          "positive": 2414,
+          "positiveGain": 5219,
+          "negative": 444
+        },
+        "relation:otherGroup": {
+          "words": 4660,
+          "lostLinks": 8643,
+          "gain": 3341,
+          "positive": 2656,
+          "positiveGain": 7975,
+          "negative": 1599
+        },
+        "relation:otherGroup ratio:0.75-1": {
+          "words": 247,
+          "lostLinks": 562,
+          "gain": 391,
+          "positive": 158,
+          "positiveGain": 545,
+          "negative": 64
+        },
+        "relation:otherGroup partial:false": {
+          "words": 2494,
+          "lostLinks": 4524,
+          "gain": 5172,
+          "positive": 2018,
+          "positiveGain": 5998,
+          "negative": 305
+        },
+        "relation:sameSource partial:true": {
+          "words": 5581,
+          "lostLinks": 10590,
+          "gain": -3327,
+          "positive": 735,
+          "positiveGain": 1203,
+          "negative": 2059
+        },
+        "relation:sameSource ratio:0.75-1": {
+          "words": 3808,
+          "lostLinks": 7087,
+          "gain": 5806,
+          "positive": 2846,
+          "positiveGain": 6513,
+          "negative": 339
+        },
+        "ratio:0.25-0.5": {
+          "words": 4681,
+          "lostLinks": 7538,
+          "gain": 4878,
+          "positive": 3146,
+          "positiveGain": 6870,
+          "negative": 816
+        },
+        "relation:sameSource ratio:0.25-0.5": {
+          "words": 3240,
+          "lostLinks": 5142,
+          "gain": 3651,
+          "positive": 2106,
+          "positiveGain": 4915,
+          "negative": 553
+        },
+        "relation:extends partial:false": {
+          "words": 262,
+          "lostLinks": 407,
+          "gain": -6,
+          "positive": 109,
+          "positiveGain": 138,
+          "negative": 58
+        },
+        "chosenKind:joined": {
+          "words": 744,
+          "lostLinks": 1352,
+          "gain": 413,
+          "positive": 353,
+          "positiveGain": 1203,
+          "negative": 296
+        },
+        "ratio:none": {
+          "words": 2123,
+          "lostLinks": 3615,
+          "gain": 1780,
+          "positive": 1172,
+          "positiveGain": 3267,
+          "negative": 614
+        },
+        "relation:otherGroup ratio:none": {
+          "words": 895,
+          "lostLinks": 1573,
+          "gain": 315,
+          "positive": 425,
+          "positiveGain": 1310,
+          "negative": 373
+        },
+        "chosenKind:gap": {
+          "words": 1191,
+          "lostLinks": 1896,
+          "gain": 1092,
+          "positive": 698,
+          "positiveGain": 1796,
+          "negative": 305
+        },
+        "relation:otherGroup partial:true": {
+          "words": 2166,
+          "lostLinks": 4119,
+          "gain": -1831,
+          "positive": 638,
+          "positiveGain": 1977,
+          "negative": 1294
+        },
+        "relation:extends ratio:<0.25": {
+          "words": 920,
+          "lostLinks": 1328,
+          "gain": 866,
+          "positive": 789,
+          "positiveGain": 1001,
+          "negative": 47
+        },
+        "relation:otherGroup ratio:<0.25": {
+          "words": 1712,
+          "lostLinks": 2616,
+          "gain": 216,
+          "positive": 902,
+          "positiveGain": 2330,
+          "negative": 683
+        },
+        "ratio:>1": {
+          "words": 4113,
+          "lostLinks": 8483,
+          "gain": 4310,
+          "positive": 2699,
+          "positiveGain": 6472,
+          "negative": 813
+        },
+        "relation:extends ratio:>1": {
+          "words": 865,
+          "lostLinks": 1668,
+          "gain": 8,
+          "positive": 468,
+          "positiveGain": 743,
+          "negative": 258
+        },
+        "relation:sameSource ratio:>1": {
+          "words": 2290,
+          "lostLinks": 4545,
+          "gain": 2872,
+          "positive": 1589,
+          "positiveGain": 3671,
+          "negative": 341
+        },
+        "relation:extends ratio:0.25-0.5": {
+          "words": 936,
+          "lostLinks": 1442,
+          "gain": 724,
+          "positive": 733,
+          "positiveGain": 938,
+          "negative": 93
+        },
+        "relation:otherGroup ratio:>1": {
+          "words": 958,
+          "lostLinks": 2270,
+          "gain": 1430,
+          "positive": 642,
+          "positiveGain": 2058,
+          "negative": 214
+        },
+        "relation:extends ratio:0.5-0.75": {
+          "words": 922,
+          "lostLinks": 1565,
+          "gain": 761,
+          "positive": 742,
+          "positiveGain": 955,
+          "negative": 87
+        },
+        "relation:otherGroup ratio:0.25-0.5": {
+          "words": 505,
+          "lostLinks": 954,
+          "gain": 503,
+          "positive": 307,
+          "positiveGain": 1017,
+          "negative": 170
+        },
+        "relation:sameSource ratio:none": {
+          "words": 1183,
+          "lostLinks": 1969,
+          "gain": 1398,
+          "positive": 716,
+          "positiveGain": 1876,
+          "negative": 234
+        },
+        "relation:extends ratio:none": {
+          "words": 45,
+          "lostLinks": 73,
+          "gain": 67,
+          "positive": 31,
+          "positiveGain": 81,
+          "negative": 7
+        },
+        "chosenKind:coocKnown": {
+          "words": 1106,
+          "lostLinks": 2033,
+          "gain": 1321,
+          "positive": 743,
+          "positiveGain": 1620,
+          "negative": 145
+        },
+        "relation:otherGroup ratio:0.5-0.75": {
+          "words": 343,
+          "lostLinks": 668,
+          "gain": 486,
+          "positive": 222,
+          "positiveGain": 715,
+          "negative": 95
+        }
+      },
+      "decisions": {
+        "runnerUp:sameSource": {
+          "words": 38725,
+          "lostLinks": 0,
+          "gain": -55094,
+          "positive": 7843,
+          "positiveGain": 14893,
+          "negative": 24515
+        },
+        "runnerUp:sameSource shorter": {
+          "words": 6180,
+          "lostLinks": 0,
+          "gain": -5319,
+          "positive": 1462,
+          "positiveGain": 2017,
+          "negative": 4369
+        },
+        "runnerUp:sameSource shorter ratio:0.25-0.5": {
+          "words": 1342,
+          "lostLinks": 0,
+          "gain": -1614,
+          "positive": 221,
+          "positiveGain": 319,
+          "negative": 1070
+        },
+        "runnerUp:sameSource ratio:0.25-0.5": {
+          "words": 6629,
+          "lostLinks": 0,
+          "gain": -11529,
+          "positive": 1084,
+          "positiveGain": 1840,
+          "negative": 4903
+        },
+        "runnerUp:sameSource shorter stolen:no": {
+          "words": 6180,
+          "lostLinks": 0,
+          "gain": -5319,
+          "positive": 1462,
+          "positiveGain": 2017,
+          "negative": 4369
+        },
+        "runnerUp:sameSource extends": {
+          "words": 5948,
+          "lostLinks": 0,
+          "gain": -6127,
+          "positive": 2052,
+          "positiveGain": 2870,
+          "negative": 3556
+        },
+        "runnerUp:sameSource extends ratio:0.75-1": {
+          "words": 1439,
+          "lostLinks": 0,
+          "gain": -395,
+          "positive": 689,
+          "positiveGain": 916,
+          "negative": 670
+        },
+        "runnerUp:sameSource ratio:0.75-1": {
+          "words": 12946,
+          "lostLinks": 0,
+          "gain": -11749,
+          "positive": 3261,
+          "positiveGain": 6103,
+          "negative": 6871
+        },
+        "runnerUp:sameSource extends stolen:yes": {
+          "words": 3318,
+          "lostLinks": 0,
+          "gain": -6704,
+          "positive": 597,
+          "positiveGain": 972,
+          "negative": 2474
+        },
+        "runnerUp:sameSource otherWords": {
+          "words": 13681,
+          "lostLinks": 0,
+          "gain": -24613,
+          "positive": 2513,
+          "positiveGain": 6080,
+          "negative": 8806
+        },
+        "runnerUp:sameSource otherWords ratio:0.75-1": {
+          "words": 3580,
+          "lostLinks": 0,
+          "gain": -4531,
+          "positive": 894,
+          "positiveGain": 2170,
+          "negative": 1959
+        },
+        "runnerUp:sameSource otherWords stolen:yes": {
+          "words": 8883,
+          "lostLinks": 0,
+          "gain": -21008,
+          "positive": 1295,
+          "positiveGain": 3247,
+          "negative": 6358
+        },
+        "runnerUp:sameSource otherWords ratio:0.25-0.5": {
+          "words": 1923,
+          "lostLinks": 0,
+          "gain": -3962,
+          "positive": 297,
+          "positiveGain": 680,
+          "negative": 1343
+        },
+        "runnerUp:sameSource extends ratio:>1": {
+          "words": 936,
+          "lostLinks": 0,
+          "gain": -1923,
+          "positive": 174,
+          "positiveGain": 381,
+          "negative": 663
+        },
+        "runnerUp:sameSource ratio:>1": {
+          "words": 6319,
+          "lostLinks": 0,
+          "gain": -10871,
+          "positive": 1182,
+          "positiveGain": 2789,
+          "negative": 3989
+        },
+        "runnerUp:sameSource otherOccurrence": {
+          "words": 12642,
+          "lostLinks": 0,
+          "gain": -18560,
+          "positive": 1756,
+          "positiveGain": 3806,
+          "negative": 7621
+        },
+        "runnerUp:sameSource otherOccurrence ratio:0.5-0.75": {
+          "words": 3090,
+          "lostLinks": 0,
+          "gain": -5349,
+          "positive": 270,
+          "positiveGain": 632,
+          "negative": 2062
+        },
+        "runnerUp:sameSource ratio:0.5-0.75": {
+          "words": 9201,
+          "lostLinks": 0,
+          "gain": -12753,
+          "positive": 1852,
+          "positiveGain": 3375,
+          "negative": 5900
+        },
+        "runnerUp:sameSource otherOccurrence stolen:yes": {
+          "words": 8026,
+          "lostLinks": 0,
+          "gain": -15108,
+          "positive": 1016,
+          "positiveGain": 2180,
+          "negative": 5352
+        },
+        "runnerUp:sameSource shorter ratio:0.5-0.75": {
+          "words": 2088,
+          "lostLinks": 0,
+          "gain": -1633,
+          "positive": 520,
+          "positiveGain": 766,
+          "negative": 1418
+        },
+        "runnerUp:sameSource otherOccurrence ratio:0.75-1": {
+          "words": 5813,
+          "lostLinks": 0,
+          "gain": -5832,
+          "positive": 1024,
+          "positiveGain": 2188,
+          "negative": 2916
+        },
+        "runnerUp:otherGroup": {
+          "words": 6784,
+          "lostLinks": 0,
+          "gain": -11740,
+          "positive": 1833,
+          "positiveGain": 4710,
+          "negative": 4535
+        },
+        "runnerUp:otherGroup largerGroup": {
+          "words": 3729,
+          "lostLinks": 0,
+          "gain": -4961,
+          "positive": 1078,
+          "positiveGain": 3092,
+          "negative": 2353
+        },
+        "runnerUp:otherGroup largerGroup ratio:0.75-1": {
+          "words": 467,
+          "lostLinks": 0,
+          "gain": -361,
+          "positive": 175,
+          "positiveGain": 528,
+          "negative": 261
+        },
+        "runnerUp:otherGroup ratio:0.75-1": {
+          "words": 1053,
+          "lostLinks": 0,
+          "gain": -1451,
+          "positive": 350,
+          "positiveGain": 970,
+          "negative": 618
+        },
+        "runnerUp:otherGroup largerGroup stolen:no": {
+          "words": 669,
+          "lostLinks": 0,
+          "gain": 150,
+          "positive": 309,
+          "positiveGain": 721,
+          "negative": 346
+        },
+        "runnerUp:sameSource shorter ratio:<0.25": {
+          "words": 685,
+          "lostLinks": 0,
+          "gain": -1181,
+          "positive": 74,
+          "positiveGain": 111,
+          "negative": 584
+        },
+        "runnerUp:sameSource ratio:<0.25": {
+          "words": 3630,
+          "lostLinks": 0,
+          "gain": -8192,
+          "positive": 464,
+          "positiveGain": 786,
+          "negative": 2852
+        },
+        "runnerUp:otherGroup largerGroup ratio:<0.25": {
+          "words": 1134,
+          "lostLinks": 0,
+          "gain": -1977,
+          "positive": 232,
+          "positiveGain": 538,
+          "negative": 850
+        },
+        "runnerUp:otherGroup ratio:<0.25": {
+          "words": 1562,
+          "lostLinks": 0,
+          "gain": -3663,
+          "positive": 312,
+          "positiveGain": 760,
+          "negative": 1194
+        },
+        "runnerUp:otherGroup largerGroup stolen:yes": {
+          "words": 3060,
+          "lostLinks": 0,
+          "gain": -5111,
+          "positive": 769,
+          "positiveGain": 2371,
+          "negative": 2007
+        },
+        "runnerUp:sameSource extends ratio:0.5-0.75": {
+          "words": 1333,
+          "lostLinks": 0,
+          "gain": -997,
+          "positive": 510,
+          "positiveGain": 670,
+          "negative": 757
+        },
+        "runnerUp:sameSource otherWords ratio:>1": {
+          "words": 3912,
+          "lostLinks": 0,
+          "gain": -7336,
+          "positive": 661,
+          "positiveGain": 1656,
+          "negative": 2571
+        },
+        "runnerUp:sameSource extends ratio:0.25-0.5": {
+          "words": 1519,
+          "lostLinks": 0,
+          "gain": -1806,
+          "positive": 450,
+          "positiveGain": 598,
+          "negative": 1007
+        },
+        "runnerUp:sameSource extends stolen:no": {
+          "words": 2630,
+          "lostLinks": 0,
+          "gain": 577,
+          "positive": 1455,
+          "positiveGain": 1898,
+          "negative": 1082
+        },
+        "runnerUp:sameSource shorter ratio:0.75-1": {
+          "words": 2053,
+          "lostLinks": 0,
+          "gain": -891,
+          "positive": 642,
+          "positiveGain": 811,
+          "negative": 1292
+        },
+        "runnerUp:sameSource otherWords stolen:no": {
+          "words": 4798,
+          "lostLinks": 0,
+          "gain": -3605,
+          "positive": 1218,
+          "positiveGain": 2833,
+          "negative": 2448
+        },
+        "runnerUp:sameSource otherOccurrence stolen:no": {
+          "words": 4616,
+          "lostLinks": 0,
+          "gain": -3452,
+          "positive": 740,
+          "positiveGain": 1626,
+          "negative": 2269
+        },
+        "runnerUp:sameSource otherWords ratio:0.5-0.75": {
+          "words": 2615,
+          "lostLinks": 0,
+          "gain": -4687,
+          "positive": 528,
+          "positiveGain": 1261,
+          "negative": 1623
+        },
+        "runnerUp:sameSource otherWords ratio:<0.25": {
+          "words": 1651,
+          "lostLinks": 0,
+          "gain": -4097,
+          "positive": 133,
+          "positiveGain": 313,
+          "negative": 1310
+        },
+        "runnerUp:otherGroup largerGroup ratio:>1": {
+          "words": 859,
+          "lostLinks": 0,
+          "gain": -963,
+          "positive": 289,
+          "positiveGain": 944,
+          "negative": 459
+        },
+        "runnerUp:otherGroup ratio:>1": {
+          "words": 1884,
+          "lostLinks": 0,
+          "gain": -2618,
+          "positive": 507,
+          "positiveGain": 1290,
+          "negative": 1228
+        },
+        "runnerUp:sameSource otherOccurrence ratio:0.25-0.5": {
+          "words": 1778,
+          "lostLinks": 0,
+          "gain": -4035,
+          "positive": 105,
+          "positiveGain": 221,
+          "negative": 1446
+        },
+        "runnerUp:sameSource otherOccurrence ratio:<0.25": {
+          "words": 542,
+          "lostLinks": 0,
+          "gain": -1828,
+          "positive": 21,
+          "positiveGain": 43,
+          "negative": 480
+        },
+        "runnerUp:otherGroup otherGroup": {
+          "words": 3055,
+          "lostLinks": 0,
+          "gain": -6779,
+          "positive": 755,
+          "positiveGain": 1618,
+          "negative": 2182
+        },
+        "runnerUp:otherGroup otherGroup ratio:0.25-0.5": {
+          "words": 580,
+          "lostLinks": 0,
+          "gain": -1445,
+          "positive": 136,
+          "positiveGain": 264,
+          "negative": 431
+        },
+        "runnerUp:otherGroup ratio:0.25-0.5": {
+          "words": 1318,
+          "lostLinks": 0,
+          "gain": -2600,
+          "positive": 334,
+          "positiveGain": 851,
+          "negative": 913
+        },
+        "runnerUp:otherGroup otherGroup stolen:no": {
+          "words": 2055,
+          "lostLinks": 0,
+          "gain": -2712,
+          "positive": 566,
+          "positiveGain": 1103,
+          "negative": 1426
+        },
+        "runnerUp:otherGroup otherGroup ratio:>1": {
+          "words": 1025,
+          "lostLinks": 0,
+          "gain": -1655,
+          "positive": 218,
+          "positiveGain": 346,
+          "negative": 769
+        },
+        "runnerUp:otherGroup otherGroup stolen:yes": {
+          "words": 1000,
+          "lostLinks": 0,
+          "gain": -4067,
+          "positive": 189,
+          "positiveGain": 515,
+          "negative": 756
+        },
+        "runnerUp:otherGroup otherGroup ratio:<0.25": {
+          "words": 428,
+          "lostLinks": 0,
+          "gain": -1686,
+          "positive": 80,
+          "positiveGain": 222,
+          "negative": 344
+        },
+        "runnerUp:sameSource otherOccurrence ratio:>1": {
+          "words": 1419,
+          "lostLinks": 0,
+          "gain": -1516,
+          "positive": 336,
+          "positiveGain": 722,
+          "negative": 717
+        },
+        "runnerUp:otherGroup largerGroup ratio:0.5-0.75": {
+          "words": 531,
+          "lostLinks": 0,
+          "gain": -505,
+          "positive": 184,
+          "positiveGain": 495,
+          "negative": 301
+        },
+        "runnerUp:otherGroup ratio:0.5-0.75": {
+          "words": 967,
+          "lostLinks": 0,
+          "gain": -1408,
+          "positive": 330,
+          "positiveGain": 839,
+          "negative": 582
+        },
+        "runnerUp:sameSource overlaps": {
+          "words": 274,
+          "lostLinks": 0,
+          "gain": -475,
+          "positive": 60,
+          "positiveGain": 120,
+          "negative": 163
+        },
+        "runnerUp:sameSource overlaps ratio:0.5-0.75": {
+          "words": 75,
+          "lostLinks": 0,
+          "gain": -87,
+          "positive": 24,
+          "positiveGain": 46,
+          "negative": 40
+        },
+        "runnerUp:sameSource overlaps stolen:no": {
+          "words": 125,
+          "lostLinks": 0,
+          "gain": -29,
+          "positive": 39,
+          "positiveGain": 73,
+          "negative": 47
+        },
+        "runnerUp:sameSource extends ratio:<0.25": {
+          "words": 721,
+          "lostLinks": 0,
+          "gain": -1006,
+          "positive": 229,
+          "positiveGain": 305,
+          "negative": 459
+        },
+        "runnerUp:otherGroup largerGroup ratio:0.25-0.5": {
+          "words": 738,
+          "lostLinks": 0,
+          "gain": -1155,
+          "positive": 198,
+          "positiveGain": 587,
+          "negative": 482
+        },
+        "runnerUp:otherGroup otherGroup ratio:0.5-0.75": {
+          "words": 436,
+          "lostLinks": 0,
+          "gain": -903,
+          "positive": 146,
+          "positiveGain": 344,
+          "negative": 281
+        },
+        "runnerUp:sameSource overlaps ratio:>1": {
+          "words": 40,
+          "lostLinks": 0,
+          "gain": -96,
+          "positive": 6,
+          "positiveGain": 20,
+          "negative": 33
+        },
+        "runnerUp:sameSource overlaps stolen:yes": {
+          "words": 149,
+          "lostLinks": 0,
+          "gain": -446,
+          "positive": 21,
+          "positiveGain": 47,
+          "negative": 116
+        },
+        "runnerUp:otherGroup otherGroup ratio:0.75-1": {
+          "words": 586,
+          "lostLinks": 0,
+          "gain": -1090,
+          "positive": 175,
+          "positiveGain": 442,
+          "negative": 357
+        },
+        "runnerUp:sameSource overlaps ratio:<0.25": {
+          "words": 31,
+          "lostLinks": 0,
+          "gain": -80,
+          "positive": 7,
+          "positiveGain": 14,
+          "negative": 19
+        },
+        "runnerUp:sameSource overlaps ratio:0.75-1": {
+          "words": 61,
+          "lostLinks": 0,
+          "gain": -100,
+          "positive": 12,
+          "positiveGain": 18,
+          "negative": 34
+        },
+        "runnerUp:sameSource overlaps ratio:0.25-0.5": {
+          "words": 67,
+          "lostLinks": 0,
+          "gain": -112,
+          "positive": 11,
+          "positiveGain": 22,
+          "negative": 37
+        },
+        "runnerUp:sameSource shorter ratio:>1": {
+          "words": 12,
+          "lostLinks": 0,
+          "gain": 0,
+          "positive": 5,
+          "positiveGain": 10,
+          "negative": 5
+        }
+      },
+      "partial": {
+        "partialLost:otherSuggestion": 6353,
+        "partialLost:otherSuggestion dist:2-3": 1939,
+        "partialLost:unused": 15697,
+        "partialLost:unused dist:2-3": 5203,
+        "partialLost:otherSuggestion dist:1": 2423,
+        "partialLost:unused dist:1": 5059,
+        "partialLost:otherSuggestion dist:4+": 1991,
+        "partialLost:unused dist:4+": 5435,
+        "partialLost:unused inside": 271,
+        "partialLost:otherSuggestion inside": 71
+      },
+      "examples": {
+        "sameSource": [],
+        "extends": [],
+        "otherGroup": []
+      }
+    }
+  }
+}

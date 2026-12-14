@@ -456,14 +456,16 @@ export class LookupSuggester implements ISuggesterEngine {
 
     /**
      * every candidate suggest() would weigh for a verse, best first, before assignment (for diagnostics)
-     * @returns candidates with the key level they were made from (0 strong .. 3 surface)
+     * @returns candidates with the key level they were made from (0 strong .. 3 surface), and the rank
+     *   they are ordered by
      */
     getCandidates(source: TSourceToken[], target: TTargetToken[], manual: TIndexAlignment[] = [])
-        : (TScoredAlignment & { level: number })[] {
+        : (TScoredAlignment & { level: number, rank: number })[] {
         const usedSource = new Set(manual.flatMap(a => a[0]));
         const usedTarget = new Set(manual.flatMap(a => a[1]));
         return this.collectCandidates(source, target.map(t => normalizeTarget(t.text)), usedSource, usedTarget)
-            .map(c => ({ source: c.source, target: c.target, confidence: c.score, level: parseInt(c.key, 10) }));
+            .map(c => ({ source: c.source, target: c.target, confidence: c.score, kind: c.kind,
+                level: parseInt(c.key, 10), rank: c.rank ?? c.score }));
     }
 
     /** looks up every source word and group, and returns the scored candidates, best first */

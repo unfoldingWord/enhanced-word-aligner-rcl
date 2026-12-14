@@ -465,6 +465,16 @@ Results: `eval/results/diagnose-lookup-sequential-ownWeight2.json` (verse by ver
 - Cutoffs learned per Bible (Later, idea 1) have little left to gain: below the cutoff is 1.4% of literal answer links and 0% of meaning-based ones.
 - "Source taken" links are the clearest target, especially for meaning-based Bibles. They are measured next.
 
+**"Source taken" links looked into (2026-12-14): no rule found; nothing to build.** `eval/__tests__/diagnoseSourceTaken.test.ts`, results in `eval/results/diagnose-source-taken.json` (with other books).
+- **Counting only words that lost a link**, choosing the best candidate that had it instead looks large: about +6% of literal answer links and +8% of meaning-based ones. But that uses the answer to pick the candidate, so it is only an upper bound.
+- **What the lost cases look like:** mostly close calls between two plausible translations of a short word, both in the verse (ἵνα: "أن" 0.120 or "حتى" 0.107; διὰ: "لأجل" 0.034 or "من أجل" 0.033), or the same word occurring twice.
+- **The fair test:** at every decision, compare the chosen suggestion with the next-best candidate that passes the cutoff, whether the choice was right or wrong, and tally which is better.
+  - Same source words, literal: the current choice is better in 72,512 cases and the next-best in 10,412. Always switching would cost 36.8% of answer links.
+  - The current choice wins in every bucket: longer or shorter target spans, the other occurrence of the same word, other words, larger or other source groups, and every rank ratio.
+  - The closest bucket is meaning-based, longer span, rank ratio 0.75–1: 689 better, 670 worse, net −395.
+- **So:** rank and score already pick the better of the two in most cases. Telling the close calls apart would need context the counts don't have.
+- `getCandidates` (used only by diagnostics) now also returns each candidate's kind and rank.
+
 ## Step 7: Limits, browser check and release
 
 This is item 4 of the rewrite plan's recommended order, and item 1 of its "not done" list.
