@@ -475,6 +475,24 @@ Results: `eval/results/diagnose-lookup-sequential-ownWeight2.json` (verse by ver
 - **So:** rank and score already pick the better of the two in most cases. Telling the close calls apart would need context the counts don't have.
 - `getCandidates` (used only by diagnostics) now also returns each candidate's kind and rank.
 
+**The literal Bible as evidence for meaning-based ones, measured (2026-12-14): not worth building.** `eval/__tests__/measureLiteralEvidence.test.ts`, results in `eval/results/measure-literal-evidence.json`. This is idea 3 below.
+- **Setup:** each meaning-based book is walked verse by verse as the app suggests. The evidence is the counts of every literal book in the same language and testament: English ULT, and GLT for Spanish, Persian and Hindi (Hindi NT only). Hindi GST's OT books have no literal partner.
+- **Coverage** (share of answer links):
+
+  | | Missed, unknown to the meaning-based history, known to the literal Bible | Of those, source word left with no suggestion |
+  |---|---|---|
+  | With other books | 4.9% | 2.8% |
+  | Alone | 10.4% | 5.6% |
+
+- **Precision of a simple fallback.** For each source word with no suggestion, take the unused target word the literal counts like best:
+  - Right less than half the time at every literal probability up to 0.7.
+  - At 0.7–1: right 45% of the time with other books, 49% alone.
+  - Over every Bible together, no bucket adds to the score.
+  - Only Hindi (60% right at 0.7–1, +0.13 points) and, when a book is alone, books the literal Bible also has aligned (54%, +0.15) gain anything.
+- **Leaving out the same book** (`otherBooks`) makes it worse: 0.7–1 is right 43% of the time with other books.
+- **Ceiling:** even with perfect filtering, the 0.7–1 bucket holds at most about 0.5% of answer links. Not worth loading a second group's counts (memory, Step 7 limits).
+- **Not measured:** other uses of the literal counts, such as raising existing candidates or adding a position score. Neither seems likely to change the conclusion, given the small ceiling above.
+
 ## Step 7: Limits, browser check and release
 
 This is item 4 of the rewrite plan's recommended order, and item 1 of its "not done" list.
